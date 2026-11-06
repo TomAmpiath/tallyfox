@@ -74,7 +74,7 @@ export default defineConfig(({ mode }) => {
           name: "Tallyfox",
           short_name: "Tallyfox",
           description:
-            "A local-first kanban board for organizing projects, tasks, and resources.",
+            "A minimalist, local-first space for your tasks.",
           id: "/",
           start_url: "/",
           scope: "/",
