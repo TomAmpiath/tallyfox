@@ -632,7 +632,7 @@
     "boardTitle": "Kanban — {{project}} · Tallyfox",
     "calendarDescription": "Calendrier des tâches planifiées de {{project}} — stocké localement dans votre navigateur.",
     "calendarTitle": "Calendrier — {{project}} · Tallyfox",
-    "defaultDescription": "Tallyfox est un espace open-source et minimaliste pour vos tâches : kanban, tableau blanc, calendrier et post-it. Rapide, privé et 100 % stocké dans votre navigateur.",
+    "defaultDescription": "Tallyfox est un espace open-source et minimaliste pour vos tâches : kanban, tableau blanc, calendrier et post-it. Rapide, privé et local.",
     "defaultTitle": "Tallyfox — Espace minimaliste et local pour vos tâches",
     "fallbackTitle": "Tallyfox",
     "listDescription": "Liste des tâches de {{project}} — regroupées par colonne, 100 % en local.",
