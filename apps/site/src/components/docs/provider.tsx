@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { RootProvider } from "fumadocs-ui/provider/astro";
+import { StaticSearchDialog } from "@/components/docs/search";
 
 export interface ProviderProps {
   pathname: string;
@@ -13,10 +14,7 @@ export function Provider({ pathname, params, children }: ProviderProps) {
       pathname={pathname}
       params={params}
       search={{
-        options: {
-          type: "static",
-          api: "/api/search.json",
-        },
+        SearchDialog: StaticSearchDialog,
       }}
     >
       {children}

@@ -1,5 +1,6 @@
 export const siteConfig = {
   name: "Nanoboard",
+  tagline: "A minimalist, local-first space for your tasks.",
   title: "Nanoboard — Minimalist, Local-First Space for Your Tasks",
   description:
     "Minimalist, open-source space for your tasks: Kanban board, whiteboard, calendar, timeline, pages, and sticky notes — fast, private, and stored in your browser.",

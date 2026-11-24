@@ -1,31 +1,22 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import LandingLayout from "@/layouts/LandingLayout.astro";
-import { blogSource } from "@/lib/source";
+import { formatBlogDate, getPublishedBlogPosts } from "@/lib/source";
 import { siteConfig } from "@/lib/site";
 
 export const prerender = true;
 
 export const getStaticPaths = (() => {
-  return blogSource
-    .getPages()
-    .filter((post) => !post.data.draft)
-    .map((post) => ({
-      params: { slug: post.slugs.join("/") },
-      props: { post },
-    }));
+  return getPublishedBlogPosts().map((post) => ({
+    params: { slug: post.slugs.join("/") },
+    props: { post },
+  }));
 }) satisfies GetStaticPaths;
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { post } = Astro.props;
 const { body: Content } = await post.data.load();
-
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-});
 ---
 
 <LandingLayout
@@ -43,7 +34,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
       </a>
       <div class="mt-6 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
         <time datetime={post.data.date.toISOString()}>
-          {dateFormatter.format(post.data.date)}
+          {formatBlogDate(post.data.date, "long")}
         </time>
         {
           post.data.tags.map((tag) => (
