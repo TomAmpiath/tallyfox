@@ -1,18 +1,9 @@
 ---
 import LandingLayout from "@/layouts/LandingLayout.astro";
-import { blogSource } from "@/lib/source";
+import { formatBlogDate, getPublishedBlogPosts } from "@/lib/source";
 import { siteConfig } from "@/lib/site";
 
-const posts = blogSource
-  .getPages()
-  .filter((post) => !post.data.draft)
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-});
+const posts = getPublishedBlogPosts();
 ---
 
 <LandingLayout
@@ -34,7 +25,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
             <a href={post.url} class="group block">
               <div class="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                 <time datetime={post.data.date.toISOString()}>
-                  {dateFormatter.format(post.data.date)}
+                  {formatBlogDate(post.data.date, "short")}
                 </time>
                 {post.data.tags.map((tag) => (
                   <span class="rounded-full border border-border bg-muted px-2 py-0.5">

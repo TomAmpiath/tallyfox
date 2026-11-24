@@ -10,9 +10,11 @@ export default defineConfig({
   integrations: [
     react(),
     fumadocs({
-      components: "./src/components/docs/mdx.tsx",
       collections: {
-        docs: { dir: "content/docs" },
+        docs: {
+          dir: "content/docs",
+          components: "./src/components/docs/mdx.tsx",
+        },
         blog: { dir: "content/blog" },
       },
     }),

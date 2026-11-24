@@ -54,6 +54,15 @@
 }
 
 :root {
+  --brand-900: var(--color-brand-900);
+  --brand-800: var(--color-brand-800);
+  --brand-700: var(--color-brand-700);
+  --brand-600: var(--color-brand-600);
+  --brand-500: var(--color-brand-500);
+  --brand-400: var(--color-brand-400);
+  --brand-300: var(--color-brand-300);
+  --brand-200: var(--color-brand-200);
+  --brand-100: var(--color-brand-100);
   --radius: 0.625rem;
   --background: var(--color-white);
   --foreground: var(--color-neutral-800);
