@@ -9,23 +9,3 @@ export const source = loader({
     await getCollection("meta"),
   ),
 });
-
-export const blogSource = loader({
-  baseUrl: "/blog",
-  source: toFumadocsSource(await getCollection("blog")),
-});
-
-export function getPublishedBlogPosts() {
-  return blogSource
-    .getPages()
-    .filter((post) => !post.data.draft)
-    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-}
-
-export function formatBlogDate(date: Date, month: "short" | "long" = "short") {
-  return new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month,
-    day: "numeric",
-  }).format(date);
-}

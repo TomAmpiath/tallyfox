@@ -9,7 +9,6 @@ export function baseOptions(): BaseLayoutProps {
     },
     links: [
       { text: "Docs", url: "/docs" },
-      { text: "Blog", url: "/blog" },
       { text: "Open App", url: siteConfig.appUrl, external: true },
     ],
     githubUrl: siteConfig.githubUrl,
