@@ -1,6 +1,6 @@
 # nanoboard
 
-A minimalist, local-first space for your tasks: kanban board, whiteboard (Excalidraw), calendar, and sticky notes. There is no server — all data lives in the browser's IndexedDB via Dexie. pnpm + Turborepo monorepo with the local-first web app (`apps/web`) and the static marketing/docs/blog site (`apps/site`).
+A minimalist, local-first space for your tasks: kanban board, whiteboard (Excalidraw), calendar, and sticky notes. There is no server — all data lives in the browser's IndexedDB via Dexie. pnpm + Turborepo monorepo with the local-first web app (`apps/web`) and the static marketing/docs site (`apps/site`).
 
 ## Structure
 
@@ -10,9 +10,9 @@ A minimalist, local-first space for your tasks: kanban board, whiteboard (Excali
   - `src/lib/editor/` — TipTap rich text; `src/lib/backup/` — export/import.
   - `src/components/` — feature components (`kanban-board/`, `whiteboard/`, `stickies/`, `calendar/`, …) and shadcn primitives in `src/components/ui/` (aliases in `components.json`).
   - `src/store/` — Zustand stores; plus `src/hooks/` and `src/constants/`.
-- `apps/site/` — static public site: Astro 7, Tailwind CSS 4, React 19 islands, and `@fumadocs/astro` (landing page, `/docs`, `/blog`, static search).
-  - `content/docs/` & `content/blog/` — MDX content collections loaded by `@fumadocs/astro`.
-  - `src/pages/` — Astro file-based routes (`index.astro`, `docs/[...slug].astro`, `blog/`, `api/search.json.ts`).
+- `apps/site/` — static public site: Astro 7, Tailwind CSS 4, React 19 islands, and `@fumadocs/astro` (landing page, `/docs`, static search).
+  - `content/docs/` — MDX content collection loaded by `@fumadocs/astro`.
+  - `src/pages/` — Astro file-based routes (`index.astro`, `docs/[...slug].astro`, `api/search.json.ts`).
   - `src/components/landing/` & `src/components/docs/` — landing shell and Fumadocs React islands.
   - `src/lib/` — `site.ts` (env-configurable `PUBLIC_SITE_URL` / `PUBLIC_APP_URL`), `source.ts`, `layout.shared.tsx`.
 - `packages/` — shared config only: `@repo/eslint-config`, `@repo/typescript-config`.

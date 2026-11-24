@@ -15,7 +15,6 @@ export default defineConfig({
           dir: "content/docs",
           components: "./src/components/docs/mdx.tsx",
         },
-        blog: { dir: "content/blog" },
       },
     }),
     sitemap({

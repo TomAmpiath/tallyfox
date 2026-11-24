@@ -10,6 +10,5 @@ export const siteConfig = {
   navLinks: [
     { href: "/#features", label: "Features" },
     { href: "/docs", label: "Docs" },
-    { href: "/blog", label: "Blog" },
   ],
 } as const;
