@@ -1,4 +1,4 @@
-import { db, type TallyfoxDB } from "./db";
+import type { TallyfoxDB } from "./db";
 import type { Page } from "./schema";
 
 /**
@@ -8,8 +8,8 @@ import type { Page } from "./schema";
  * and delete logic) into the initial app-shell bundle.
  */
 export function getPageMeta(
+  database: TallyfoxDB,
   pageId: string,
-  database: TallyfoxDB = db,
 ): Promise<Page | undefined> {
   return database.pages.get(pageId);
 }
