@@ -1,46 +1,9 @@
-import type { ReactNode } from "react";
 import { clsx } from "clsx";
 import {
   FeatureShowcase,
   type FeatureShowcaseTab,
 } from "@/components/landing/feature-showcase";
-
-function LocalMockupWindow({
-  title,
-  badge,
-  rightSlot,
-  children,
-}: {
-  title: string;
-  badge?: string;
-  rightSlot?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <div
-      aria-hidden="true"
-      className="w-full overflow-hidden rounded-[14px] border border-[var(--landing-rail-strong)] bg-card shadow-[0_22px_52px_-22px_rgba(16,110,75,0.22),0_4px_14px_-4px_rgba(15,23,42,0.08)] select-none dark:border-white/12 dark:shadow-[0_26px_64px_-20px_rgba(0,0,0,0.84)]"
-    >
-      {/* Compact Nanoboard window bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/80 bg-card px-3 py-2 sm:px-3.5">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="size-2 shrink-0 rounded-full bg-emerald-500 dark:bg-emerald-400" />
-          <span className="truncate font-heading text-xs font-semibold tracking-tight text-foreground">
-            {title}
-          </span>
-          {badge && (
-            <span className="shrink-0 rounded border border-border/80 bg-muted/70 px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-muted-foreground">
-              {badge}
-            </span>
-          )}
-        </div>
-        {rightSlot && <div className="flex items-center gap-1.5">{rightSlot}</div>}
-      </div>
-
-      {children}
-    </div>
-  );
-}
+import { MockupWindow } from "@/components/landing/mockups/mockup-window";
 
 interface IndexedDbTableRow {
   name: string;
@@ -64,7 +27,8 @@ const INDEXEDDB_TABLES: readonly IndexedDbTableRow[] = [
  */
 export function IndexedDbOfflineMockup() {
   return (
-    <LocalMockupWindow
+    <MockupWindow
+      tone="mint"
       title="Local storage"
       badge="nanoboard"
       rightSlot={
@@ -185,7 +149,7 @@ export function IndexedDbOfflineMockup() {
         </span>
         <span className="hidden sm:inline">Zero servers · Zero accounts</span>
       </div>
-    </LocalMockupWindow>
+    </MockupWindow>
   );
 }
 
@@ -194,7 +158,8 @@ export function IndexedDbOfflineMockup() {
  */
 export function BackupRestoreMockup() {
   return (
-    <LocalMockupWindow
+    <MockupWindow
+      tone="mint"
       title="Backup & Restore"
       badge="JSON v1"
       rightSlot={
@@ -208,7 +173,9 @@ export function BackupRestoreMockup() {
         <div className="overflow-hidden rounded-xl border border-border/80 bg-neutral-950 text-neutral-100 shadow-2xs dark:border-white/10 dark:bg-black/60">
           <div className="flex items-center justify-between border-b border-white/10 px-3 py-1.5 font-mono text-[9.5px] text-neutral-400">
             <span>Self-describing backup envelope</span>
-            <span className="text-emerald-400">format: &quot;nanoboard-backup&quot;</span>
+            <span className="text-emerald-400">
+              format: &quot;nanoboard-backup&quot;
+            </span>
           </div>
           <div className="space-y-0.5 px-3 py-2.5 font-mono text-[10.5px] leading-relaxed">
             <div className="text-neutral-500">{"{"}</div>
@@ -267,16 +234,16 @@ export function BackupRestoreMockup() {
               { value: "3", label: "Projects" },
               { value: "42", label: "Tasks" },
               { value: "8", label: "Pages" },
-              { value: "2", label: "Boards" },
+              { value: "2", label: "Whiteboards" },
             ].map((stat) => (
               <div
                 key={stat.label}
-                className="rounded-lg border border-border/70 bg-muted/35 px-2 py-1.5 text-center"
+                className="min-w-0 rounded-lg border border-border/70 bg-muted/35 px-1.5 py-1.5 text-center sm:px-2"
               >
                 <div className="font-mono text-xs font-semibold text-foreground">
                   {stat.value}
                 </div>
-                <div className="text-[9.5px] text-muted-foreground">
+                <div className="truncate text-[9.5px] text-muted-foreground">
                   {stat.label}
                 </div>
               </div>
@@ -300,7 +267,7 @@ export function BackupRestoreMockup() {
           </div>
         </div>
       </div>
-    </LocalMockupWindow>
+    </MockupWindow>
   );
 }
 
@@ -336,7 +303,8 @@ const TRANSFER_OUTCOMES: readonly TransferOutcomeRow[] = [
  */
 export function TaskTransferMockup() {
   return (
-    <LocalMockupWindow
+    <MockupWindow
+      tone="mint"
       title="Website relaunch"
       badge="WR"
       rightSlot={
@@ -446,7 +414,7 @@ export function TaskTransferMockup() {
         <span>Existing tasks untouched</span>
         <span className="hidden sm:inline">Distinct from backups</span>
       </div>
-    </LocalMockupWindow>
+    </MockupWindow>
   );
 }
 
@@ -481,7 +449,8 @@ const ARCHIVED_TASKS: readonly ArchivedTaskRow[] = [
  */
 export function ArchiveSweepMockup() {
   return (
-    <LocalMockupWindow
+    <MockupWindow
+      tone="mint"
       title="Website relaunch"
       badge="WR"
       rightSlot={
@@ -589,7 +558,7 @@ export function ArchiveSweepMockup() {
           archivedAt
         </span>
       </div>
-    </LocalMockupWindow>
+    </MockupWindow>
   );
 }
 

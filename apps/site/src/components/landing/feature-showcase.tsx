@@ -47,9 +47,7 @@ export interface FeatureShowcaseProps {
   canvasTone?: ShowcaseCanvasTone;
   /** Ordered accordion tabs and their matching coded mockups */
   tabs: readonly FeatureShowcaseTab[];
-  /** Optional initial active tab id; defaults to the first tab */
-  defaultTabId?: string;
-  /** Optional accessible label for the vertical tablist */
+  /** Optional accessible label for the disclosure group */
   tablistLabel?: string;
   /** Optional extra classes for the outer wrapper */
   className?: string;
@@ -64,10 +62,10 @@ const CANVAS_TONE_CLASSES: Record<ShowcaseCanvasTone, string> = {
 };
 
 /**
- * Reusable 50/50 split showcase with clickable accordion tabs and a theme-aware
+ * Reusable 50/50 split showcase with clickable accordion disclosures and a theme-aware
  * pastel canvas stage. Supports `media-right` and `media-left` desktop layouts,
- * keyboard navigation (Tab/Enter/Space + ArrowUp/ArrowDown/Home/End), proper
- * WAI-ARIA tablist semantics, and `prefers-reduced-motion`.
+ * keyboard navigation (Tab/Enter/Space + ArrowUp/ArrowDown/Home/End), accessible
+ * disclosure/region ARIA semantics, and `prefers-reduced-motion`.
  */
 export function FeatureShowcase({
   eyebrow,
@@ -77,17 +75,11 @@ export function FeatureShowcase({
   direction = "media-right",
   canvasTone = "sky",
   tabs,
-  defaultTabId,
   tablistLabel,
   className,
 }: FeatureShowcaseProps) {
   const baseId = useId();
-  const resolvedDefaultId =
-    defaultTabId && tabs.some((tab) => tab.id === defaultTabId)
-      ? defaultTabId
-      : (tabs[0]?.id ?? "");
-
-  const [activeTabId, setActiveTabId] = useState<string>(resolvedDefaultId);
+  const [activeTabId, setActiveTabId] = useState<string>(tabs[0]?.id ?? "");
   const tabButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const activeIndex = Math.max(
@@ -166,10 +158,9 @@ export function FeatureShowcase({
           {subtitle}
         </p>
 
-        {/* Vertical Tab Accordion List */}
+        {/* Vertical Accordion Disclosure Group */}
         <div
-          role="tablist"
-          aria-orientation="vertical"
+          role="group"
           aria-label={tablistLabel ?? heading}
           className="mt-8 border-t border-[var(--landing-rail)]"
         >
@@ -182,7 +173,6 @@ export function FeatureShowcase({
             return (
               <div
                 key={tab.id}
-                role="presentation"
                 className={clsx(
                   "relative border-b border-[var(--landing-rail)] transition-colors duration-200",
                   isActive
@@ -207,10 +197,9 @@ export function FeatureShowcase({
                   }}
                   id={tabId}
                   type="button"
-                  role="tab"
-                  aria-selected={isActive}
+                  aria-expanded={isActive}
                   aria-controls={panelId}
-                  aria-describedby={descId}
+                  aria-describedby={isActive ? descId : undefined}
                   onClick={() => setActiveTabId(tab.id)}
                   onKeyDown={(event) => handleTabKeyDown(event, index)}
                   className={clsx(
@@ -330,7 +319,7 @@ export function FeatureShowcase({
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,var(--landing-rail)_1px,transparent_0)] [background-size:18px_18px] opacity-70 dark:opacity-60"
         />
 
-        {/* Stacked tabpanels keep height steady while cross-fading smoothly */}
+        {/* Stacked preview regions keep height steady while cross-fading smoothly */}
         <div className="relative z-10 grid w-full items-center">
           {tabs.map((tab, index) => {
             const isActive = index === activeIndex;
@@ -341,10 +330,10 @@ export function FeatureShowcase({
               <div
                 key={tab.id}
                 id={panelId}
-                role="tabpanel"
+                role="region"
                 aria-labelledby={tabId}
-                aria-label={tab.mockupLabel}
                 aria-hidden={!isActive}
+                inert={!isActive}
                 className={clsx(
                   "col-start-1 row-start-1 w-full min-w-0 transition-[opacity,transform] duration-250 ease-out",
                   isActive
@@ -352,6 +341,7 @@ export function FeatureShowcase({
                     : "pointer-events-none invisible translate-y-1.5 opacity-0",
                 )}
               >
+                <p className="sr-only">{tab.mockupLabel}</p>
                 {tab.mockup}
               </div>
             );

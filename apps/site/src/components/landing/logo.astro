@@ -1,4 +1,6 @@
 ---
+import { siteConfig } from "@/lib/site";
+
 export interface Props {
   showWordmark?: boolean;
 }
@@ -21,8 +23,7 @@ const { showWordmark = true } = Astro.props;
       width="23"
       height="23"
       rx="4.5"
-      class="fill-card"
-      stroke-width="1"></rect>
+      class="fill-card"></rect>
     <rect x="4" y="4" width="4" height="16" rx="1.5" fill="#3E77FD"></rect>
     <rect x="10" y="4" width="4" height="11" rx="1.5" fill="#3E77FD"></rect>
     <rect x="16" y="4" width="4" height="5" rx="1.5" fill="#3E77FD"></rect>
@@ -38,7 +39,7 @@ const { showWordmark = true } = Astro.props;
   {
     showWordmark && (
       <span class="font-heading text-base font-semibold tracking-tight text-foreground">
-        nanoboard.fyi
+        {siteConfig.wordmark}
       </span>
     )
   }

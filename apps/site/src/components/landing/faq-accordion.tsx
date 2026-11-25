@@ -31,7 +31,7 @@ const FAQ_ITEMS: readonly FaqItem[] = [
     id: "offline-pwa",
     question: "Does Nanoboard work offline?",
     answer:
-      "Yes. Nanoboard is an installable Progressive Web App (PWA). Once loaded, the app shell and assets are cached locally, and because every read and write goes straight to IndexedDB, you can organize tasks, edit pages, and sketch on the whiteboard completely offline.",
+      "Yes. Nanoboard is an installable Progressive Web App (PWA). The app shell and core task surfaces are precached at install time so they work offline immediately, while the larger Excalidraw whiteboard and rich Pages modules cache locally on your first online visit and work offline thereafter. Every read and write goes straight to IndexedDB.",
   },
   {
     id: "no-cloud-sync",
@@ -49,7 +49,7 @@ const FAQ_ITEMS: readonly FaqItem[] = [
     id: "demo-workspace",
     question: "What is the demo workspace I see on first launch?",
     answer:
-      "Fresh browser databases start seeded with a small demo workspace — sample projects, columns, tasks, pages, and stickies — so you can try every work surface right away. Those seeded items are ordinary local rows that you can edit, archive, or delete freely.",
+      "Fresh browser databases start seeded with a small demo workspace — sample projects, columns, tasks, labels, and pages — so you can try every work surface right away. Those seeded items are ordinary local rows that you can edit, archive, or delete freely.",
   },
   {
     id: "mit-self-hosting",

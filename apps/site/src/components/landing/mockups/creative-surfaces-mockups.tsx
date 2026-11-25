@@ -1,45 +1,9 @@
-import type { ReactNode } from "react";
 import {
   FeatureShowcase,
   type FeatureShowcaseTab,
 } from "@/components/landing/feature-showcase";
 import { Keycap } from "@/components/landing/keycap";
-
-function CreativeWindow({
-  breadcrumb,
-  badge,
-  rightSlot,
-  children,
-}: {
-  breadcrumb: ReactNode;
-  badge?: string;
-  rightSlot?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <div
-      aria-hidden="true"
-      className="w-full overflow-hidden rounded-[14px] border border-[var(--landing-rail-strong)] bg-card shadow-[0_22px_52px_-22px_rgba(91,59,196,0.2),0_4px_14px_-4px_rgba(15,23,42,0.08)] select-none dark:border-white/12 dark:shadow-[0_26px_64px_-20px_rgba(0,0,0,0.84)]"
-    >
-      {/* Compact Nanoboard chrome bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/80 bg-card px-3 py-2 sm:px-3.5">
-        <div className="flex min-w-0 items-center gap-2">
-          {breadcrumb}
-          {badge && (
-            <span className="shrink-0 rounded border border-border/80 bg-muted/70 px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-muted-foreground">
-              {badge}
-            </span>
-          )}
-        </div>
-        {rightSlot && (
-          <div className="flex shrink-0 items-center gap-1.5">{rightSlot}</div>
-        )}
-      </div>
-
-      {children}
-    </div>
-  );
-}
+import { MockupWindow } from "@/components/landing/mockups/mockup-window";
 
 /**
  * 1. Per-project Excalidraw Whiteboard Mockup — toolbar, vector nodes, curved arrows,
@@ -47,16 +11,10 @@ function CreativeWindow({
  */
 export function ExcalidrawWhiteboardMockup() {
   return (
-    <CreativeWindow
-      breadcrumb={
-        <>
-          <span className="size-2 shrink-0 rounded-full bg-violet-500 dark:bg-violet-400" />
-          <span className="truncate font-heading text-xs font-semibold tracking-tight text-foreground">
-            Website relaunch
-          </span>
-        </>
-      }
+    <MockupWindow
+      title="Website relaunch"
       badge="WR"
+      tone="lavender"
       rightSlot={
         <>
           <span className="rounded-md bg-violet-500/12 px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-violet-700 dark:bg-violet-400/18 dark:text-violet-300">
@@ -410,7 +368,7 @@ export function ExcalidrawWhiteboardMockup() {
           <span>+</span>
         </span>
       </div>
-    </CreativeWindow>
+    </MockupWindow>
   );
 }
 
@@ -420,8 +378,9 @@ export function ExcalidrawWhiteboardMockup() {
  */
 export function WhiteboardGalleryMockup() {
   return (
-    <CreativeWindow
-      breadcrumb={
+    <MockupWindow
+      tone="lavender"
+      headerStart={
         <>
           <svg
             viewBox="0 0 16 16"
@@ -724,7 +683,7 @@ export function WhiteboardGalleryMockup() {
           Zero multi-MB scenes loaded
         </span>
       </div>
-    </CreativeWindow>
+    </MockupWindow>
   );
 }
 
@@ -734,8 +693,9 @@ export function WhiteboardGalleryMockup() {
  */
 export function RichPagesMockup() {
   return (
-    <CreativeWindow
-      breadcrumb={
+    <MockupWindow
+      tone="lavender"
+      headerStart={
         <div className="flex min-w-0 items-center gap-1.5 text-[11px]">
           <span className="font-mono text-[9.5px] text-muted-foreground">
             WR
@@ -964,7 +924,7 @@ export function RichPagesMockup() {
         <span>TipTap JSONContent · IndexedDB</span>
         <span>Referenced by assetId</span>
       </div>
-    </CreativeWindow>
+    </MockupWindow>
   );
 }
 
@@ -974,8 +934,9 @@ export function RichPagesMockup() {
  */
 export function GlobalStickiesMockup() {
   return (
-    <CreativeWindow
-      breadcrumb={
+    <MockupWindow
+      tone="lavender"
+      headerStart={
         <>
           <span className="size-2 shrink-0 rounded-full bg-amber-500 dark:bg-amber-400" />
           <span className="truncate font-heading text-xs font-semibold tracking-tight text-foreground">
@@ -1093,7 +1054,7 @@ export function GlobalStickiesMockup() {
         <span>4 global stickies · Project-independent</span>
         <span>Stored locally</span>
       </div>
-    </CreativeWindow>
+    </MockupWindow>
   );
 }
 
