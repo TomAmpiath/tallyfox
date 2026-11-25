@@ -2,6 +2,9 @@
 import LandingLayout from "@/layouts/LandingLayout.astro";
 import HeroBoardPreview from "@/components/landing/hero-board-preview.astro";
 import { MiniUiSticker } from "@/components/landing/mini-ui-sticker";
+import FaqSection from "@/components/landing/sections/faq-section.astro";
+import OpenSourceSection from "@/components/landing/sections/open-source-section.astro";
+import PreFooterCtaSection from "@/components/landing/sections/pre-footer-cta-section.astro";
 import SwissFrame from "@/components/landing/swiss-frame.astro";
 import { siteConfig } from "@/lib/site";
 ---
@@ -121,57 +124,12 @@ import { siteConfig } from "@/lib/site";
     </div>
   </SwissFrame>
 
-  <!-- SLOT: Ticket 05 — Free & Open Source (#open-source), FAQ (#faq), Pre-Footer CTA -->
-  <SwissFrame
-    id="open-source"
-    innerClass="px-5 py-16 sm:px-8 lg:px-10 lg:py-20"
-  >
-    <div class="max-w-2xl">
-      <p
-        class="font-mono text-[11px] font-medium tracking-[0.14em] text-[var(--landing-accent)] uppercase"
-      >
-        Open source
-      </p>
-      <h2 class="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-        Free forever. MIT licensed.
-      </h2>
-      <p class="mt-3 text-muted-foreground">
-        No accounts, no subscriptions, no cloud lock-in — your browser is the
-        database.
-      </p>
-      <div class="mt-6 flex flex-wrap items-center gap-3">
-        <a
-          href={siteConfig.appUrl}
-          class="inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-        >
-          Open Nanoboard
-        </a>
-        <a
-          href={siteConfig.githubUrl}
-          target="_blank"
-          rel="noreferrer"
-          class="inline-flex h-10 items-center rounded-full border border-[var(--landing-rail-strong)] bg-background px-5 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-        >
-          View on GitHub
-        </a>
-      </div>
-    </div>
-  </SwissFrame>
+  <!-- Section 7: Free & Open Source Split Card (#open-source) -->
+  <OpenSourceSection />
 
-  <SwissFrame id="faq" innerClass="px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
-    <div class="max-w-2xl">
-      <p
-        class="font-mono text-[11px] font-medium tracking-[0.14em] text-[var(--landing-accent)] uppercase"
-      >
-        FAQ
-      </p>
-      <h2 class="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-        Questions about local-first storage.
-      </h2>
-      <p class="mt-3 text-muted-foreground">
-        Detailed answers on IndexedDB, backups, offline PWA use, and the MIT
-        license will live here.
-      </p>
-    </div>
-  </SwissFrame>
+  <!-- Section 8: FAQ Accordion (#faq) -->
+  <FaqSection />
+
+  <!-- Section 9: Pre-Footer CTA -->
+  <PreFooterCtaSection />
 </LandingLayout>
