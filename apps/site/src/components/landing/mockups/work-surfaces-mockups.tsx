@@ -1,10 +1,10 @@
-import type { ReactNode } from "react";
 import { clsx } from "clsx";
 import {
   FeatureShowcase,
   type FeatureShowcaseTab,
 } from "@/components/landing/feature-showcase";
 import { Keycap } from "@/components/landing/keycap";
+import { MockupWindow } from "@/components/landing/mockups/mockup-window";
 
 type LabelTone = "blue" | "violet" | "amber" | "emerald" | "slate";
 
@@ -74,7 +74,7 @@ function PriorityBars({ level }: { level: "high" | "medium" | "low" }) {
   );
 }
 
-function StatusDot({
+function ColumnDot({
   slug,
 }: {
   slug: "to-do" | "in-progress" | "in-review" | "done";
@@ -112,57 +112,22 @@ function StatusDot({
   );
 }
 
-function MockupWindow({
-  activeSurface,
-  rightSlot,
-  children,
-}: {
-  activeSurface?: SurfaceKey;
-  rightSlot?: ReactNode;
-  children: ReactNode;
-}) {
+function SurfaceSwitcher({ activeSurface }: { activeSurface: SurfaceKey }) {
   return (
-    <div
-      aria-hidden="true"
-      className="w-full overflow-hidden rounded-[14px] border border-[var(--landing-rail-strong)] bg-card shadow-[0_22px_52px_-22px_rgba(23,78,207,0.22),0_4px_14px_-4px_rgba(15,23,42,0.08)] select-none dark:border-white/12 dark:shadow-[0_26px_64px_-20px_rgba(0,0,0,0.84)]"
-    >
-      {/* Compact Nanoboard project bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/80 bg-card px-3 py-2 sm:px-3.5">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="size-2 shrink-0 rounded-full bg-[var(--landing-accent)]" />
-          <span className="truncate font-heading text-xs font-semibold tracking-tight text-foreground">
-            Website relaunch
-          </span>
-          <span className="shrink-0 rounded border border-border/80 bg-muted/70 px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-muted-foreground">
-            WR
-          </span>
-        </div>
-
-        {activeSurface ? (
-          <div className="flex items-center gap-1.5">
-            <div className="inline-flex items-center rounded-md border border-border/80 bg-muted/50 p-0.5 text-[10px]">
-              {SURFACES.map((surface) => (
-                <span
-                  key={surface}
-                  className={clsx(
-                    "rounded-[4px] px-1.5 py-0.5 transition-colors",
-                    surface === activeSurface
-                      ? "bg-card font-medium text-foreground shadow-2xs"
-                      : "hidden text-muted-foreground sm:inline",
-                  )}
-                >
-                  {surface}
-                </span>
-              ))}
-            </div>
-            {rightSlot}
-          </div>
-        ) : (
-          rightSlot
-        )}
-      </div>
-
-      {children}
+    <div className="inline-flex items-center rounded-md border border-border/80 bg-muted/50 p-0.5 text-[10px]">
+      {SURFACES.map((surface) => (
+        <span
+          key={surface}
+          className={clsx(
+            "rounded-[4px] px-1.5 py-0.5 transition-colors",
+            surface === activeSurface
+              ? "bg-card font-medium text-foreground shadow-2xs"
+              : "hidden text-muted-foreground sm:inline",
+          )}
+        >
+          {surface}
+        </span>
+      ))}
     </div>
   );
 }
@@ -172,13 +137,18 @@ function MockupWindow({
  */
 export function KanbanBoardMockup() {
   return (
-    <MockupWindow activeSurface="Board">
+    <MockupWindow
+      title="Website relaunch"
+      badge="WR"
+      tone="sky"
+      rightSlot={<SurfaceSwitcher activeSurface="Board" />}
+    >
       <div className="grid grid-cols-2 gap-2.5 bg-muted/20 p-3 sm:grid-cols-3 sm:p-3.5">
         {/* Column: To Do */}
         <div className="flex min-w-0 flex-col rounded-xl border border-border/70 bg-muted/35 p-2">
           <div className="mb-2 flex items-center justify-between px-0.5">
             <span className="flex min-w-0 items-center gap-1.5">
-              <StatusDot slug="to-do" />
+              <ColumnDot slug="to-do" />
               <span className="truncate text-[11px] font-medium text-foreground">
                 To Do
               </span>
@@ -231,7 +201,7 @@ export function KanbanBoardMockup() {
         <div className="flex min-w-0 flex-col rounded-xl border border-border/70 bg-muted/35 p-2">
           <div className="mb-2 flex items-center justify-between px-0.5">
             <span className="flex min-w-0 items-center gap-1.5">
-              <StatusDot slug="in-progress" />
+              <ColumnDot slug="in-progress" />
               <span className="truncate text-[11px] font-medium text-foreground">
                 In Progress
               </span>
@@ -303,7 +273,7 @@ export function KanbanBoardMockup() {
         <div className="hidden min-w-0 flex-col rounded-xl border border-border/70 bg-muted/35 p-2 sm:flex">
           <div className="mb-2 flex items-center justify-between px-0.5">
             <span className="flex min-w-0 items-center gap-1.5">
-              <StatusDot slug="done" />
+              <ColumnDot slug="done" />
               <span className="truncate text-[11px] font-medium text-foreground">
                 Done
               </span>
@@ -431,7 +401,12 @@ const LIST_GROUPS: readonly ListGroup[] = [
  */
 export function ListViewMockup() {
   return (
-    <MockupWindow activeSurface="List">
+    <MockupWindow
+      title="Website relaunch"
+      badge="WR"
+      tone="sky"
+      rightSlot={<SurfaceSwitcher activeSurface="List" />}
+    >
       <div className="divide-y divide-border/70 bg-card">
         {LIST_GROUPS.map((group) => (
           <div key={group.slug}>
@@ -451,7 +426,7 @@ export function ListViewMockup() {
                     strokeLinejoin="round"
                   />
                 </svg>
-                <StatusDot slug={group.slug} />
+                <ColumnDot slug={group.slug} />
                 <span className="text-[11px] font-medium text-foreground">
                   {group.name}
                 </span>
@@ -611,11 +586,16 @@ const CALENDAR_SPAN_STYLES: Record<
 export function CalendarViewMockup() {
   return (
     <MockupWindow
-      activeSurface="Calendar"
+      title="Website relaunch"
+      badge="WR"
+      tone="sky"
       rightSlot={
-        <span className="hidden rounded border border-border/80 bg-background px-1.5 py-0.5 font-mono text-[9.5px] text-muted-foreground sm:inline">
-          May 2026
-        </span>
+        <>
+          <SurfaceSwitcher activeSurface="Calendar" />
+          <span className="hidden rounded border border-border/80 bg-background px-1.5 py-0.5 font-mono text-[9.5px] text-muted-foreground sm:inline">
+            May 2026
+          </span>
+        </>
       }
     >
       {/* Weekday header */}
@@ -774,11 +754,16 @@ const TIMELINE_BAR_STYLES: Record<TimelineTask["slug"], string> = {
 export function TimelineViewMockup() {
   return (
     <MockupWindow
-      activeSurface="Timeline"
+      title="Website relaunch"
+      badge="WR"
+      tone="sky"
       rightSlot={
-        <span className="hidden rounded border border-[var(--landing-accent)]/35 bg-[var(--landing-accent-soft)] px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-[var(--landing-accent)] sm:inline">
-          Today
-        </span>
+        <>
+          <SurfaceSwitcher activeSurface="Timeline" />
+          <span className="hidden rounded border border-[var(--landing-accent)]/35 bg-[var(--landing-accent-soft)] px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-[var(--landing-accent)] sm:inline">
+            Today
+          </span>
+        </>
       }
     >
       {/* Axis Header */}
@@ -904,6 +889,9 @@ export function TimelineViewMockup() {
 export function SearchFilterMockup() {
   return (
     <MockupWindow
+      title="Website relaunch"
+      badge="WR"
+      tone="sky"
       rightSlot={
         <span className="font-mono text-[9.5px] text-muted-foreground">
           2 of 7 tasks
@@ -959,7 +947,7 @@ export function SearchFilterMockup() {
       {/* Active Filter Chips */}
       <div className="flex flex-wrap items-center gap-1.5 border-b border-border/60 bg-card px-3 py-2 sm:px-3.5">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--landing-accent)]/30 bg-[var(--landing-accent-soft)]/80 px-2 py-0.5 text-[10px] font-medium text-foreground">
-          <StatusDot slug="in-progress" />
+          <ColumnDot slug="in-progress" />
           <span>Column: In Progress</span>
           <span className="text-muted-foreground">&times;</span>
         </span>
@@ -977,7 +965,7 @@ export function SearchFilterMockup() {
           <div className="rounded-lg border border-[var(--landing-accent)]/35 bg-card p-2.5 shadow-2xs">
             <div className="mb-1 flex items-center justify-between">
               <span className="flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground">
-                <StatusDot slug="in-progress" />
+                <ColumnDot slug="in-progress" />
                 WR-6
               </span>
               <PriorityBars level="high" />
@@ -1000,7 +988,7 @@ export function SearchFilterMockup() {
           <div className="rounded-lg border border-border/80 bg-card p-2.5 shadow-2xs">
             <div className="mb-1 flex items-center justify-between">
               <span className="flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground">
-                <StatusDot slug="in-progress" />
+                <ColumnDot slug="in-progress" />
                 WR-9
               </span>
               <PriorityBars level="medium" />
