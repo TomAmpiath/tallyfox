@@ -1,0 +1,688 @@
+---
+import { Keycap } from "@/components/landing/keycap";
+
+interface LabelPill {
+  name: string;
+  tone: "blue" | "violet" | "amber" | "emerald" | "slate";
+}
+
+interface PreviewTask {
+  key: string;
+  title: string;
+  labels: LabelPill[];
+  due?: string;
+  dueTone?: "default" | "today";
+  priority: "high" | "medium" | "low";
+  checklist?: string;
+  links?: number;
+  featured?: boolean;
+}
+
+interface PreviewColumn {
+  name: string;
+  slug: "to-do" | "in-progress" | "in-review" | "done";
+  isFinal?: boolean;
+  hideOnMobile?: boolean;
+  tasks: PreviewTask[];
+}
+
+const labelStyles: Record<LabelPill["tone"], string> = {
+  blue: "bg-blue-500/10 text-blue-700 ring-blue-500/20 dark:bg-blue-400/15 dark:text-blue-300 dark:ring-blue-400/25",
+  violet:
+    "bg-violet-500/10 text-violet-700 ring-violet-500/20 dark:bg-violet-400/15 dark:text-violet-300 dark:ring-violet-400/25",
+  amber:
+    "bg-amber-500/12 text-amber-800 ring-amber-500/25 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/25",
+  emerald:
+    "bg-emerald-500/10 text-emerald-700 ring-emerald-500/20 dark:bg-emerald-400/15 dark:text-emerald-300 dark:ring-emerald-400/25",
+  slate:
+    "bg-neutral-500/10 text-neutral-700 ring-neutral-500/20 dark:bg-neutral-400/15 dark:text-neutral-300 dark:ring-neutral-400/25",
+};
+
+const columns: PreviewColumn[] = [
+  {
+    name: "To Do",
+    slug: "to-do",
+    tasks: [
+      {
+        key: "WR-1",
+        title: "Draft new homepage copy",
+        labels: [
+          { name: "Copy", tone: "blue" },
+          { name: "Landing", tone: "violet" },
+        ],
+        due: "May 14",
+        priority: "medium",
+      },
+      {
+        key: "WR-2",
+        title: "Collect brand assets",
+        labels: [{ name: "Design", tone: "amber" }],
+        checklist: "2/3",
+        priority: "low",
+      },
+    ],
+  },
+  {
+    name: "In Progress",
+    slug: "in-progress",
+    tasks: [
+      {
+        key: "WR-3",
+        title: "Build launch section",
+        labels: [
+          { name: "Frontend", tone: "blue" },
+          { name: "UI", tone: "emerald" },
+        ],
+        due: "Today",
+        dueTone: "today",
+        priority: "high",
+        featured: true,
+      },
+      {
+        key: "WR-6",
+        title: "Refine timeline bar drag",
+        labels: [{ name: "Timeline", tone: "violet" }],
+        due: "May 12 – 16",
+        priority: "high",
+      },
+    ],
+  },
+  {
+    name: "In Review",
+    slug: "in-review",
+    hideOnMobile: true,
+    tasks: [
+      {
+        key: "WR-4",
+        title: "Verify docs search index",
+        labels: [{ name: "Docs", tone: "emerald" }],
+        due: "May 18",
+        links: 1,
+        priority: "medium",
+      },
+    ],
+  },
+  {
+    name: "Done",
+    slug: "done",
+    isFinal: true,
+    hideOnMobile: true,
+    tasks: [
+      {
+        key: "WR-5",
+        title: "Set up offline PWA precache",
+        labels: [{ name: "PWA", tone: "slate" }],
+        priority: "low",
+      },
+      {
+        key: "WR-7",
+        title: "Finalize color tokens",
+        labels: [{ name: "Design", tone: "amber" }],
+        priority: "low",
+      },
+    ],
+  },
+];
+
+const projectNavItems = [
+  { label: "Board", active: true },
+  { label: "List", active: false },
+  { label: "Calendar", active: false },
+  { label: "Timeline", active: false },
+  { label: "Pages", active: false },
+  { label: "Archives", active: false },
+];
+---
+
+<figure
+  aria-label="Static preview of Nanoboard's Kanban board showing the Website relaunch project across To Do, In Progress, In Review, and Done columns"
+  class="select-none"
+>
+  <!-- Subtle sky pastel matte framing the crisp application window -->
+  <div
+    class="rounded-[20px] border border-[var(--canvas-border)] bg-[var(--canvas-sky)]/55 p-2 sm:p-3 dark:bg-[var(--canvas-sky)]/65"
+  >
+    <div
+      class="overflow-hidden rounded-[14px] border border-[var(--landing-rail-strong)] bg-card shadow-[0_24px_60px_-24px_rgba(23,78,207,0.16),0_4px_14px_-4px_rgba(15,23,42,0.08)] dark:border-white/12 dark:shadow-[0_28px_70px_-20px_rgba(0,0,0,0.82)]"
+    >
+      <div class="flex min-w-0">
+        <!-- App Sidebar (desktop lg+) -->
+        <aside
+          aria-hidden="true"
+          class="hidden w-[212px] shrink-0 flex-col justify-between border-r border-border/80 bg-sidebar p-3 lg:flex"
+        >
+          <div class="space-y-4">
+            <!-- Brand & collapse shortcut -->
+            <div class="flex items-center justify-between px-1.5 py-0.5">
+              <div class="flex items-center gap-2">
+                <svg
+                  viewBox="0 0 24 24"
+                  class="size-5 shrink-0"
+                  aria-hidden="true"
+                >
+                  <rect
+                    x="0.5"
+                    y="0.5"
+                    width="23"
+                    height="23"
+                    rx="4.5"
+                    class="fill-card stroke-border"
+                    stroke-width="1"></rect>
+                  <rect x="4" y="4" width="4" height="16" rx="1.5" fill="#3E77FD"
+                  ></rect>
+                  <rect
+                    x="10"
+                    y="4"
+                    width="4"
+                    height="11"
+                    rx="1.5"
+                    fill="#3E77FD"></rect>
+                  <rect x="16" y="4" width="4" height="5" rx="1.5" fill="#3E77FD"
+                  ></rect>
+                  <rect
+                    x="16"
+                    y="11"
+                    width="4"
+                    height="4"
+                    rx="1.5"
+                    opacity="0.45"
+                    fill="#3E77FD"></rect>
+                </svg>
+                <span
+                  class="font-heading text-xs font-semibold tracking-tight text-foreground"
+                >
+                  Nanoboard
+                </span>
+              </div>
+              <Keycap size="sm" className="text-[10px] opacity-80">⌘B</Keycap>
+            </div>
+
+            <!-- Global Nav (Home, Stickies, Whiteboard) -->
+            <div class="space-y-0.5 text-[12px]">
+              <div
+                class="flex items-center gap-2 rounded-md px-2 py-1.5 text-muted-foreground"
+              >
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  class="size-3.5 shrink-0 opacity-75"
+                >
+                  <path
+                    d="M2.5 7.2 8 2.5l5.5 4.7v5.3a1 1 0 0 1-1 1h-3v-3.5h-3v3.5h-3a1 1 0 0 1-1-1V7.2Z"
+                    stroke="currentColor"
+                    stroke-width="1.3"
+                    stroke-linejoin="round"></path>
+                </svg>
+                <span>Home</span>
+              </div>
+              <div
+                class="flex items-center gap-2 rounded-md px-2 py-1.5 text-muted-foreground"
+              >
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  class="size-3.5 shrink-0 opacity-75"
+                >
+                  <path
+                    d="M3 2.5h10v7.5L9.5 13.5H3V2.5Z"
+                    stroke="currentColor"
+                    stroke-width="1.3"
+                    stroke-linejoin="round"></path>
+                  <path
+                    d="M9.5 13.5V10H13"
+                    stroke="currentColor"
+                    stroke-width="1.3"
+                    stroke-linejoin="round"></path>
+                </svg>
+                <span>Stickies</span>
+              </div>
+              <div
+                class="flex items-center gap-2 rounded-md px-2 py-1.5 text-muted-foreground"
+              >
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  class="size-3.5 shrink-0 opacity-75"
+                >
+                  <circle
+                    cx="4"
+                    cy="11.5"
+                    r="1.75"
+                    stroke="currentColor"
+                    stroke-width="1.3"></circle>
+                  <circle
+                    cx="12"
+                    cy="4.5"
+                    r="1.75"
+                    stroke="currentColor"
+                    stroke-width="1.3"></circle>
+                  <path
+                    d="M5.5 10.2C7.2 8.2 8.8 7.8 10.5 5.8"
+                    stroke="currentColor"
+                    stroke-width="1.3"
+                    stroke-linecap="round"></path>
+                </svg>
+                <span>Whiteboard</span>
+              </div>
+            </div>
+
+            <!-- Projects Section -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between px-2">
+                <span
+                  class="font-mono text-[10px] font-medium tracking-[0.12em] text-muted-foreground/80 uppercase"
+                >
+                  Projects
+                </span>
+                <span class="text-xs text-muted-foreground/70">+</span>
+              </div>
+
+              <!-- Active Project: Website relaunch -->
+              <div class="space-y-0.5">
+                <div
+                  class="flex items-center justify-between rounded-md bg-accent px-2 py-1.5 text-[12px] font-medium text-foreground"
+                >
+                  <span class="flex min-w-0 items-center gap-2">
+                    <span
+                      class="size-2 shrink-0 rounded-full bg-[var(--landing-accent)]"
+                    ></span>
+                    <span class="truncate">Website relaunch</span>
+                  </span>
+                  <span
+                    class="ml-1 shrink-0 font-mono text-[10px] text-muted-foreground"
+                  >
+                    WR
+                  </span>
+                </div>
+
+                <!-- Project surfaces -->
+                <div
+                  class="ml-3 space-y-0.5 border-l border-border/80 pl-2.5 text-[11.5px]"
+                >
+                  {
+                    projectNavItems.map((item) => (
+                      <div
+                        class:list={[
+                          "flex items-center justify-between rounded-md px-2 py-1",
+                          item.active
+                            ? "bg-[var(--landing-accent-soft)] font-medium text-[var(--landing-accent)]"
+                            : "text-muted-foreground",
+                        ]}
+                      >
+                        <span>{item.label}</span>
+                        {item.active && (
+                          <span class="size-1.5 rounded-full bg-[var(--landing-accent)]" />
+                        )}
+                      </div>
+                    ))
+                  }
+                </div>
+              </div>
+
+              <!-- Second Project: Mobile app -->
+              <div
+                class="flex items-center justify-between rounded-md px-2 py-1.5 text-[12px] text-muted-foreground"
+              >
+                <span class="flex min-w-0 items-center gap-2">
+                  <span
+                    class="size-2 shrink-0 rounded-full bg-emerald-500/75"
+                  ></span>
+                  <span class="truncate">Mobile app</span>
+                </span>
+                <span class="ml-1 shrink-0 font-mono text-[10px] opacity-75">
+                  MA
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Local-first IndexedDB status pill -->
+          <div
+            class="mt-5 flex items-center gap-2 rounded-lg border border-border/80 bg-card px-2.5 py-2"
+          >
+            <span class="size-1.5 shrink-0 rounded-full bg-emerald-500"></span>
+            <span
+              class="truncate font-mono text-[10px] text-muted-foreground"
+            >
+              Stored locally · IndexedDB
+            </span>
+          </div>
+        </aside>
+
+        <!-- Main Kanban Board Area -->
+        <div class="flex min-w-0 flex-1 flex-col bg-card">
+          <!-- Top Project Toolbar -->
+          <div
+            class="flex flex-wrap items-center justify-between gap-2.5 border-b border-border/80 px-3.5 py-2.5 sm:px-4"
+          >
+            <div class="flex min-w-0 items-center gap-2.5">
+              <div class="flex min-w-0 items-center gap-2">
+                <span
+                  class="size-2 shrink-0 rounded-full bg-[var(--landing-accent)] lg:hidden"
+                ></span>
+                <span
+                  class="truncate font-heading text-sm font-semibold tracking-tight text-foreground"
+                >
+                  Website relaunch
+                </span>
+                <span
+                  class="shrink-0 rounded border border-border/80 bg-muted/70 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground"
+                >
+                  WR
+                </span>
+              </div>
+
+              <!-- Surface switcher pill bar -->
+              <div
+                aria-hidden="true"
+                class="hidden items-center rounded-lg border border-border/80 bg-muted/45 p-0.5 text-[11px] sm:inline-flex"
+              >
+                <span
+                  class="rounded-md bg-card px-2 py-0.5 font-medium text-foreground shadow-xs"
+                >
+                  Board
+                </span>
+                <span class="px-2 py-0.5 text-muted-foreground">List</span>
+                <span class="px-2 py-0.5 text-muted-foreground">Calendar</span>
+                <span class="px-2 py-0.5 text-muted-foreground">Timeline</span>
+              </div>
+            </div>
+
+            <!-- Right Controls: Search (/), Filter (f), New Task -->
+            <div aria-hidden="true" class="flex items-center gap-1.5">
+              <div
+                class="hidden items-center gap-2 rounded-md border border-border/80 bg-background px-2 py-1 text-[11px] text-muted-foreground md:inline-flex"
+              >
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  class="size-3 shrink-0 opacity-70"
+                >
+                  <circle
+                    cx="7"
+                    cy="7"
+                    r="4.5"
+                    stroke="currentColor"
+                    stroke-width="1.4"></circle>
+                  <path
+                    d="m10.5 10.5 3 3"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                    stroke-linecap="round"></path>
+                </svg>
+                <span>Search…</span>
+                <Keycap size="sm" className="h-4 min-w-4 px-1 text-[10px]">
+                  /
+                </Keycap>
+              </div>
+              <div
+                class="hidden items-center gap-1.5 rounded-md border border-border/80 bg-background px-2 py-1 text-[11px] text-muted-foreground sm:inline-flex"
+              >
+                <span>Filter</span>
+                <Keycap size="sm" className="h-4 min-w-4 px-1 text-[10px]">
+                  f
+                </Keycap>
+              </div>
+              <span
+                class="inline-flex h-6.5 items-center rounded-md bg-primary px-2.5 text-[11px] font-medium text-primary-foreground"
+              >
+                + New task
+              </span>
+            </div>
+          </div>
+
+          <!-- Kanban Columns Grid -->
+          <div
+            class="grid grid-cols-1 gap-3 bg-muted/20 p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-4"
+          >
+            {
+              columns.map((column) => (
+                <div
+                  class:list={[
+                    "min-w-0 flex-col rounded-xl border border-border/70 bg-muted/35 p-2.5",
+                    column.hideOnMobile ? "hidden sm:flex" : "flex",
+                  ]}
+                >
+                  <!-- Column Header -->
+                  <div class="mb-2.5 flex items-center justify-between px-1">
+                    <div class="flex min-w-0 items-center gap-1.5">
+                      {column.slug === "to-do" && (
+                        <span
+                          aria-hidden="true"
+                          class="size-2.5 shrink-0 rounded-full border-[1.5px] border-neutral-400 dark:border-neutral-500"
+                        />
+                      )}
+                      {column.slug === "in-progress" && (
+                        <span
+                          aria-hidden="true"
+                          class="size-2.5 shrink-0 rounded-full border-[1.5px] border-[var(--landing-accent)] bg-[var(--landing-accent)]/25"
+                        />
+                      )}
+                      {column.slug === "in-review" && (
+                        <span
+                          aria-hidden="true"
+                          class="size-2.5 shrink-0 rounded-full border-[1.5px] border-amber-500 bg-amber-500/20"
+                        />
+                      )}
+                      {column.slug === "done" && (
+                        <span
+                          aria-hidden="true"
+                          class="flex size-3 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400"
+                        >
+                          <svg
+                            viewBox="0 0 12 12"
+                            fill="none"
+                            class="size-2.5"
+                          >
+                            <path
+                              d="M3 6.2 5.1 8.3 9.2 4"
+                              stroke="currentColor"
+                              stroke-width="1.6"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            />
+                          </svg>
+                        </span>
+                      )}
+                      <span class="truncate text-xs font-medium text-foreground">
+                        {column.name}
+                      </span>
+                      <span class="font-mono text-[10px] text-muted-foreground">
+                        {column.tasks.length}
+                      </span>
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      class="text-xs leading-none text-muted-foreground/70"
+                    >
+                      +
+                    </span>
+                  </div>
+
+                  <!-- Column Tasks -->
+                  <div class="flex flex-1 flex-col gap-2">
+                    {column.tasks.map((task) => (
+                      <div
+                        class:list={[
+                          "rounded-lg border p-2.5",
+                          column.isFinal
+                            ? "border-border/60 bg-background/60"
+                            : task.featured
+                              ? "border-[var(--landing-accent)]/40 bg-card shadow-sm ring-2 ring-[var(--landing-accent)]/10"
+                              : "border-border/80 bg-card shadow-2xs",
+                        ]}
+                      >
+                        <div class="mb-1.5 flex items-center justify-between gap-2">
+                          <span class="font-mono text-[10px] font-medium text-muted-foreground">
+                            {task.key}
+                          </span>
+                          {/* Compact priority indicator */}
+                          <span
+                            aria-hidden="true"
+                            class="inline-flex items-end gap-[1.5px]"
+                          >
+                            <span
+                              class:list={[
+                                "h-1.5 w-[2px] rounded-full",
+                                task.priority === "high"
+                                  ? "bg-amber-500"
+                                  : "bg-muted-foreground/50",
+                              ]}
+                            />
+                            <span
+                              class:list={[
+                                "h-2 w-[2px] rounded-full",
+                                task.priority === "high"
+                                  ? "bg-amber-500"
+                                  : task.priority === "medium"
+                                    ? "bg-muted-foreground/60"
+                                    : "bg-muted-foreground/25",
+                              ]}
+                            />
+                            <span
+                              class:list={[
+                                "h-2.5 w-[2px] rounded-full",
+                                task.priority === "high"
+                                  ? "bg-amber-500"
+                                  : "bg-muted-foreground/25",
+                              ]}
+                            />
+                          </span>
+                        </div>
+
+                        <p
+                          class:list={[
+                            "text-[12.5px] leading-snug font-medium",
+                            column.isFinal
+                              ? "text-muted-foreground"
+                              : "text-foreground/95",
+                          ]}
+                        >
+                          {task.title}
+                        </p>
+
+                        {/* Colored project labels */}
+                        <div class="mt-2 flex flex-wrap items-center gap-1">
+                          {task.labels.map((label) => (
+                            <span
+                              class:list={[
+                                "inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] leading-none font-medium ring-1 ring-inset",
+                                labelStyles[label.tone],
+                              ]}
+                            >
+                              {label.name}
+                            </span>
+                          ))}
+                        </div>
+
+                        {/* Metadata row: due date / checklist / task resource link */}
+                        {(task.due || task.checklist || task.links) && (
+                          <div class="mt-2.5 flex items-center justify-between gap-2 border-t border-border/50 pt-2 text-[10.5px] text-muted-foreground">
+                            {task.due ? (
+                              <span
+                                class:list={[
+                                  "inline-flex items-center gap-1 rounded px-1 py-0.5 font-mono text-[10px]",
+                                  task.dueTone === "today"
+                                    ? "bg-amber-500/12 font-medium text-amber-700 dark:bg-amber-400/15 dark:text-amber-300"
+                                    : "text-muted-foreground",
+                                ]}
+                              >
+                                <svg
+                                  viewBox="0 0 14 14"
+                                  fill="none"
+                                  aria-hidden="true"
+                                  class="size-3 shrink-0 opacity-80"
+                                >
+                                  <rect
+                                    x="1.75"
+                                    y="2.75"
+                                    width="10.5"
+                                    height="9.5"
+                                    rx="1.75"
+                                    stroke="currentColor"
+                                    stroke-width="1.2"
+                                  />
+                                  <path
+                                    d="M1.75 5.75h10.5M4.75 1.5v2M9.25 1.5v2"
+                                    stroke="currentColor"
+                                    stroke-width="1.2"
+                                    stroke-linecap="round"
+                                  />
+                                </svg>
+                                {task.due}
+                              </span>
+                            ) : (
+                              <span />
+                            )}
+
+                            {task.checklist && (
+                              <span class="inline-flex items-center gap-1 font-mono text-[10px]">
+                                <svg
+                                  viewBox="0 0 14 14"
+                                  fill="none"
+                                  aria-hidden="true"
+                                  class="size-3 shrink-0"
+                                >
+                                  <rect
+                                    x="2"
+                                    y="2"
+                                    width="10"
+                                    height="10"
+                                    rx="2"
+                                    stroke="currentColor"
+                                    stroke-width="1.2"
+                                  />
+                                  <path
+                                    d="m4.75 7.2 1.5 1.5 3-3.2"
+                                    stroke="currentColor"
+                                    stroke-width="1.2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                  />
+                                </svg>
+                                {task.checklist}
+                              </span>
+                            )}
+
+                            {task.links && (
+                              <span class="inline-flex items-center gap-1 font-mono text-[10px]">
+                                <svg
+                                  viewBox="0 0 14 14"
+                                  fill="none"
+                                  aria-hidden="true"
+                                  class="size-3 shrink-0"
+                                >
+                                  <path
+                                    d="M5.75 8.25 8.25 5.75M6.25 4.25l1.2-1.2a2 2 0 1 1 2.83 2.83l-1.2 1.2M7.75 9.75l-1.2 1.2a2 2 0 1 1-2.83-2.83l1.2-1.2"
+                                    stroke="currentColor"
+                                    stroke-width="1.2"
+                                    stroke-linecap="round"
+                                  />
+                                </svg>
+                                {task.links}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Subtle sweep footer inside Done column */}
+                  {column.isFinal && (
+                    <div
+                      aria-hidden="true"
+                      class="mt-2.5 flex items-center justify-center gap-1.5 rounded-md border border-dashed border-border/80 py-1.5 text-[10.5px] text-muted-foreground"
+                    >
+                      <span>Archive completed</span>
+                    </div>
+                  )}
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
