@@ -2,7 +2,9 @@
 import LandingLayout from "@/layouts/LandingLayout.astro";
 import HeroBoardPreview from "@/components/landing/hero-board-preview.astro";
 import { MiniUiSticker } from "@/components/landing/mini-ui-sticker";
+import DetailsGridSection from "@/components/landing/sections/details-grid-section.astro";
 import FaqSection from "@/components/landing/sections/faq-section.astro";
+import LocalFirstSection from "@/components/landing/sections/local-first-section.astro";
 import OpenSourceSection from "@/components/landing/sections/open-source-section.astro";
 import PreFooterCtaSection from "@/components/landing/sections/pre-footer-cta-section.astro";
 import WorkSurfacesSection from "@/components/landing/sections/work-surfaces-section.astro";
@@ -87,25 +89,8 @@ import { siteConfig } from "@/lib/site";
   <!-- SLOT: Ticket 03 — Showcase 2: Whiteboard, Pages & Stickies + How It Works -->
 
   <!-- SLOT: Ticket 04 — Showcase 3: Local-First & Data Ownership (#local-first) + The Details -->
-  <SwissFrame
-    id="local-first"
-    innerClass="px-5 py-16 sm:px-8 lg:px-10 lg:py-20"
-  >
-    <div class="max-w-2xl">
-      <p
-        class="font-mono text-[11px] font-medium tracking-[0.14em] text-[var(--landing-accent)] uppercase"
-      >
-        Local-first
-      </p>
-      <h2 class="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-        Stored in your browser. Yours to keep.
-      </h2>
-      <p class="mt-3 text-muted-foreground">
-        IndexedDB offline PWA storage, whole-workspace JSON backups, and
-        Kaneo-compatible task transfer.
-      </p>
-    </div>
-  </SwissFrame>
+  <LocalFirstSection />
+  <DetailsGridSection />
 
   <!-- Section 7: Free & Open Source Split Card (#open-source) -->
   <OpenSourceSection />
