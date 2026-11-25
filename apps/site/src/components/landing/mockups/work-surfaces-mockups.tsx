@@ -1,131 +1,215 @@
+import type { ReactNode } from "react";
 import { clsx } from "clsx";
+import {
+  Archive,
+  Calendar,
+  CalendarClock,
+  ChartGantt,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsUpDown,
+  Circle,
+  CircleDot,
+  List,
+  ListFilter,
+  PanelLeft,
+  Plus,
+  ScanSearch,
+  Search,
+  SquareCheck,
+  SquareCheckBig,
+  SquareKanban,
+  X,
+} from "lucide-react";
 import {
   FeatureShowcase,
   type FeatureShowcaseTab,
 } from "@/components/landing/feature-showcase";
 import { Keycap } from "@/components/landing/keycap";
-import { MockupWindow } from "@/components/landing/mockups/mockup-window";
 
-type LabelTone = "blue" | "violet" | "amber" | "emerald" | "slate";
+/* -------------------------------------------------------------------------- */
+/* Exact visual primitives mirrored from apps/web                             */
+/* -------------------------------------------------------------------------- */
 
-const LABEL_PILL_STYLES: Record<LabelTone, string> = {
-  blue: "bg-blue-500/10 text-blue-700 ring-blue-500/20 dark:bg-blue-400/15 dark:text-blue-300 dark:ring-blue-400/25",
-  violet:
-    "bg-violet-500/10 text-violet-700 ring-violet-500/20 dark:bg-violet-400/15 dark:text-violet-300 dark:ring-violet-400/25",
-  amber:
-    "bg-amber-500/12 text-amber-800 ring-amber-500/25 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/25",
-  emerald:
-    "bg-emerald-500/10 text-emerald-700 ring-emerald-500/20 dark:bg-emerald-400/15 dark:text-emerald-300 dark:ring-emerald-400/25",
-  slate:
-    "bg-neutral-500/10 text-neutral-700 ring-neutral-500/20 dark:bg-neutral-400/15 dark:text-neutral-300 dark:ring-neutral-400/25",
+type ColumnSlug = "to-do" | "in-progress" | "in-review" | "done";
+type Priority = "urgent" | "high" | "medium" | "low";
+type SurfaceKey = "board" | "calendar" | "list" | "timeline";
+
+/** Mirrors apps/web/src/components/calendar/calendar-task-bar.tsx STATUS_CLASSES */
+const CALENDAR_STATUS_CLASSES: Record<ColumnSlug, string> = {
+  "to-do": "border-slate-500/35 bg-slate-500/15",
+  "in-progress": "border-blue-500/35 bg-blue-500/15",
+  "in-review": "border-amber-500/40 bg-amber-500/15",
+  done: "border-emerald-500/35 bg-emerald-500/15",
 };
 
-type SurfaceKey = "Board" | "List" | "Calendar" | "Timeline";
-
-const SURFACES: readonly SurfaceKey[] = [
-  "Board",
-  "List",
-  "Calendar",
-  "Timeline",
-];
-
-function LabelPill({ name, tone }: { name: string; tone: LabelTone }) {
-  return (
-    <span
-      className={clsx(
-        "inline-flex items-center rounded-full px-1.5 py-0.5 text-[9.5px] leading-none font-medium ring-1 ring-inset",
-        LABEL_PILL_STYLES[tone],
-      )}
-    >
-      {name}
-    </span>
-  );
-}
-
-function PriorityBars({ level }: { level: "high" | "medium" | "low" }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="inline-flex shrink-0 items-end gap-[1.5px]"
-    >
-      <span
-        className={clsx(
-          "h-1.5 w-[2px] rounded-full",
-          level === "high" ? "bg-amber-500" : "bg-muted-foreground/50",
-        )}
-      />
-      <span
-        className={clsx(
-          "h-2 w-[2px] rounded-full",
-          level === "high"
-            ? "bg-amber-500"
-            : level === "medium"
-              ? "bg-muted-foreground/60"
-              : "bg-muted-foreground/25",
-        )}
-      />
-      <span
-        className={clsx(
-          "h-2.5 w-[2px] rounded-full",
-          level === "high" ? "bg-amber-500" : "bg-muted-foreground/25",
-        )}
-      />
-    </span>
-  );
-}
-
-function ColumnDot({
+/** Mirrors apps/web/src/lib/column.tsx getColumnIcon */
+function ColumnIcon({
   slug,
+  className = "size-3.5",
 }: {
-  slug: "to-do" | "in-progress" | "in-review" | "done";
+  slug: ColumnSlug;
+  className?: string;
 }) {
-  if (slug === "done") {
+  switch (slug) {
+    case "to-do":
+      return (
+        <Circle
+          className={clsx(className, "shrink-0 text-muted-foreground")}
+          aria-hidden="true"
+        />
+      );
+    case "in-progress":
+      return (
+        <CircleDot
+          className={clsx(
+            className,
+            "shrink-0 text-yellow-500 dark:text-yellow-400",
+          )}
+          aria-hidden="true"
+        />
+      );
+    case "in-review":
+      return (
+        <ScanSearch
+          className={clsx(
+            className,
+            "shrink-0 text-blue-500 dark:text-blue-400",
+          )}
+          aria-hidden="true"
+        />
+      );
+    case "done":
+      return (
+        <CheckCircle2
+          className={clsx(
+            className,
+            "shrink-0 text-green-500 dark:text-green-400",
+          )}
+          aria-hidden="true"
+        />
+      );
+  }
+}
+
+/** Exact SVG paths from apps/web/src/icons/priority-*.tsx */
+function PriorityIcon({
+  priority,
+  className = "size-3.5",
+}: {
+  priority: Priority;
+  className?: string;
+}) {
+  if (priority === "urgent") {
     return (
-      <span
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
         aria-hidden="true"
-        className="flex size-3 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400"
+        className={clsx(className, "shrink-0 text-destructive")}
       >
-        <svg viewBox="0 0 12 12" fill="none" className="size-2.5">
-          <path
-            d="M3 6.2 5.1 8.3 9.2 4"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </span>
+        <path
+          fill="currentColor"
+          d="M11.12 2A2.88 2.88 0 0 1 14 4.88v6.24A2.88 2.88 0 0 1 11.12 14H4.88A2.88 2.88 0 0 1 2 11.12V4.88A2.88 2.88 0 0 1 4.88 2zm-3.24 8a.6.6 0 0 0 0 1.2h.006a.6.6 0 1 0 0-1.2zm0-5.12a.6.6 0 0 0-.6.6v2.56a.6.6 0 0 0 1.2 0V5.48a.6.6 0 0 0-.6-.6"
+        />
+      </svg>
+    );
+  }
+
+  if (priority === "high") {
+    return (
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        aria-hidden="true"
+        className={clsx(
+          className,
+          "shrink-0 text-amber-700 dark:text-amber-400",
+        )}
+      >
+        <path
+          fill="currentColor"
+          d="M2.75 10.251a1.25 1.25 0 1 1 2.5 0v2.5a1.25 1.25 0 0 1-2.5 0zM6.75 6.75a1.25 1.25 0 1 1 2.5 0v6a1.25 1.25 0 1 1-2.5 0zM10.75 3.251a1.25 1.25 0 1 1 2.5 0v9.5a1.25 1.25 0 0 1-2.5 0z"
+        />
+      </svg>
+    );
+  }
+
+  if (priority === "medium") {
+    return (
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        aria-hidden="true"
+        className={clsx(
+          className,
+          "shrink-0 text-amber-700/80 dark:text-amber-400/80",
+        )}
+      >
+        <path
+          fill="currentColor"
+          d="M2.75 10.251a1.25 1.25 0 1 1 2.5 0v2.5a1.25 1.25 0 0 1-2.5 0zM6.75 6.75a1.25 1.25 0 1 1 2.5 0v6a1.25 1.25 0 1 1-2.5 0z"
+        />
+        <path
+          fill="currentColor"
+          opacity="0.28"
+          d="M10.75 3.251a1.25 1.25 0 1 1 2.5 0v9.5a1.25 1.25 0 0 1-2.5 0z"
+        />
+      </svg>
     );
   }
 
   return (
-    <span
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
       aria-hidden="true"
       className={clsx(
-        "size-2.5 shrink-0 rounded-full border-[1.5px]",
-        slug === "to-do" && "border-neutral-400 dark:border-neutral-500",
-        slug === "in-progress" &&
-          "border-[var(--landing-accent)] bg-[var(--landing-accent)]/25",
-        slug === "in-review" && "border-amber-500 bg-amber-500/20",
+        className,
+        "shrink-0 text-blue-700/85 dark:text-blue-400",
       )}
-    />
+    >
+      <path
+        fill="currentColor"
+        d="M3 10.25a1.25 1.25 0 1 1 2.5 0v2.5a1.25 1.25 0 1 1-2.5 0z"
+      />
+      <path
+        fill="currentColor"
+        opacity="0.28"
+        d="M7 6.75a1.25 1.25 0 1 1 2.5 0v6a1.25 1.25 0 1 1-2.5 0zM10.75 3.251a1.25 1.25 0 1 1 2.5 0v9.5a1.25 1.25 0 1 1-2.5 0z"
+      />
+    </svg>
   );
 }
 
-function SurfaceSwitcher({ activeSurface }: { activeSurface: SurfaceKey }) {
+const PRIORITY_TEXT: Record<Priority, string> = {
+  urgent: "Urgent",
+  high: "High",
+  medium: "Medium",
+  low: "Low",
+};
+
+interface MockLabel {
+  name: string;
+  color: string;
+}
+
+/** Mirrors apps/web/src/components/task/task-labels.tsx */
+function BoardTaskLabels({ labels }: { labels: readonly MockLabel[] }) {
   return (
-    <div className="inline-flex items-center rounded-md border border-border/80 bg-muted/50 p-0.5 text-[10px]">
-      {SURFACES.map((surface) => (
+    <div className="flex min-w-0 flex-wrap gap-x-2 gap-y-0.5">
+      {labels.map((label) => (
         <span
-          key={surface}
-          className={clsx(
-            "rounded-[4px] px-1.5 py-0.5 transition-colors",
-            surface === activeSurface
-              ? "bg-card font-medium text-foreground shadow-2xs"
-              : "hidden text-muted-foreground sm:inline",
-          )}
+          key={label.name}
+          className="flex max-w-full min-w-0 items-center gap-1 text-[9.5px] font-medium text-foreground/85"
         >
-          {surface}
+          <span
+            aria-hidden="true"
+            className="inline-block size-1.5 shrink-0 rounded-full"
+            style={{ backgroundColor: label.color }}
+          />
+          <span className="truncate">{label.name}</span>
         </span>
       ))}
     </div>
@@ -133,1103 +217,973 @@ function SurfaceSwitcher({ activeSurface }: { activeSurface: SurfaceKey }) {
 }
 
 /**
- * 1. Kanban Board Mockup — columns, WR-1 task keys, and an elevated dragged card.
+ * Mirrors apps/web/src/components/common/project-layout.tsx header:
+ * SidebarTrigger + Breadcrumb (`Website relaunch › Backlog ⌄`) on left,
+ * icon-only view switcher (`SquareKanban`, `Calendar`, `List`, `ChartGantt`)
+ * with `bg-brand-100 dark:bg-brand-900` active state on right.
  */
-export function KanbanBoardMockup() {
+function RealProjectWindow({
+  activeView,
+  children,
+}: {
+  activeView: SurfaceKey;
+  children: ReactNode;
+}) {
+  const views: ReadonlyArray<{ key: SurfaceKey; icon: typeof SquareKanban }> = [
+    { key: "board", icon: SquareKanban },
+    { key: "calendar", icon: Calendar },
+    { key: "list", icon: List },
+    { key: "timeline", icon: ChartGantt },
+  ];
+
   return (
-    <MockupWindow
-      title="Website relaunch"
-      badge="WR"
-      tone="sky"
-      rightSlot={<SurfaceSwitcher activeSurface="Board" />}
+    <div
+      aria-hidden="true"
+      className="w-full overflow-hidden rounded-xl border border-border/90 bg-background shadow-[0_18px_44px_-22px_rgba(23,78,207,0.22),0_2px_10px_-2px_rgba(15,23,42,0.08)] select-none dark:border-white/12 dark:shadow-[0_24px_56px_-18px_rgba(0,0,0,0.82)]"
     >
-      <div className="grid grid-cols-2 gap-2.5 bg-muted/20 p-3 sm:grid-cols-3 sm:p-3.5">
-        {/* Column: To Do */}
-        <div className="flex min-w-0 flex-col rounded-xl border border-border/70 bg-muted/35 p-2">
-          <div className="mb-2 flex items-center justify-between px-0.5">
-            <span className="flex min-w-0 items-center gap-1.5">
-              <ColumnDot slug="to-do" />
-              <span className="truncate text-[11px] font-medium text-foreground">
-                To Do
-              </span>
-              <span className="font-mono text-[9.5px] text-muted-foreground">
-                2
-              </span>
-            </span>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <div className="rounded-lg border border-border/80 bg-card p-2 shadow-2xs">
-              <div className="mb-1 flex items-center justify-between">
-                <span className="font-mono text-[9.5px] text-muted-foreground">
-                  WR-1
-                </span>
-                <PriorityBars level="medium" />
-              </div>
-              <p className="text-[11.5px] leading-snug font-medium text-foreground">
-                Draft homepage copy
-              </p>
-              <div className="mt-1.5 flex flex-wrap items-center gap-1">
-                <LabelPill name="Copy" tone="blue" />
-              </div>
-              <div className="mt-2 border-t border-border/50 pt-1.5 font-mono text-[9.5px] text-muted-foreground">
-                May 14
-              </div>
-            </div>
-
-            <div className="rounded-lg border border-border/80 bg-card p-2 shadow-2xs">
-              <div className="mb-1 flex items-center justify-between">
-                <span className="font-mono text-[9.5px] text-muted-foreground">
-                  WR-2
-                </span>
-                <PriorityBars level="low" />
-              </div>
-              <p className="text-[11.5px] leading-snug font-medium text-foreground">
-                Collect brand assets
-              </p>
-              <div className="mt-1.5 flex items-center justify-between">
-                <LabelPill name="Design" tone="amber" />
-                <span className="font-mono text-[9.5px] text-muted-foreground">
-                  2/3
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Column: In Progress (with elevated dragged card + drop placeholder) */}
-        <div className="flex min-w-0 flex-col rounded-xl border border-border/70 bg-muted/35 p-2">
-          <div className="mb-2 flex items-center justify-between px-0.5">
-            <span className="flex min-w-0 items-center gap-1.5">
-              <ColumnDot slug="in-progress" />
-              <span className="truncate text-[11px] font-medium text-foreground">
-                In Progress
-              </span>
-              <span className="font-mono text-[9.5px] text-muted-foreground">
-                2
-              </span>
-            </span>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            {/* Elevated card mid-drag */}
-            <div className="relative z-10 -rotate-[1.75deg] rounded-lg border border-[var(--landing-accent)]/55 bg-card p-2 shadow-[0_14px_26px_-10px_rgba(23,78,207,0.32),0_2px_6px_-1px_rgba(15,23,42,0.08)] ring-2 ring-[var(--landing-accent)]/15 dark:shadow-[0_16px_30px_-8px_rgba(0,0,0,0.75)]">
-              <div className="mb-1 flex items-center justify-between gap-1">
-                <span className="flex items-center gap-1 font-mono text-[9.5px] font-medium text-[var(--landing-accent)]">
-                  <svg
-                    viewBox="0 0 8 12"
-                    fill="currentColor"
-                    className="h-2.5 w-1.5 opacity-75"
-                  >
-                    <circle cx="2" cy="2" r="1" />
-                    <circle cx="6" cy="2" r="1" />
-                    <circle cx="2" cy="6" r="1" />
-                    <circle cx="6" cy="6" r="1" />
-                    <circle cx="2" cy="10" r="1" />
-                    <circle cx="6" cy="10" r="1" />
-                  </svg>
-                  WR-3
-                </span>
-                <PriorityBars level="high" />
-              </div>
-              <p className="text-[11.5px] leading-snug font-medium text-foreground">
-                Build launch section
-              </p>
-              <div className="mt-1.5 flex flex-wrap items-center gap-1">
-                <LabelPill name="Frontend" tone="blue" />
-                <LabelPill name="UI" tone="emerald" />
-              </div>
-              <div className="mt-2 flex items-center justify-between border-t border-border/50 pt-1.5">
-                <span className="rounded bg-amber-500/12 px-1 py-0.5 font-mono text-[9.5px] font-medium text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
-                  Today
-                </span>
-                <span className="font-mono text-[9px] text-[var(--landing-accent)]">
-                  Moving
-                </span>
-              </div>
-            </div>
-
-            {/* Dashed drop slot */}
-            <div className="h-7 rounded-lg border border-dashed border-[var(--landing-accent)]/45 bg-[var(--landing-accent-soft)]/50" />
-
-            <div className="rounded-lg border border-border/80 bg-card p-2 shadow-2xs">
-              <div className="mb-1 flex items-center justify-between">
-                <span className="font-mono text-[9.5px] text-muted-foreground">
-                  WR-6
-                </span>
-                <PriorityBars level="high" />
-              </div>
-              <p className="text-[11.5px] leading-snug font-medium text-foreground">
-                Refine timeline drag
-              </p>
-              <div className="mt-1.5 flex items-center gap-1">
-                <LabelPill name="Timeline" tone="violet" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Column: Done (final column, shown sm+) */}
-        <div className="hidden min-w-0 flex-col rounded-xl border border-border/70 bg-muted/35 p-2 sm:flex">
-          <div className="mb-2 flex items-center justify-between px-0.5">
-            <span className="flex min-w-0 items-center gap-1.5">
-              <ColumnDot slug="done" />
-              <span className="truncate text-[11px] font-medium text-foreground">
-                Done
-              </span>
-              <span className="font-mono text-[9.5px] text-muted-foreground">
-                2
-              </span>
-            </span>
-          </div>
-
-          <div className="flex flex-1 flex-col gap-2">
-            <div className="rounded-lg border border-border/60 bg-background/65 p-2">
-              <div className="mb-1 flex items-center justify-between">
-                <span className="font-mono text-[9.5px] text-muted-foreground">
-                  WR-5
-                </span>
-                <PriorityBars level="low" />
-              </div>
-              <p className="text-[11.5px] leading-snug font-medium text-muted-foreground">
-                Offline PWA precache
-              </p>
-              <div className="mt-1.5">
-                <LabelPill name="PWA" tone="slate" />
-              </div>
-            </div>
-
-            <div className="rounded-lg border border-border/60 bg-background/65 p-2">
-              <div className="mb-1 flex items-center justify-between">
-                <span className="font-mono text-[9.5px] text-muted-foreground">
-                  WR-7
-                </span>
-                <PriorityBars level="low" />
-              </div>
-              <p className="text-[11.5px] leading-snug font-medium text-muted-foreground">
-                Finalize color tokens
-              </p>
-              <div className="mt-1.5">
-                <LabelPill name="Design" tone="amber" />
-              </div>
-            </div>
-
-            <div className="mt-auto rounded-md border border-dashed border-border/80 py-1 text-center text-[9.5px] text-muted-foreground">
-              Archive completed
-            </div>
-          </div>
-        </div>
-      </div>
-    </MockupWindow>
-  );
-}
-
-interface ListGroup {
-  name: string;
-  slug: "in-progress" | "to-do" | "done";
-  rows: ReadonlyArray<{
-    key: string;
-    title: string;
-    label: { name: string; tone: LabelTone };
-    due: string;
-    dueToday?: boolean;
-    priority: "high" | "medium" | "low";
-    highlighted?: boolean;
-  }>;
-}
-
-const LIST_GROUPS: readonly ListGroup[] = [
-  {
-    name: "In Progress",
-    slug: "in-progress",
-    rows: [
-      {
-        key: "WR-3",
-        title: "Build launch section",
-        label: { name: "Frontend", tone: "blue" },
-        due: "Today",
-        dueToday: true,
-        priority: "high",
-        highlighted: true,
-      },
-      {
-        key: "WR-6",
-        title: "Refine timeline bar drag",
-        label: { name: "Timeline", tone: "violet" },
-        due: "May 16",
-        priority: "high",
-      },
-    ],
-  },
-  {
-    name: "To Do",
-    slug: "to-do",
-    rows: [
-      {
-        key: "WR-1",
-        title: "Draft homepage copy",
-        label: { name: "Copy", tone: "blue" },
-        due: "May 14",
-        priority: "medium",
-      },
-      {
-        key: "WR-2",
-        title: "Collect brand assets",
-        label: { name: "Design", tone: "amber" },
-        due: "May 21",
-        priority: "low",
-      },
-    ],
-  },
-  {
-    name: "Done",
-    slug: "done",
-    rows: [
-      {
-        key: "WR-5",
-        title: "Set up offline PWA precache",
-        label: { name: "PWA", tone: "slate" },
-        due: "May 12",
-        priority: "low",
-      },
-    ],
-  },
-];
-
-/**
- * 2. Grouped List View Mockup — status-grouped rows with keys, labels, due dates & priority.
- */
-export function ListViewMockup() {
-  return (
-    <MockupWindow
-      title="Website relaunch"
-      badge="WR"
-      tone="sky"
-      rightSlot={<SurfaceSwitcher activeSurface="List" />}
-    >
-      <div className="divide-y divide-border/70 bg-card">
-        {LIST_GROUPS.map((group) => (
-          <div key={group.slug}>
-            {/* Group Header */}
-            <div className="flex items-center justify-between bg-muted/40 px-3.5 py-1.5">
-              <div className="flex items-center gap-2">
-                <svg
-                  viewBox="0 0 12 12"
-                  fill="none"
-                  className="size-2.5 text-muted-foreground"
-                >
-                  <path
-                    d="m3 4.5 3 3 3-3"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <ColumnDot slug={group.slug} />
-                <span className="text-[11px] font-medium text-foreground">
-                  {group.name}
-                </span>
-                <span className="font-mono text-[10px] text-muted-foreground">
-                  {group.rows.length}
-                </span>
-              </div>
-              <span className="font-mono text-[9.5px] text-muted-foreground/70">
-                + Add
-              </span>
-            </div>
-
-            {/* Task Rows */}
-            <div className="divide-y divide-border/50">
-              {group.rows.map((row) => (
-                <div
-                  key={row.key}
-                  className={clsx(
-                    "flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-xs",
-                    row.highlighted &&
-                      "bg-[var(--landing-accent-soft)]/50 dark:bg-[var(--landing-accent-soft)]/30",
-                  )}
-                >
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="w-9 shrink-0 font-mono text-[10px] text-muted-foreground">
-                      {row.key}
-                    </span>
-                    <span
-                      className={clsx(
-                        "truncate text-[12px] font-medium",
-                        group.slug === "done"
-                          ? "text-muted-foreground"
-                          : "text-foreground",
-                      )}
-                    >
-                      {row.title}
-                    </span>
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span className="hidden sm:inline-flex">
-                      <LabelPill name={row.label.name} tone={row.label.tone} />
-                    </span>
-                    <span
-                      className={clsx(
-                        "w-11 text-right font-mono text-[10px]",
-                        row.dueToday
-                          ? "rounded bg-amber-500/12 px-1 py-0.5 text-center font-medium text-amber-700 dark:bg-amber-400/15 dark:text-amber-300"
-                          : "text-muted-foreground",
-                      )}
-                    >
-                      {row.due}
-                    </span>
-                    <PriorityBars level={row.priority} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </MockupWindow>
-  );
-}
-
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
-
-interface CalendarWeek {
-  days: readonly number[];
-  todayDay?: number;
-  events: ReadonlyArray<{
-    key: string;
-    label: string;
-    colStartClass: string;
-    colSpanClass: string;
-    tone: "blue" | "amber" | "violet" | "emerald";
-  }>;
-}
-
-const CALENDAR_WEEKS: readonly CalendarWeek[] = [
-  {
-    days: [11, 12, 13, 14, 15, 16, 17],
-    todayDay: 14,
-    events: [
-      {
-        key: "WR-6",
-        label: "WR-6 · Timeline drag",
-        colStartClass: "col-start-2",
-        colSpanClass: "col-span-4",
-        tone: "blue",
-      },
-      {
-        key: "WR-3",
-        label: "WR-3 · Launch",
-        colStartClass: "col-start-3",
-        colSpanClass: "col-span-2",
-        tone: "amber",
-      },
-      {
-        key: "WR-1",
-        label: "WR-1 · Copy",
-        colStartClass: "col-start-4",
-        colSpanClass: "col-span-2",
-        tone: "violet",
-      },
-    ],
-  },
-  {
-    days: [18, 19, 20, 21, 22, 23, 24],
-    events: [
-      {
-        key: "WR-4",
-        label: "WR-4 · Verify docs search",
-        colStartClass: "col-start-1",
-        colSpanClass: "col-span-3",
-        tone: "emerald",
-      },
-      {
-        key: "WR-2",
-        label: "WR-2 · Assets",
-        colStartClass: "col-start-4",
-        colSpanClass: "col-span-2",
-        tone: "amber",
-      },
-    ],
-  },
-  {
-    days: [25, 26, 27, 28, 29, 30, 31],
-    events: [
-      {
-        key: "WR-8",
-        label: "WR-8 · Publish release notes",
-        colStartClass: "col-start-2",
-        colSpanClass: "col-span-3",
-        tone: "violet",
-      },
-    ],
-  },
-];
-
-const CALENDAR_SPAN_STYLES: Record<
-  CalendarWeek["events"][number]["tone"],
-  string
-> = {
-  blue: "border-[var(--landing-accent)]/35 bg-[var(--landing-accent)]/14 text-[var(--landing-accent)] dark:bg-[var(--landing-accent)]/22",
-  amber:
-    "border-amber-500/35 bg-amber-500/14 text-amber-800 dark:bg-amber-400/18 dark:text-amber-300",
-  violet:
-    "border-violet-500/35 bg-violet-500/12 text-violet-700 dark:bg-violet-400/18 dark:text-violet-300",
-  emerald:
-    "border-emerald-500/35 bg-emerald-500/14 text-emerald-700 dark:bg-emerald-400/18 dark:text-emerald-300",
-};
-
-/**
- * 3. Month Calendar View Mockup — 7-day month grid with multi-day task spans & Today badge.
- */
-export function CalendarViewMockup() {
-  return (
-    <MockupWindow
-      title="Website relaunch"
-      badge="WR"
-      tone="sky"
-      rightSlot={
-        <>
-          <SurfaceSwitcher activeSurface="Calendar" />
-          <span className="hidden rounded border border-border/80 bg-background px-1.5 py-0.5 font-mono text-[9.5px] text-muted-foreground sm:inline">
-            May 2026
+      {/* Real ProjectLayout Header */}
+      <div className="flex h-10 items-center justify-between gap-2 border-b border-border/80 bg-background px-3">
+        <div className="flex min-w-0 items-center gap-1.5 text-xs">
+          <span className="inline-flex size-5.5 shrink-0 items-center justify-center rounded-md text-muted-foreground">
+            <PanelLeft className="size-3.5" />
           </span>
-        </>
-      }
-    >
-      {/* Weekday header */}
-      <div className="grid grid-cols-7 border-b border-border/70 bg-muted/30">
-        {WEEKDAYS.map((day) => (
-          <div
-            key={day}
-            className="border-r border-border/50 py-1.5 text-center font-mono text-[9.5px] font-medium tracking-wider text-muted-foreground uppercase last:border-r-0"
-          >
-            <span className="sm:hidden">{day.slice(0, 1)}</span>
-            <span className="hidden sm:inline">{day}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* 3 Week Grid Rows */}
-      <div className="divide-y divide-border/70 bg-card">
-        {CALENDAR_WEEKS.map((week, weekIdx) => (
-          <div key={weekIdx} className="relative min-h-[84px]">
-            {/* Background 7-column vertical hairlines & Today wash */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 grid grid-cols-7"
-            >
-              {week.days.map((day) => (
-                <div
-                  key={day}
-                  className={clsx(
-                    "border-r border-border/45 last:border-r-0",
-                    day === week.todayDay &&
-                      "bg-[var(--landing-accent-soft)]/50",
-                  )}
-                />
-              ))}
-            </div>
-
-            {/* Day numbers row */}
-            <div className="relative z-10 grid grid-cols-7">
-              {week.days.map((day) => {
-                const isToday = day === week.todayDay;
-                return (
-                  <div key={day} className="px-1.5 pt-1.5 pb-1">
-                    <span
-                      className={clsx(
-                        "inline-flex size-4.5 items-center justify-center rounded-full font-mono text-[9.5px]",
-                        isToday
-                          ? "bg-[var(--landing-accent)] font-semibold text-white"
-                          : "text-muted-foreground",
-                      )}
-                    >
-                      {day}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Stacked multi-day & single-day task spans in normal flow */}
-            <div className="relative z-10 grid grid-cols-7 gap-y-1 px-1 pb-2">
-              {week.events.map((event) => (
-                <div
-                  key={event.key}
-                  className={clsx(
-                    "truncate rounded-[5px] border px-1.5 py-0.5 text-[9.5px] leading-tight font-medium",
-                    event.colStartClass,
-                    event.colSpanClass,
-                    CALENDAR_SPAN_STYLES[event.tone],
-                  )}
-                >
-                  {event.label}
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="flex items-center justify-between border-t border-border/70 bg-muted/25 px-3.5 py-2 font-mono text-[9.5px] text-muted-foreground">
-        <span>May 2026 · 6 dated tasks</span>
-        <span className="text-[var(--landing-accent)]">Today: May 14</span>
-      </div>
-    </MockupWindow>
-  );
-}
-
-const TIMELINE_DAYS = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19] as const;
-
-interface TimelineTask {
-  key: string;
-  title: string;
-  slug: "done" | "in-progress" | "to-do" | "in-review";
-  leftPct: number;
-  widthPct: number;
-  dateRange: string;
-  active?: boolean;
-}
-
-const TIMELINE_TASKS: readonly TimelineTask[] = [
-  {
-    key: "WR-5",
-    title: "PWA precache",
-    slug: "done",
-    leftPct: 3,
-    widthPct: 26,
-    dateRange: "10–12",
-  },
-  {
-    key: "WR-6",
-    title: "Timeline drag",
-    slug: "in-progress",
-    leftPct: 21,
-    widthPct: 48,
-    dateRange: "12–16",
-    active: true,
-  },
-  {
-    key: "WR-3",
-    title: "Launch section",
-    slug: "in-progress",
-    leftPct: 32,
-    widthPct: 29,
-    dateRange: "13–15",
-  },
-  {
-    key: "WR-1",
-    title: "Homepage copy",
-    slug: "to-do",
-    leftPct: 44,
-    widthPct: 34,
-    dateRange: "14–17",
-  },
-  {
-    key: "WR-4",
-    title: "Docs search",
-    slug: "in-review",
-    leftPct: 62,
-    widthPct: 34,
-    dateRange: "16–19",
-  },
-];
-
-const TIMELINE_BAR_STYLES: Record<TimelineTask["slug"], string> = {
-  done: "bg-emerald-500/85 text-white dark:bg-emerald-400/85 dark:text-neutral-950",
-  "in-progress":
-    "bg-[#3E77FD] text-white dark:bg-[#6691F5] dark:text-neutral-950",
-  "to-do":
-    "bg-neutral-700/85 text-white dark:bg-neutral-300/90 dark:text-neutral-950",
-  "in-review":
-    "bg-amber-500/90 text-neutral-950 dark:bg-amber-400/90 dark:text-neutral-950",
-};
-
-/**
- * 4. Gantt-Style Timeline View Mockup — horizontal day axis, status-colored bars,
- * resize handles, and a brand-blue Today marker line.
- */
-export function TimelineViewMockup() {
-  return (
-    <MockupWindow
-      title="Website relaunch"
-      badge="WR"
-      tone="sky"
-      rightSlot={
-        <>
-          <SurfaceSwitcher activeSurface="Timeline" />
-          <span className="hidden rounded border border-[var(--landing-accent)]/35 bg-[var(--landing-accent-soft)] px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-[var(--landing-accent)] sm:inline">
-            Today
+          <span className="h-3.5 w-px bg-border/80" />
+          <span className="truncate text-[11px] font-semibold text-card-foreground">
+            Website relaunch
           </span>
-        </>
-      }
-    >
-      {/* Axis Header */}
-      <div className="flex border-b border-border/70 bg-muted/35">
-        <div className="w-[106px] shrink-0 border-r border-border/70 px-3 py-1.5 font-mono text-[9.5px] font-medium tracking-wider text-muted-foreground uppercase sm:w-[132px]">
-          Dated tasks
+          <ChevronRight className="size-3 shrink-0 text-muted-foreground/60" />
+          <span className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11.5px] font-medium text-foreground">
+            Backlog
+            <ChevronsUpDown className="size-2.5 text-foreground/65" />
+          </span>
         </div>
-        <div className="grid flex-1 grid-cols-10">
-          {TIMELINE_DAYS.map((day) => {
-            const isToday = day === 14;
+
+        <div className="flex shrink-0 items-center gap-0.5">
+          {views.map((view) => {
+            const Icon = view.icon;
+            const isActive = view.key === activeView;
             return (
-              <div
-                key={day}
+              <span
+                key={view.key}
                 className={clsx(
-                  "border-r border-border/40 py-1.5 text-center font-mono text-[9.5px] last:border-r-0",
-                  isToday
-                    ? "bg-[var(--landing-accent-soft)] font-semibold text-[var(--landing-accent)]"
+                  "flex h-6 items-center justify-center rounded-md px-2 transition-colors",
+                  isActive
+                    ? "bg-brand-100 text-sidebar-accent-foreground dark:bg-brand-900"
                     : "text-muted-foreground",
                 )}
               >
-                {day}
-              </div>
+                <Icon className="size-3" />
+              </span>
             );
           })}
         </div>
       </div>
 
-      {/* Gantt Rows + Vertical Today Line */}
-      <div className="relative divide-y divide-border/55 bg-card">
-        {TIMELINE_TASKS.map((task) => (
-          <div key={task.key} className="flex items-center">
-            {/* Left Task Label */}
-            <div className="flex w-[106px] shrink-0 items-center gap-1.5 border-r border-border/70 px-2.5 py-2.5 sm:w-[132px] sm:px-3">
-              <span className="shrink-0 font-mono text-[9.5px] text-muted-foreground">
-                {task.key}
-              </span>
-              <span className="truncate text-[11px] font-medium text-foreground">
-                {task.title}
-              </span>
-            </div>
-
-            {/* Right Day Track */}
-            <div className="relative h-9 flex-1">
-              {/* Day grid hairlines */}
-              <div className="pointer-events-none absolute inset-0 grid grid-cols-10">
-                {TIMELINE_DAYS.map((day) => (
-                  <div
-                    key={day}
-                    className={clsx(
-                      "border-r border-border/35 last:border-r-0",
-                      day === 14 && "bg-[var(--landing-accent-soft)]/35",
-                    )}
-                  />
-                ))}
-              </div>
-
-              {/* Status-colored Gantt bar */}
-              <div
-                style={{
-                  left: `${task.leftPct}%`,
-                  width: `${task.widthPct}%`,
-                }}
-                className={clsx(
-                  "absolute top-1/2 z-10 flex h-5.5 -translate-y-1/2 items-center justify-between gap-1 rounded-[6px] px-2 text-[9.5px] font-medium shadow-2xs",
-                  TIMELINE_BAR_STYLES[task.slug],
-                  task.active &&
-                    "ring-2 ring-[var(--landing-accent)]/35 ring-offset-1 ring-offset-card",
-                )}
-              >
-                {task.active && (
-                  <span className="h-2.5 w-[2px] shrink-0 rounded-full bg-white/80 dark:bg-neutral-950/70" />
-                )}
-                <span className="truncate font-mono text-[9px]">
-                  {task.key}
-                  <span className="hidden sm:inline"> · {task.dateRange}</span>
-                </span>
-                {task.active && (
-                  <span className="h-2.5 w-[2px] shrink-0 rounded-full bg-white/80 dark:bg-neutral-950/70" />
-                )}
-              </div>
-            </div>
-          </div>
-        ))}
-
-        {/* Continuous Vertical Today Line positioned on day 14 (45% across 10-day axis) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 bottom-0 left-[106px] right-0 z-20 sm:left-[132px]"
-        >
-          <div className="relative h-full w-full">
-            <div className="absolute top-0 bottom-0 left-[45%] w-[1.5px] -translate-x-1/2 bg-[var(--landing-accent)]">
-              <span className="absolute -top-1 left-1/2 size-2 -translate-x-1/2 rounded-full bg-[var(--landing-accent)] ring-2 ring-card" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Footer Legend */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 bg-muted/25 px-3.5 py-2 font-mono text-[9.5px] text-muted-foreground">
-        <span className="flex items-center gap-2.5">
-          <span className="inline-flex items-center gap-1">
-            <span className="size-1.5 rounded-full bg-[#3E77FD] dark:bg-[#6691F5]" />
-            In Progress
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="size-1.5 rounded-full bg-amber-500" />
-            Review
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="size-1.5 rounded-full bg-emerald-500" />
-            Done
-          </span>
-        </span>
-        <span className="hidden sm:inline">Drag bar edges to resize</span>
-      </div>
-    </MockupWindow>
+      {children}
+    </div>
   );
 }
 
-/**
- * 5. Search (`/`) + Filter (`f`) Mockup — instant query + active label/column filter popover.
- */
-export function SearchFilterMockup() {
+/** Mirrors apps/web/src/components/kanban-board/column.tsx TaskCardView */
+function RealTaskCard({
+  taskKey,
+  title,
+  labels,
+  priority,
+  due,
+  dueSoon = false,
+  checklist,
+  isFinal = false,
+  elevated = false,
+}: {
+  taskKey: string;
+  title: string;
+  labels?: readonly MockLabel[];
+  priority: Priority;
+  due?: string;
+  dueSoon?: boolean;
+  checklist?: string;
+  isFinal?: boolean;
+  elevated?: boolean;
+}) {
   return (
-    <MockupWindow
-      title="Website relaunch"
-      badge="WR"
-      tone="sky"
-      rightSlot={
-        <span className="font-mono text-[9.5px] text-muted-foreground">
-          2 of 7 tasks
-        </span>
-      }
+    <div
+      className={clsx(
+        "rounded-lg border p-2.5 transition-colors",
+        isFinal
+          ? "border-border/75 bg-background/60"
+          : "border-border/80 bg-card shadow-sm/5",
+        elevated &&
+          "relative z-10 rotate-[0.8deg] scale-[1.02] border-ring/40 shadow-lg ring-2 ring-ring/35",
+      )}
     >
-      {/* Active Search & Filter Toolbar */}
-      <div className="flex items-center gap-2 border-b border-border/70 bg-muted/20 px-3 py-2.5 sm:px-3.5">
-        {/* Focused Search Input with `/` keycap */}
-        <div className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border border-[var(--landing-accent)]/55 bg-background px-2.5 py-1.5 ring-2 ring-[var(--landing-accent)]/12">
-          <span className="flex min-w-0 items-center gap-2">
-            <svg
-              viewBox="0 0 16 16"
-              fill="none"
-              className="size-3.5 shrink-0 text-[var(--landing-accent)]"
+      <div className="mb-1.5 text-[10px] font-medium text-muted-foreground/90">
+        {taskKey}
+      </div>
+      <div
+        className={clsx(
+          "text-[12px] leading-4 font-medium",
+          isFinal ? "text-muted-foreground" : "text-foreground/95",
+          (!isFinal || checklist) && "mb-2",
+        )}
+      >
+        {title}
+      </div>
+
+      {!isFinal && labels && labels.length > 0 && (
+        <div className="mb-2">
+          <BoardTaskLabels labels={labels} />
+        </div>
+      )}
+
+      {(!isFinal || checklist) && (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {!isFinal && (
+            <span
+              className={clsx(
+                "inline-flex h-5 items-center gap-1 rounded-md border px-1.5 text-[10px] font-medium",
+                priority === "urgent"
+                  ? "border-destructive/30 bg-destructive/10 text-destructive"
+                  : "border-border bg-background text-foreground/90",
+              )}
             >
-              <circle
-                cx="7"
-                cy="7"
-                r="4.5"
-                stroke="currentColor"
-                strokeWidth="1.4"
-              />
-              <path
-                d="m10.5 10.5 3 3"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-              />
-            </svg>
-            <span className="truncate font-mono text-[11.5px] text-foreground">
-              timeline
-              <span className="ml-[1px] inline-block h-3.5 w-[1.5px] align-middle bg-[var(--landing-accent)]" />
+              <PriorityIcon priority={priority} className="size-3" />
+              <span>{PRIORITY_TEXT[priority]}</span>
             </span>
-          </span>
-          <Keycap size="sm" className="h-4.5 min-w-4.5 px-1 text-[10px]">
-            /
-          </Keycap>
+          )}
+          {!isFinal && due && (
+            <span
+              className={clsx(
+                "inline-flex h-4 items-center gap-1 text-[9.5px]",
+                dueSoon
+                  ? "font-medium text-amber-700 dark:text-amber-400"
+                  : "text-muted-foreground",
+              )}
+            >
+              {dueSoon ? (
+                <CalendarClock className="size-2.5" />
+              ) : (
+                <Calendar className="size-2.5" />
+              )}
+              <span>{due}</span>
+            </span>
+          )}
+          {checklist && (
+            <span className="inline-flex h-4 items-center gap-0.5 text-[9.5px] tabular-nums text-muted-foreground">
+              <SquareCheckBig className="size-2.5" />
+              <span>{checklist}</span>
+            </span>
+          )}
         </div>
+      )}
+    </div>
+  );
+}
 
-        {/* Active Filter Toggle with `f` keycap */}
-        <div className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--landing-accent)]/45 bg-[var(--landing-accent-soft)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--landing-accent)]">
+/* -------------------------------------------------------------------------- */
+/* 1. Kanban Board Mockup — mirrors kanban-board.tsx + column.tsx             */
+/* -------------------------------------------------------------------------- */
+
+function KanbanBoardMockup() {
+  return (
+    <RealProjectWindow activeView="board">
+      {/* Real Kanban toolbar: Search, Filter, Task count */}
+      <div className="flex items-center gap-2 border-b border-border/80 bg-background px-3 py-1.5">
+        <span className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground">
+          <Search className="size-3.5" />
+        </span>
+        <span className="inline-flex h-6 items-center gap-1.5 rounded-md px-2 text-[11px] font-medium text-muted-foreground">
+          <ListFilter className="size-3.5" />
           <span>Filter</span>
-          <span className="inline-flex size-4 items-center justify-center rounded-full bg-[var(--landing-accent)] font-mono text-[9.5px] font-semibold text-white">
-            2
-          </span>
-          <Keycap size="sm" className="h-4.5 min-w-4.5 px-1 text-[10px]">
-            f
-          </Keycap>
-        </div>
-      </div>
-
-      {/* Active Filter Chips */}
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-border/60 bg-card px-3 py-2 sm:px-3.5">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--landing-accent)]/30 bg-[var(--landing-accent-soft)]/80 px-2 py-0.5 text-[10px] font-medium text-foreground">
-          <ColumnDot slug="in-progress" />
-          <span>Column: In Progress</span>
-          <span className="text-muted-foreground">&times;</span>
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 text-[10px] font-medium text-violet-700 dark:text-violet-300">
-          <span className="size-1.5 rounded-full bg-violet-500" />
-          <span>Label: Timeline</span>
-          <span className="opacity-70">&times;</span>
+        <span className="ml-auto text-[10.5px] tabular-nums text-muted-foreground">
+          7 tasks
         </span>
       </div>
 
-      {/* Filtered Results + Filter Popover Split */}
-      <div className="grid grid-cols-1 gap-3 bg-muted/20 p-3 sm:grid-cols-12 sm:p-3.5">
-        {/* Matched Tasks */}
-        <div className="flex flex-col gap-2 sm:col-span-7">
-          <div className="rounded-lg border border-[var(--landing-accent)]/35 bg-card p-2.5 shadow-2xs">
-            <div className="mb-1 flex items-center justify-between">
-              <span className="flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground">
-                <ColumnDot slug="in-progress" />
-                WR-6
+      {/* Real columns (`rounded-xl bg-muted/50 p-2`) */}
+      <div className="grid grid-cols-1 gap-2.5 bg-background p-3 sm:grid-cols-3">
+        {/* To Do */}
+        <div className="flex flex-col gap-2 rounded-xl bg-muted/50 p-2">
+          <div className="flex items-center justify-between gap-1 px-1 py-0.5">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <ColumnIcon slug="to-do" />
+              <span className="truncate text-[11.5px] font-medium text-foreground/95">
+                To Do
               </span>
-              <PriorityBars level="high" />
-            </div>
-            <p className="text-[12px] leading-snug font-medium text-foreground">
-              Refine{" "}
-              <mark className="rounded bg-[var(--landing-accent)]/15 px-0.5 text-[var(--landing-accent)] dark:bg-[var(--landing-accent)]/25">
-                timeline
-              </mark>{" "}
-              bar drag
-            </p>
-            <div className="mt-2 flex items-center justify-between">
-              <LabelPill name="Timeline" tone="violet" />
-              <span className="font-mono text-[9.5px] text-muted-foreground">
-                May 12 – 16
-              </span>
-            </div>
-          </div>
-
-          <div className="rounded-lg border border-border/80 bg-card p-2.5 shadow-2xs">
-            <div className="mb-1 flex items-center justify-between">
-              <span className="flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground">
-                <ColumnDot slug="in-progress" />
-                WR-9
-              </span>
-              <PriorityBars level="medium" />
-            </div>
-            <p className="text-[12px] leading-snug font-medium text-foreground">
-              Polish{" "}
-              <mark className="rounded bg-[var(--landing-accent)]/15 px-0.5 text-[var(--landing-accent)] dark:bg-[var(--landing-accent)]/25">
-                timeline
-              </mark>{" "}
-              today line
-            </p>
-            <div className="mt-2 flex items-center justify-between">
-              <div className="flex items-center gap-1">
-                <LabelPill name="Timeline" tone="violet" />
-                <LabelPill name="UI" tone="emerald" />
-              </div>
-              <span className="font-mono text-[9.5px] text-muted-foreground">
-                May 15
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Compact Filter Popover Card */}
-        <div className="rounded-xl border border-[var(--landing-rail-strong)] bg-popover p-2.5 shadow-sm sm:col-span-5">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="font-mono text-[9.5px] font-medium tracking-wider text-muted-foreground uppercase">
-              Column
-            </span>
-            <span className="font-mono text-[9px] text-[var(--landing-accent)]">
-              Clear
-            </span>
-          </div>
-          <div className="space-y-1 text-[11px]">
-            <div className="flex items-center justify-between rounded-md bg-[var(--landing-accent-soft)]/70 px-1.5 py-1 font-medium text-foreground">
-              <span className="flex items-center gap-1.5">
-                <span className="flex size-3 items-center justify-center rounded-[3px] bg-[var(--landing-accent)] text-white">
-                  <svg viewBox="0 0 10 10" fill="none" className="size-2.5">
-                    <path
-                      d="m2.2 5.2 1.8 1.8 3.8-4"
-                      stroke="currentColor"
-                      strokeWidth="1.4"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </span>
-                In Progress
-              </span>
-              <span className="font-mono text-[9.5px] text-muted-foreground">
+              <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-muted-foreground">
                 2
               </span>
             </div>
-            <div className="flex items-center justify-between px-1.5 py-0.5 text-muted-foreground">
-              <span className="flex items-center gap-1.5">
-                <span className="size-3 rounded-[3px] border border-border" />
-                To Do
-              </span>
-              <span className="font-mono text-[9.5px]">2</span>
-            </div>
+            <Plus className="size-3.5 text-muted-foreground" />
           </div>
+          <div className="space-y-2">
+            <RealTaskCard
+              taskKey="WR-1"
+              title="Draft launch changelog"
+              labels={[
+                { name: "Copy", color: "#3b82f6" },
+                { name: "Landing", color: "#8b5cf6" },
+              ]}
+              priority="medium"
+              due="May 14"
+            />
+            <RealTaskCard
+              taskKey="WR-2"
+              title="Verify PWA precache budget"
+              labels={[{ name: "Perf", color: "#f59e0b" }]}
+              priority="low"
+              checklist="2/3"
+            />
+          </div>
+        </div>
 
-          <div className="mt-2.5 mb-1.5 border-t border-border/60 pt-2 font-mono text-[9.5px] font-medium tracking-wider text-muted-foreground uppercase">
-            Labels
+        {/* In Progress */}
+        <div className="flex flex-col gap-2 rounded-xl bg-muted/50 p-2">
+          <div className="flex items-center justify-between gap-1 px-1 py-0.5">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <ColumnIcon slug="in-progress" />
+              <span className="truncate text-[11.5px] font-medium text-foreground/95">
+                In Progress
+              </span>
+              <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-muted-foreground">
+                2
+              </span>
+            </div>
+            <Plus className="size-3.5 text-muted-foreground" />
           </div>
-          <div className="space-y-1 text-[11px]">
-            <div className="flex items-center gap-1.5 rounded-md bg-violet-500/10 px-1.5 py-1 font-medium text-foreground">
-              <span className="size-2 rounded-full bg-violet-500" />
-              <span>Timeline</span>
+          <div className="space-y-2">
+            <RealTaskCard
+              taskKey="WR-3"
+              title="Ship landing hero & showcases"
+              labels={[
+                { name: "Frontend", color: "#3b82f6" },
+                { name: "UI", color: "#10b981" },
+              ]}
+              priority="high"
+              due="Today"
+              dueSoon
+              elevated
+            />
+            <RealTaskCard
+              taskKey="WR-4"
+              title="Tune dark mode contrast"
+              labels={[{ name: "Theme", color: "#8b5cf6" }]}
+              priority="medium"
+              checklist="3/4"
+            />
+          </div>
+        </div>
+
+        {/* Done (isFinal with Archive sweep button) */}
+        <div className="hidden flex-col gap-2 rounded-xl bg-muted/50 p-2 sm:flex">
+          <div className="flex items-center justify-between gap-1 px-1 py-0.5">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <ColumnIcon slug="done" />
+              <span className="truncate text-[11.5px] font-medium text-foreground/95">
+                Done
+              </span>
+              <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-muted-foreground">
+                3
+              </span>
             </div>
-            <div className="flex items-center gap-1.5 px-1.5 py-0.5 text-muted-foreground">
-              <span className="size-2 rounded-full bg-blue-500/75" />
-              <span>Frontend</span>
+            <div className="flex items-center gap-1 text-muted-foreground">
+              <Archive className="size-3.5" />
+              <Plus className="size-3.5" />
             </div>
-            <div className="flex items-center gap-1.5 px-1.5 py-0.5 text-muted-foreground">
-              <span className="size-2 rounded-full bg-amber-500/75" />
-              <span>Design</span>
-            </div>
+          </div>
+          <div className="space-y-2">
+            <RealTaskCard
+              taskKey="WR-5"
+              title="Add Kaneo task transfer"
+              priority="medium"
+              isFinal
+            />
+            <RealTaskCard
+              taskKey="WR-6"
+              title="Seed demo workspace"
+              priority="low"
+              checklist="4/4"
+              isFinal
+            />
           </div>
         </div>
       </div>
-    </MockupWindow>
+    </RealProjectWindow>
   );
 }
+
+/* -------------------------------------------------------------------------- */
+/* 2. List View Mockup — mirrors routes/_app/project/$projectId/list.tsx      */
+/* -------------------------------------------------------------------------- */
+
+function ListViewMockup() {
+  const groups: ReadonlyArray<{
+    slug: ColumnSlug;
+    name: string;
+    tasks: ReadonlyArray<{
+      key: string;
+      title: string;
+      priority: Priority;
+      labels: readonly MockLabel[];
+      checklist?: string;
+      due?: string;
+      overdue?: boolean;
+    }>;
+  }> = [
+    {
+      slug: "in-progress",
+      name: "In Progress",
+      tasks: [
+        {
+          key: "WR-3",
+          title: "Ship landing hero & showcases",
+          priority: "high",
+          labels: [{ name: "Frontend", color: "#3b82f6" }],
+          due: "Today",
+        },
+        {
+          key: "WR-4",
+          title: "Tune dark mode contrast",
+          priority: "medium",
+          labels: [{ name: "Theme", color: "#8b5cf6" }],
+          checklist: "3/4",
+          due: "In 2d",
+        },
+      ],
+    },
+    {
+      slug: "in-review",
+      name: "In Review",
+      tasks: [
+        {
+          key: "WR-7",
+          title: "Audit keyboard shortcuts & ARIA",
+          priority: "urgent",
+          labels: [{ name: "A11y", color: "#10b981" }],
+          due: "Yesterday",
+          overdue: true,
+        },
+      ],
+    },
+    {
+      slug: "to-do",
+      name: "To Do",
+      tasks: [
+        {
+          key: "WR-1",
+          title: "Draft launch changelog",
+          priority: "medium",
+          labels: [{ name: "Copy", color: "#3b82f6" }],
+          due: "May 14",
+        },
+        {
+          key: "WR-2",
+          title: "Verify PWA precache budget",
+          priority: "low",
+          labels: [{ name: "Perf", color: "#f59e0b" }],
+          checklist: "2/3",
+        },
+      ],
+    },
+  ];
+
+  return (
+    <RealProjectWindow activeView="list">
+      <div className="divide-y divide-border/50 bg-muted/20">
+        {groups.map((group) => (
+          <div key={group.slug}>
+            {/* Real list column header */}
+            <div className="flex items-center justify-between border-b border-border/50 bg-muted/60 px-3 py-1.5">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
+                <ChevronRight className="size-3.5 rotate-90 text-muted-foreground" />
+                <ColumnIcon slug={group.slug} />
+                <span>{group.name}</span>
+                <span className="text-[11px] tabular-nums text-muted-foreground">
+                  {group.tasks.length}
+                </span>
+              </div>
+              <Plus className="size-3.5 text-muted-foreground" />
+            </div>
+
+            {/* Real list rows (`h-9 px-3 border-b border-border/50`) */}
+            <div className="bg-background">
+              {group.tasks.map((task) => (
+                <div
+                  key={task.key}
+                  className="flex h-9 items-center gap-2.5 border-b border-border/50 px-3 last:border-0"
+                >
+                  <PriorityIcon priority={task.priority} className="size-3.5" />
+                  <span className="w-10 shrink-0 font-mono text-[10.5px] text-muted-foreground">
+                    {task.key}
+                  </span>
+                  <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                    <span className="truncate text-xs text-foreground">
+                      {task.title}
+                    </span>
+                    {task.checklist && (
+                      <span className="hidden shrink-0 items-center gap-0.5 text-[10px] tabular-nums text-muted-foreground sm:inline-flex">
+                        <SquareCheck className="size-2.5" />
+                        {task.checklist}
+                      </span>
+                    )}
+                  </div>
+                  <div className="hidden shrink-0 items-center gap-1 sm:flex">
+                    {task.labels.map((label) => (
+                      <span
+                        key={label.name}
+                        className="inline-flex items-center gap-1 rounded-md border border-border px-1.5 py-0.5 text-[10px] text-foreground"
+                      >
+                        <span
+                          className="size-1.5 rounded-full"
+                          style={{ backgroundColor: label.color }}
+                        />
+                        {label.name}
+                      </span>
+                    ))}
+                  </div>
+                  {task.due && (
+                    <span
+                      className={clsx(
+                        "w-14 shrink-0 text-right text-[10.5px]",
+                        task.overdue
+                          ? "font-medium text-destructive"
+                          : "text-muted-foreground",
+                      )}
+                    >
+                      {task.due}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </RealProjectWindow>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3. Calendar View Mockup — mirrors calendar-toolbar + month-grid + task-bar */
+/* -------------------------------------------------------------------------- */
+
+function CalendarViewMockup() {
+  const weekdays = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+  const weeks = [
+    {
+      days: [4, 5, 6, 7, 8, 9, 10],
+      bars: [
+        {
+          title: "Seed demo workspace",
+          slug: "done" as ColumnSlug,
+          colStart: 1,
+          colEnd: 4,
+          lane: 2,
+        },
+        {
+          title: "Add Kaneo task transfer",
+          slug: "done" as ColumnSlug,
+          colStart: 3,
+          colEnd: 6,
+          lane: 3,
+        },
+      ],
+    },
+    {
+      days: [11, 12, 13, 14, 15, 16, 17],
+      bars: [
+        {
+          title: "Ship landing hero & showcases",
+          slug: "in-progress" as ColumnSlug,
+          colStart: 1,
+          colEnd: 5,
+          lane: 2,
+        },
+        {
+          title: "Audit keyboard & ARIA",
+          slug: "in-review" as ColumnSlug,
+          colStart: 3,
+          colEnd: 6,
+          lane: 3,
+        },
+      ],
+    },
+    {
+      days: [18, 19, 20, 21, 22, 23, 24],
+      bars: [
+        {
+          title: "Draft launch changelog",
+          slug: "to-do" as ColumnSlug,
+          colStart: 1,
+          colEnd: 4,
+          lane: 2,
+        },
+        {
+          title: "Verify PWA precache",
+          slug: "to-do" as ColumnSlug,
+          colStart: 4,
+          colEnd: 6,
+          lane: 2,
+        },
+      ],
+    },
+  ];
+
+  return (
+    <RealProjectWindow activeView="calendar">
+      {/* Real CalendarToolbar */}
+      <div className="flex items-center justify-between gap-2 border-b border-border/80 bg-background px-3 py-2">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold text-foreground">
+            Calendar
+          </span>
+          <span className="text-xs text-muted-foreground">May 2026</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <span className="inline-flex size-5.5 items-center justify-center rounded-md border border-border bg-background text-muted-foreground">
+            <ChevronLeft className="size-3" />
+          </span>
+          <span className="inline-flex h-5.5 items-center rounded-md border border-border bg-background px-2 text-[10.5px] font-medium text-foreground">
+            Today
+          </span>
+          <span className="inline-flex size-5.5 items-center justify-center rounded-md border border-border bg-background text-muted-foreground">
+            <ChevronRight className="size-3" />
+          </span>
+        </div>
+      </div>
+
+      {/* Real MonthGrid weekday header */}
+      <div className="grid grid-cols-7 border-b border-border bg-background">
+        {weekdays.map((day) => (
+          <div
+            key={day}
+            className="border-r border-border/60 py-1.5 text-center text-[9.5px] font-medium tracking-wide text-muted-foreground uppercase last:border-r-0"
+          >
+            {day}
+          </div>
+        ))}
+      </div>
+
+      {/* Real MonthGrid weeks with CalendarTaskBar spans */}
+      <div className="bg-background">
+        {weeks.map((week, weekIdx) => (
+          <div
+            key={weekIdx}
+            className="relative grid min-h-[76px] grid-cols-7 border-b border-border/70 last:border-b-0"
+            style={{ gridTemplateRows: "auto repeat(2, min-content) 1fr" }}
+          >
+            {/* Background day columns (weekend muted/25) */}
+            {week.days.map((day, idx) => (
+              <div
+                key={`bg-${day}`}
+                style={{ gridColumn: idx + 1, gridRow: "1 / -1" }}
+                className={clsx(
+                  "border-r border-border/60 last:border-r-0",
+                  idx >= 5 && "bg-muted/25",
+                )}
+              />
+            ))}
+
+            {/* Right-aligned day numbers (today = bg-primary circle) */}
+            {week.days.map((day, idx) => (
+              <div
+                key={`num-${day}`}
+                style={{ gridColumn: idx + 1, gridRow: 1 }}
+                className="z-10 flex justify-end px-1 py-1"
+              >
+                <span
+                  className={clsx(
+                    "flex size-4.5 items-center justify-center rounded-full text-[10px] font-medium tabular-nums",
+                    day === 13
+                      ? "bg-primary text-primary-foreground"
+                      : "text-foreground/85",
+                  )}
+                >
+                  {day}
+                </span>
+              </div>
+            ))}
+
+            {/* Real CalendarTaskBar spans */}
+            {week.bars.map((bar) => (
+              <div
+                key={bar.title}
+                style={{
+                  gridColumn: `${bar.colStart} / ${bar.colEnd}`,
+                  gridRow: bar.lane,
+                }}
+                className={clsx(
+                  "z-10 mx-1 mb-0.5 flex h-5 min-w-0 items-center overflow-hidden rounded-md border px-1.5 text-[10px] leading-none font-medium text-foreground",
+                  CALENDAR_STATUS_CLASSES[bar.slug],
+                )}
+              >
+                <span className="truncate">{bar.title}</span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </RealProjectWindow>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 4. Timeline View Mockup — mirrors timeline-gantt.tsx                       */
+/* -------------------------------------------------------------------------- */
+
+function TimelineViewMockup() {
+  const days = [
+    { weekday: "M", num: 11, weekend: false, today: false },
+    { weekday: "T", num: 12, weekend: false, today: false },
+    { weekday: "W", num: 13, weekend: false, today: true },
+    { weekday: "T", num: 14, weekend: false, today: false },
+    { weekday: "F", num: 15, weekend: false, today: false },
+    { weekday: "S", num: 16, weekend: true, today: false },
+    { weekday: "S", num: 17, weekend: true, today: false },
+    { weekday: "M", num: 18, weekend: false, today: false },
+  ];
+
+  const rows: ReadonlyArray<{
+    key: string;
+    title: string;
+    slug: ColumnSlug;
+    startCol: number; // 0-indexed out of 8
+    spanCols: number;
+  }> = [
+    {
+      key: "WR-5",
+      title: "Add Kaneo task transfer",
+      slug: "done",
+      startCol: 0,
+      spanCols: 2.5,
+    },
+    {
+      key: "WR-3",
+      title: "Ship landing hero",
+      slug: "in-progress",
+      startCol: 1,
+      spanCols: 3.5,
+    },
+    {
+      key: "WR-7",
+      title: "Audit keyboard & ARIA",
+      slug: "in-review",
+      startCol: 2,
+      spanCols: 3,
+    },
+    {
+      key: "WR-1",
+      title: "Draft launch changelog",
+      slug: "to-do",
+      startCol: 4,
+      spanCols: 3.5,
+    },
+  ];
+
+  return (
+    <RealProjectWindow activeView="timeline">
+      {/* Real Timeline toolbar */}
+      <div className="flex items-center justify-between border-b border-border/80 bg-background px-3 py-2">
+        <span className="text-xs font-semibold text-foreground">Timeline</span>
+        <span className="inline-flex h-5.5 items-center rounded-md border border-border bg-background px-2 text-[10.5px] font-medium text-foreground">
+          Today
+        </span>
+      </div>
+
+      {/* Real undated tasks info strip */}
+      <div className="border-b border-border/60 bg-muted/30 px-3 py-1 text-[10px] text-muted-foreground">
+        2 undated tasks aren&apos;t shown &middot;{" "}
+        <span className="font-medium underline underline-offset-2">
+          View on board
+        </span>
+      </div>
+
+      {/* Real two-row sticky header (Month row + Day row) */}
+      <div className="bg-background">
+        <div className="grid grid-cols-[136px_1fr] border-b border-border sm:grid-cols-[164px_1fr]">
+          <div className="border-r border-border" />
+          <div className="px-2 py-1 text-[10px] font-medium text-foreground">
+            May 2026
+          </div>
+        </div>
+
+        <div className="grid grid-cols-[136px_1fr] border-b border-border sm:grid-cols-[164px_1fr]">
+          <div className="flex items-end border-r border-border px-2.5 pb-1">
+            <span className="text-[9.5px] font-medium tracking-wide text-muted-foreground uppercase">
+              Task
+            </span>
+          </div>
+          <div className="grid grid-cols-8">
+            {days.map((d) => (
+              <div
+                key={d.num}
+                className={clsx(
+                  "flex flex-col items-center justify-center border-r border-border/50 py-1 last:border-r-0",
+                  d.weekend && "bg-muted/40",
+                  d.today && "bg-primary/10",
+                )}
+              >
+                <span className="text-[8.5px] leading-none font-medium text-muted-foreground uppercase">
+                  {d.weekday}
+                </span>
+                <span
+                  className={clsx(
+                    "text-[10px] leading-tight tabular-nums",
+                    d.today ? "font-bold text-primary" : "text-foreground",
+                  )}
+                >
+                  {d.num}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Real Timeline rows: sidebar status strip + key + title | chart bars */}
+        <div className="relative">
+          {rows.map((row) => (
+            <div
+              key={row.key}
+              className="grid h-9 grid-cols-[136px_1fr] border-b border-border/60 last:border-b-0 sm:grid-cols-[164px_1fr]"
+            >
+              {/* Left sticky task cell */}
+              <div className="flex min-w-0 items-center gap-1.5 border-r border-border bg-background px-2.5">
+                <span
+                  className={clsx(
+                    "h-5 w-1.5 shrink-0 rounded-full border",
+                    CALENDAR_STATUS_CLASSES[row.slug],
+                  )}
+                />
+                <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
+                  {row.key}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-[11px] text-foreground">
+                  {row.title}
+                </span>
+              </div>
+
+              {/* Right Gantt chart track */}
+              <div className="relative grid grid-cols-8">
+                {days.map((d) => (
+                  <div
+                    key={d.num}
+                    className={clsx(
+                      "h-full border-r border-border/40 last:border-r-0",
+                      d.weekend && "bg-muted/30",
+                      d.today && "bg-primary/10",
+                    )}
+                  />
+                ))}
+
+                {/* Draggable Gantt bar using exact getCalendarTaskStatusClass */}
+                <div
+                  style={{
+                    left: `${(row.startCol / 8) * 100}%`,
+                    width: `${(row.spanCols / 8) * 100}%`,
+                  }}
+                  className={clsx(
+                    "absolute top-1.5 bottom-1.5 flex items-center overflow-hidden rounded-md border px-2 text-[10px] leading-none font-medium text-foreground",
+                    CALENDAR_STATUS_CLASSES[row.slug],
+                  )}
+                >
+                  <span className="truncate">{row.title}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </RealProjectWindow>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 5. Search (`/`) & Filter (`f`) — mirrors board-search + active-filters-bar */
+/* -------------------------------------------------------------------------- */
+
+function SearchFilterMockup() {
+  return (
+    <RealProjectWindow activeView="board">
+      {/* Real expanded BoardSearch + BoardFilterMenu + BoardTaskCount */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-border/80 bg-background px-3 py-1.5">
+        <div className="relative flex w-40 items-center sm:w-48">
+          <Search className="pointer-events-none absolute top-1/2 left-2 size-3 -translate-y-1/2 text-muted-foreground" />
+          <div className="flex h-6.5 w-full items-center rounded-md border border-input bg-background pr-6 pl-7 text-[11.5px] text-foreground">
+            <span>landing</span>
+            <span className="ml-0.5 inline-block h-3 w-[1.5px] bg-[var(--landing-accent)]" />
+          </div>
+          <X className="pointer-events-none absolute top-1/2 right-2 size-3 -translate-y-1/2 text-muted-foreground" />
+        </div>
+
+        <span className="inline-flex h-6.5 items-center gap-1.5 rounded-md border border-border bg-accent/60 px-2 text-[11px] font-medium text-foreground">
+          <ListFilter className="size-3" />
+          <span>Filter</span>
+          <span className="rounded bg-brand-100 px-1 font-mono text-[9.5px] font-semibold text-brand-900 dark:bg-brand-900 dark:text-brand-100">
+            2
+          </span>
+        </span>
+
+        <span className="ml-auto text-[10.5px] tabular-nums text-muted-foreground">
+          2 of 7 tasks
+        </span>
+      </div>
+
+      {/* Real BoardActiveFiltersBar */}
+      <div className="flex items-center justify-between gap-2 bg-background px-3 pt-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex h-6 items-center gap-1.5 rounded-md border border-border bg-background px-1.5 text-[10.5px] text-foreground">
+            <span>
+              <span className="text-muted-foreground">Search: </span>
+              landing
+            </span>
+            <X className="size-3 text-muted-foreground" />
+          </span>
+          <span className="inline-flex h-6 items-center gap-1.5 rounded-md border border-border bg-background px-1.5 text-[10.5px] text-foreground">
+            <span>Frontend</span>
+            <X className="size-3 text-muted-foreground" />
+          </span>
+          <span className="inline-flex h-6 items-center gap-1.5 rounded-md border border-border bg-background px-1.5 text-[10.5px] text-foreground">
+            <span>High</span>
+            <X className="size-3 text-muted-foreground" />
+          </span>
+        </div>
+        <span className="shrink-0 text-[10.5px] font-medium text-muted-foreground">
+          Clear all
+        </span>
+      </div>
+
+      {/* Filtered columns with real TaskCardView */}
+      <div className="grid grid-cols-1 gap-2.5 bg-background p-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-2 rounded-xl bg-muted/50 p-2">
+          <div className="flex items-center justify-between px-1 py-0.5">
+            <div className="flex items-center gap-1.5">
+              <ColumnIcon slug="in-progress" />
+              <span className="text-[11.5px] font-medium text-foreground/95">
+                In Progress
+              </span>
+              <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-muted-foreground">
+                1
+              </span>
+            </div>
+            <Plus className="size-3.5 text-muted-foreground" />
+          </div>
+          <RealTaskCard
+            taskKey="WR-3"
+            title="Ship landing hero & showcases"
+            labels={[
+              { name: "Frontend", color: "#3b82f6" },
+              { name: "UI", color: "#10b981" },
+            ]}
+            priority="high"
+            due="Today"
+            dueSoon
+          />
+        </div>
+
+        <div className="flex flex-col gap-2 rounded-xl bg-muted/50 p-2">
+          <div className="flex items-center justify-between px-1 py-0.5">
+            <div className="flex items-center gap-1.5">
+              <ColumnIcon slug="to-do" />
+              <span className="text-[11.5px] font-medium text-foreground/95">
+                To Do
+              </span>
+              <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-muted-foreground">
+                1
+              </span>
+            </div>
+            <Plus className="size-3.5 text-muted-foreground" />
+          </div>
+          <RealTaskCard
+            taskKey="WR-1"
+            title="Draft landing launch copy"
+            labels={[
+              { name: "Frontend", color: "#3b82f6" },
+              { name: "Copy", color: "#8b5cf6" },
+            ]}
+            priority="high"
+            due="May 14"
+          />
+        </div>
+      </div>
+
+      {/* Shortcut hint footer */}
+      <div className="flex items-center justify-between border-t border-border/70 bg-muted/25 px-3 py-1.5 text-[10px] text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5">
+          Press <Keycap size="sm">/</Keycap> to search &middot;{" "}
+          <Keycap size="sm">f</Keycap> to filter
+        </span>
+        <span className="font-mono text-[9.5px]">Instant local match</span>
+      </div>
+    </RealProjectWindow>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Work Surfaces Showcase Section Wrapper (hydrated island)                   */
+/* -------------------------------------------------------------------------- */
 
 const WORK_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
   {
     id: "board",
     title: "Kanban board",
     description:
-      "Organize tasks across customizable columns with human task keys like WR-1, colored project labels, and drag-and-drop ordering.",
-    icon: (
-      <svg viewBox="0 0 16 16" fill="none" className="size-4">
-        <rect
-          x="1.75"
-          y="2.25"
-          width="3.5"
-          height="11.5"
-          rx="1"
-          stroke="currentColor"
-          strokeWidth="1.3"
-        />
-        <rect
-          x="6.25"
-          y="2.25"
-          width="3.5"
-          height="8.5"
-          rx="1"
-          stroke="currentColor"
-          strokeWidth="1.3"
-        />
-        <rect
-          x="10.75"
-          y="2.25"
-          width="3.5"
-          height="6"
-          rx="1"
-          stroke="currentColor"
-          strokeWidth="1.3"
-        />
-      </svg>
-    ),
+      "Drag tasks smoothly between customizable columns with human task keys (WR-1), colored labels, priorities, due dates, and checklists. Final columns step back visually and include one-click archive sweep.",
+    icon: <SquareKanban className="size-4" />,
     mockupLabel:
-      "Coded preview of Nanoboard's Kanban board showing Website relaunch columns with WR-1 task keys and an elevated dragged card",
+      "Nanoboard Kanban board view showing To Do, In Progress, and Done columns for the Website relaunch project.",
     mockup: <KanbanBoardMockup />,
   },
   {
     id: "list",
-    title: "List view",
+    title: "Grouped list",
     description:
-      "Scan every task grouped by column with priority, labels, and due dates aligned in crisp rows for fast triage.",
-    icon: (
-      <svg viewBox="0 0 16 16" fill="none" className="size-4">
-        <path
-          d="M5.5 4h8M5.5 8h8M5.5 12h8"
-          stroke="currentColor"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-        />
-        <circle cx="2.75" cy="4" r="0.9" fill="currentColor" />
-        <circle cx="2.75" cy="8" r="0.9" fill="currentColor" />
-        <circle cx="2.75" cy="12" r="0.9" fill="currentColor" />
-      </svg>
-    ),
+      "Scan every task in collapsible column groups with inline priority icons, sequential task keys, bordered label tags, checklist progress, and relative due dates.",
+    icon: <List className="size-4" />,
     mockupLabel:
-      "Coded preview of Nanoboard's grouped List view showing Website relaunch tasks organized by column",
+      "Nanoboard grouped List view showing tasks grouped under In Progress, In Review, and To Do columns.",
     mockup: <ListViewMockup />,
   },
   {
     id: "calendar",
-    title: "Calendar view",
+    title: "Month calendar",
     description:
-      "See due dates and multi-day task spans plotted across a clean month grid so upcoming deadlines stay in view.",
-    icon: (
-      <svg viewBox="0 0 16 16" fill="none" className="size-4">
-        <rect
-          x="2"
-          y="3"
-          width="12"
-          height="11"
-          rx="2"
-          stroke="currentColor"
-          strokeWidth="1.3"
-        />
-        <path
-          d="M2 6.5h12M5.25 1.75v2.25M10.75 1.75v2.25"
-          stroke="currentColor"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-        />
-      </svg>
-    ),
+      "See multi-day task spans laid across a clean month grid, color-coded by column so upcoming deadlines and overlapping schedules stand out immediately.",
+    icon: <Calendar className="size-4" />,
     mockupLabel:
-      "Coded preview of Nanoboard's month Calendar grid displaying multi-day and single-day task spans with today highlighted",
+      "Nanoboard Calendar view showing May 2026 with column-colored multi-day task span bars.",
     mockup: <CalendarViewMockup />,
   },
   {
     id: "timeline",
-    title: "Timeline view",
+    title: "Gantt timeline",
     description:
-      "Schedule dated tasks as status-colored Gantt bars along a horizontal day axis — drag bar edges to reschedule or resize.",
-    icon: (
-      <svg viewBox="0 0 16 16" fill="none" className="size-4">
-        <path
-          d="M2.5 4.5h6M5.5 8h7M4 11.5h5.5"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-        <path
-          d="M10.5 2.5v11"
-          stroke="currentColor"
-          strokeWidth="1.1"
-          strokeDasharray="1.5 2"
-          strokeLinecap="round"
-        />
-      </svg>
-    ),
+      "Plot dated tasks along a horizontal day axis with a sticky task column, weekend shading, and a highlighted today column. Drag bars or edges to reschedule dates directly.",
+    icon: <ChartGantt className="size-4" />,
     mockupLabel:
-      "Coded preview of Nanoboard's Gantt-style Timeline view with status-colored task bars and a vertical today line",
+      "Nanoboard Gantt Timeline view showing horizontal column-colored bars across May 2026 with a highlighted Today column.",
     mockup: <TimelineViewMockup />,
   },
   {
     id: "search-filter",
-    title: "Search & filter",
+    title: "Instant search & filters",
     description:
-      "Press / to search tasks by title or task key, and f to filter by column, priority, or project labels in milliseconds.",
+      "Press / to search by task key or title and f to filter by column, priority, or label — with active filter chips and instant client-side matching against IndexedDB.",
     keycaps: ["/", "f"],
-    icon: (
-      <svg viewBox="0 0 16 16" fill="none" className="size-4">
-        <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.3" />
-        <path
-          d="m10.5 10.5 3 3"
-          stroke="currentColor"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-        />
-      </svg>
-    ),
+    icon: <Search className="size-4" />,
     mockupLabel:
-      "Coded preview of Nanoboard's instant Search and Filter controls using the slash and f keyboard shortcuts",
+      "Nanoboard board toolbar with expanded search input, active filter chips, and filtered task cards.",
     mockup: <SearchFilterMockup />,
   },
 ];
 
-export interface WorkSurfacesShowcaseProps {
-  headingId?: string;
-}
-
-/**
- * Interactive Showcase 1 island — Work Surfaces (`#features`).
- */
-export function WorkSurfacesShowcase({
-  headingId = "work-surfaces-heading",
-}: WorkSurfacesShowcaseProps) {
+export function WorkSurfacesShowcase({ headingId }: { headingId?: string }) {
   return (
     <FeatureShowcase
       eyebrow="Work surfaces"
-      heading="Four ways to view every project."
+      heading="Four views of the same local project."
       headingId={headingId}
-      subtitle="Switch between Kanban columns, a grouped list, a month calendar, and a Gantt-style timeline — all backed by the same local tasks."
+      subtitle="Switch between Kanban board, grouped list, month calendar, and Gantt timeline without duplicating a single task. Every surface reads directly from IndexedDB."
       direction="media-right"
       canvasTone="sky"
       tabs={WORK_SURFACE_TABS}
