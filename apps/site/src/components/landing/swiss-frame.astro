@@ -1,0 +1,79 @@
+---
+export interface Props {
+  id?: string;
+  as?: "section" | "div" | "footer";
+  topBorder?: boolean;
+  bottomBorder?: boolean;
+  showDots?: boolean;
+  showBottomDots?: boolean;
+  class?: string;
+  innerClass?: string;
+  ariaLabel?: string;
+  ariaLabelledby?: string;
+}
+
+const {
+  id,
+  as: Tag = "section",
+  topBorder = true,
+  bottomBorder = false,
+  showDots = true,
+  showBottomDots = false,
+  class: className = "",
+  innerClass = "",
+  ariaLabel,
+  ariaLabelledby,
+} = Astro.props;
+
+const renderTopDots = showDots && topBorder;
+const renderBottomDots = showBottomDots && bottomBorder;
+---
+
+<Tag
+  id={id}
+  aria-label={ariaLabel}
+  aria-labelledby={ariaLabelledby}
+  class:list={[
+    "relative w-full scroll-mt-16 lg:px-6",
+    topBorder && "border-t border-[var(--landing-rail)]",
+    bottomBorder && "border-b border-[var(--landing-rail)]",
+    className,
+  ]}
+>
+  <div
+    class:list={[
+      "relative mx-auto w-full max-w-6xl lg:border-x lg:border-[var(--landing-rail)]",
+      innerClass,
+    ]}
+  >
+    {
+      renderTopDots && (
+        <>
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute -top-[4px] -left-[4px] z-10 hidden size-[7px] rounded-full border border-[var(--landing-rail-strong)] bg-background lg:block"
+          />
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute -top-[4px] -right-[4px] z-10 hidden size-[7px] rounded-full border border-[var(--landing-rail-strong)] bg-background lg:block"
+          />
+        </>
+      )
+    }
+    <slot />
+    {
+      renderBottomDots && (
+        <>
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute -bottom-[4px] -left-[4px] z-10 hidden size-[7px] rounded-full border border-[var(--landing-rail-strong)] bg-background lg:block"
+          />
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute -right-[4px] -bottom-[4px] z-10 hidden size-[7px] rounded-full border border-[var(--landing-rail-strong)] bg-background lg:block"
+          />
+        </>
+      )
+    }
+  </div>
+</Tag>
