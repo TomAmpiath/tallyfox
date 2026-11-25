@@ -1,0 +1,388 @@
+---
+import SwissFrame from "@/components/landing/swiss-frame.astro";
+---
+
+<SwissFrame ariaLabelledby="how-it-works-heading">
+  <!-- Centered Section Header -->
+  <div
+    class="px-5 pt-16 pb-12 text-center sm:px-8 sm:pt-20 sm:pb-14 lg:px-10 lg:pt-24 lg:pb-16"
+  >
+    <p
+      class="font-mono text-[11px] font-medium tracking-[0.14em] text-[var(--landing-accent)] uppercase"
+    >
+      How it works
+    </p>
+    <h2
+      id="how-it-works-heading"
+      class="mx-auto mt-3 max-w-2xl font-heading text-2xl leading-[1.15] font-semibold tracking-[-0.025em] text-balance text-foreground sm:text-3xl lg:text-[2.125rem]"
+    >
+      Open, organize, and keep your data.
+    </h2>
+    <p
+      class="mx-auto mt-3.5 max-w-xl text-[15px] leading-relaxed text-pretty text-muted-foreground sm:text-base"
+    >
+      No accounts to configure and no backend to provision. Launch Nanoboard in
+      your browser, work across views, and save a local snapshot whenever you
+      want.
+    </p>
+  </div>
+
+  <!-- 3-Column Hairline-Divided Step Grid -->
+  <ol
+    class="grid grid-cols-1 divide-y divide-[var(--landing-rail)] border-t border-[var(--landing-rail)] lg:grid-cols-3 lg:divide-x lg:divide-y-0"
+  >
+    <!-- Step 1: Open in your browser -->
+    <li class="flex flex-col p-6 sm:p-8 lg:p-8 xl:p-9">
+      <div>
+        <span
+          aria-hidden="true"
+          class="inline-flex size-8 items-center justify-center rounded-full border border-[var(--landing-accent)]/35 bg-[var(--landing-accent-soft)] font-mono text-xs font-semibold text-[var(--landing-accent)]"
+        >
+          1
+        </span>
+        <h3
+          class="mt-4 font-heading text-lg font-semibold tracking-tight text-foreground"
+        >
+          Open in your browser
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-pretty text-muted-foreground">
+          Zero signup and zero setup. Start immediately with a seeded demo
+          workspace stored in IndexedDB, or clear it and create your first
+          project.
+        </p>
+      </div>
+
+      <!-- Pastel Visual Footer: Sky -->
+      <div class="mt-7 flex flex-1 flex-col justify-end">
+        <div
+          aria-hidden="true"
+          class="relative flex min-h-[196px] flex-col justify-center overflow-hidden rounded-[18px] border border-[var(--canvas-border)] bg-[var(--canvas-sky)] p-4 select-none"
+        >
+          <div
+            class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,var(--landing-rail)_1px,transparent_0)] [background-size:14px_14px] opacity-70"
+          />
+
+          <div
+            class="relative z-10 overflow-hidden rounded-xl border border-[var(--landing-rail-strong)] bg-card shadow-[0_12px_28px_-14px_rgba(23,78,207,0.22)] dark:border-white/12 dark:shadow-[0_14px_32px_-12px_rgba(0,0,0,0.75)]"
+          >
+            <!-- Miniature browser URL bar -->
+            <div
+              class="flex items-center justify-between gap-2 border-b border-border/75 bg-muted/35 px-3 py-2"
+            >
+              <span class="flex items-center gap-1">
+                <span class="size-1.5 rounded-full bg-neutral-400/60"></span>
+                <span class="size-1.5 rounded-full bg-neutral-400/60"></span>
+                <span class="size-1.5 rounded-full bg-neutral-400/60"></span>
+              </span>
+              <span
+                class="rounded-full border border-border/70 bg-background px-2 py-0.5 font-mono text-[9px] text-muted-foreground"
+              >
+                app.nanoboard.fyi
+              </span>
+              <span
+                class="inline-flex items-center gap-1 font-mono text-[8.5px] font-medium text-emerald-700 dark:text-emerald-400"
+              >
+                <span class="size-1.5 rounded-full bg-emerald-500"></span>
+                Ready
+              </span>
+            </div>
+
+            <!-- Instant Demo Workspace Ready Card -->
+            <div class="space-y-2 p-3">
+              <div class="flex items-center justify-between gap-2">
+                <span
+                  class="font-heading text-[11px] font-semibold tracking-tight text-foreground"
+                >
+                  Demo workspace
+                </span>
+                <span
+                  class="rounded-full bg-[var(--landing-accent-soft)] px-1.5 py-0.5 font-mono text-[8.5px] font-medium text-[var(--landing-accent)]"
+                >
+                  0 accounts
+                </span>
+              </div>
+
+              <div class="space-y-1.5">
+                <div
+                  class="flex items-center justify-between rounded-lg border border-border/75 bg-muted/25 px-2.5 py-1.5"
+                >
+                  <span class="flex min-w-0 items-center gap-1.5">
+                    <span
+                      class="size-2 shrink-0 rounded-full border border-[var(--landing-accent)] bg-[var(--landing-accent)]/25"
+                    ></span>
+                    <span
+                      class="font-mono text-[9px] text-muted-foreground"
+                    >
+                      WR-1
+                    </span>
+                    <span
+                      class="truncate text-[10.5px] font-medium text-foreground"
+                    >
+                      Explore columns
+                    </span>
+                  </span>
+                </div>
+                <div
+                  class="flex items-center justify-between rounded-lg border border-border/75 bg-muted/25 px-2.5 py-1.5"
+                >
+                  <span class="flex min-w-0 items-center gap-1.5">
+                    <span
+                      class="size-2 shrink-0 rounded-full border border-emerald-500 bg-emerald-500/25"
+                    ></span>
+                    <span
+                      class="font-mono text-[9px] text-muted-foreground"
+                    >
+                      WR-2
+                    </span>
+                    <span
+                      class="truncate text-[10.5px] font-medium text-foreground"
+                    >
+                      Try offline mode
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- Step 2: Organize across views -->
+    <li class="flex flex-col p-6 sm:p-8 lg:p-8 xl:p-9">
+      <div>
+        <span
+          aria-hidden="true"
+          class="inline-flex size-8 items-center justify-center rounded-full border border-[var(--landing-accent)]/35 bg-[var(--landing-accent-soft)] font-mono text-xs font-semibold text-[var(--landing-accent)]"
+        >
+          2
+        </span>
+        <h3
+          class="mt-4 font-heading text-lg font-semibold tracking-tight text-foreground"
+        >
+          Organize across views
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-pretty text-muted-foreground">
+          Manage tasks across columns, list, calendar, and timeline alongside a
+          per-project whiteboard and rich pages — all reading one local project.
+        </p>
+      </div>
+
+      <!-- Pastel Visual Footer: Peach -->
+      <div class="mt-7 flex flex-1 flex-col justify-end">
+        <div
+          aria-hidden="true"
+          class="relative flex min-h-[196px] flex-col justify-center overflow-hidden rounded-[18px] border border-[var(--canvas-border)] bg-[var(--canvas-peach)] p-4 select-none"
+        >
+          <div
+            class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,var(--landing-rail)_1px,transparent_0)] [background-size:14px_14px] opacity-70"
+          />
+
+          <div
+            class="relative z-10 overflow-hidden rounded-xl border border-[var(--landing-rail-strong)] bg-card shadow-[0_12px_28px_-14px_rgba(180,83,9,0.18)] dark:border-white/12 dark:shadow-[0_14px_32px_-12px_rgba(0,0,0,0.75)]"
+          >
+            <!-- Compact Project Surface Switcher -->
+            <div
+              class="flex items-center justify-between gap-1.5 border-b border-border/75 bg-muted/35 px-3 py-2"
+            >
+              <span class="flex items-center gap-1.5">
+                <span
+                  class="size-1.5 rounded-full bg-[var(--landing-accent)]"
+                ></span>
+                <span class="font-mono text-[9.5px] font-semibold text-foreground">
+                  WR
+                </span>
+              </span>
+              <div class="flex items-center gap-1 font-mono text-[8.5px]">
+                <span
+                  class="rounded bg-card px-1.5 py-0.5 font-semibold text-foreground shadow-2xs ring-1 ring-border/70"
+                >
+                  Board
+                </span>
+                <span class="px-1 text-muted-foreground">Timeline</span>
+                <span class="px-1 text-muted-foreground">Whiteboard</span>
+                <span class="hidden px-1 text-muted-foreground sm:inline">
+                  Pages
+                </span>
+              </div>
+            </div>
+
+            <!-- Multi-surface mini mosaic -->
+            <div class="grid grid-cols-12 gap-2 p-3">
+              <!-- Mini Columns block -->
+              <div
+                class="col-span-5 space-y-1.5 rounded-lg border border-border/70 bg-muted/30 p-2"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-[8.5px] text-muted-foreground">
+                    COLUMNS
+                  </span>
+                  <span class="size-1.5 rounded-full bg-[var(--landing-accent)]"></span>
+                </div>
+                <div
+                  class="rounded border border-border/80 bg-card px-1.5 py-1 text-[9px] font-medium text-foreground"
+                >
+                  WR-3
+                </div>
+                <div
+                  class="rounded border border-border/70 bg-card/80 px-1.5 py-1 text-[9px] text-muted-foreground"
+                >
+                  WR-6
+                </div>
+              </div>
+
+              <!-- Right stacked Timeline + Whiteboard & Pages chips -->
+              <div class="col-span-7 flex flex-col justify-between gap-2">
+                <!-- Mini Timeline Strip -->
+                <div
+                  class="rounded-lg border border-border/70 bg-muted/30 p-2"
+                >
+                  <div
+                    class="mb-1.5 flex items-center justify-between font-mono text-[8.5px] text-muted-foreground"
+                  >
+                    <span>TIMELINE</span>
+                    <span class="text-[var(--landing-accent)]">Today</span>
+                  </div>
+                  <div class="relative space-y-1">
+                    <div
+                      class="h-2 w-[68%] rounded-full bg-[#3E77FD] dark:bg-[#6691F5]"
+                    ></div>
+                    <div
+                      class="ml-[28%] h-2 w-[62%] rounded-full bg-amber-500/85 dark:bg-amber-400/85"
+                    ></div>
+                  </div>
+                </div>
+
+                <!-- Mini Whiteboard + Pages row -->
+                <div class="grid grid-cols-2 gap-1.5">
+                  <div
+                    class="flex items-center gap-1 rounded-md border border-violet-500/30 bg-violet-500/10 px-2 py-1 font-mono text-[8.5px] font-medium text-violet-700 dark:text-violet-300"
+                  >
+                    <span class="size-1.5 rounded-full bg-violet-500"></span>
+                    Sketch
+                  </div>
+                  <div
+                    class="flex items-center gap-1 rounded-md border border-orange-500/30 bg-orange-500/10 px-2 py-1 font-mono text-[8.5px] font-medium text-orange-700 dark:text-orange-300"
+                  >
+                    <span class="size-1.5 rounded-full bg-orange-500"></span>
+                    Pages
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- Step 3: Own & back up your data -->
+    <li class="flex flex-col p-6 sm:p-8 lg:p-8 xl:p-9">
+      <div>
+        <span
+          aria-hidden="true"
+          class="inline-flex size-8 items-center justify-center rounded-full border border-[var(--landing-accent)]/35 bg-[var(--landing-accent-soft)] font-mono text-xs font-semibold text-[var(--landing-accent)]"
+        >
+          3
+        </span>
+        <h3
+          class="mt-4 font-heading text-lg font-semibold tracking-tight text-foreground"
+        >
+          Own &amp; back up your data
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-pretty text-muted-foreground">
+          Download a manual whole-workspace JSON backup for safekeeping anytime,
+          or use Kaneo-compatible task transfer to move project tasks between
+          tools.
+        </p>
+      </div>
+
+      <!-- Pastel Visual Footer: Mint -->
+      <div class="mt-7 flex flex-1 flex-col justify-end">
+        <div
+          aria-hidden="true"
+          class="relative flex min-h-[196px] flex-col justify-center gap-2.5 overflow-hidden rounded-[18px] border border-[var(--canvas-border)] bg-[var(--canvas-mint)] p-4 select-none"
+        >
+          <div
+            class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,var(--landing-rail)_1px,transparent_0)] [background-size:14px_14px] opacity-70"
+          />
+
+          <!-- Card A: Whole-workspace JSON Backup -->
+          <div
+            class="relative z-10 rounded-xl border border-emerald-500/35 bg-card p-3 shadow-[0_10px_24px_-14px_rgba(16,185,129,0.28)] dark:border-emerald-400/25 dark:shadow-[0_12px_28px_-12px_rgba(0,0,0,0.75)]"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex min-w-0 items-center gap-2">
+                <span
+                  class="flex size-6 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-300"
+                >
+                  <svg viewBox="0 0 14 14" fill="none" class="size-3.5">
+                    <path
+                      d="M7 2.5v6m0 0-2.2-2.2M7 8.5l2.2-2.2M2.5 10.5v.5a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-.5"
+                      stroke="currentColor"
+                      stroke-width="1.3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <p
+                    class="truncate font-mono text-[10.5px] font-semibold text-foreground"
+                  >
+                    nanoboard-backup.json
+                  </p>
+                  <p class="truncate font-mono text-[8.5px] text-muted-foreground">
+                    format: &quot;nanoboard-backup&quot;
+                  </p>
+                </div>
+              </div>
+              <span
+                class="shrink-0 rounded-full bg-emerald-500/12 px-2 py-0.5 font-mono text-[8.5px] font-medium text-emerald-700 dark:bg-emerald-400/18 dark:text-emerald-300"
+              >
+                Backup
+              </span>
+            </div>
+          </div>
+
+          <!-- Card B: Kaneo-compatible Task Transfer -->
+          <div
+            class="relative z-10 rounded-xl border border-[var(--landing-rail-strong)] bg-card/95 p-3 shadow-2xs dark:border-white/12"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex min-w-0 items-center gap-2">
+                <span
+                  class="flex size-6 shrink-0 items-center justify-center rounded-lg bg-[var(--landing-accent-soft)] text-[var(--landing-accent)]"
+                >
+                  <svg viewBox="0 0 14 14" fill="none" class="size-3.5">
+                    <path
+                      d="M2.5 4.75h8.5m0 0-2-2m2 2-2 2M11.5 9.25H3m0 0 2-2m-2 2 2 2"
+                      stroke="currentColor"
+                      stroke-width="1.25"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <p
+                    class="truncate font-mono text-[10.5px] font-semibold text-foreground"
+                  >
+                    WR-tasks.json
+                  </p>
+                  <p class="truncate font-mono text-[8.5px] text-muted-foreground">
+                    Kaneo-compatible task transfer
+                  </p>
+                </div>
+              </div>
+              <span
+                class="shrink-0 rounded-full border border-border/80 bg-muted/60 px-2 py-0.5 font-mono text-[8.5px] font-medium text-muted-foreground"
+              >
+                Per-project
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </li>
+  </ol>
+</SwissFrame>
