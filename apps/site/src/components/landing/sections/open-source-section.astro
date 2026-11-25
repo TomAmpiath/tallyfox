@@ -1,0 +1,209 @@
+---
+import { MiniUiSticker } from "@/components/landing/mini-ui-sticker";
+import SwissFrame from "@/components/landing/swiss-frame.astro";
+import { siteConfig } from "@/lib/site";
+
+const includedItems = [
+  {
+    title: "Unlimited projects, columns, and tasks",
+    detail:
+      "Human task keys (WR-1), per-project colored labels, and manual task resource links.",
+  },
+  {
+    title: "All four work surfaces included",
+    detail:
+      "Switch freely between Kanban board, grouped list, month calendar, and Gantt-style timeline.",
+  },
+  {
+    title: "Excalidraw whiteboard & rich pages",
+    detail:
+      "Per-project freeform sketching with gallery previews alongside TipTap documents and local image assets.",
+  },
+  {
+    title: "Global stickies",
+    detail:
+      "Project-independent scratch notes always a click away for quick thoughts and reminders.",
+  },
+  {
+    title: "Installable offline PWA",
+    detail:
+      "Runs smoothly without an internet connection after the first visit, reading straight from IndexedDB.",
+  },
+  {
+    title: "Manual JSON backup & Kaneo task transfer",
+    detail:
+      "Download a whole-workspace backup anytime, or export and import per-project tasks separately.",
+  },
+  {
+    title: "Zero accounts, zero tracking",
+    detail:
+      "No sign-up walls, no analytics beacons, and no remote servers holding your work.",
+  },
+] as const;
+---
+
+<SwissFrame
+  id="open-source"
+  ariaLabelledby="open-source-heading"
+  innerClass="px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24"
+>
+  <div class="max-w-2xl">
+    <p
+      class="font-mono text-[11px] font-medium tracking-[0.14em] text-[var(--landing-accent)] uppercase"
+    >
+      Free &amp; open source
+    </p>
+    <h2
+      id="open-source-heading"
+      class="mt-3 text-3xl font-semibold tracking-tight text-balance text-foreground sm:text-4xl"
+    >
+      Free forever. Built in the open.
+    </h2>
+    <p class="mt-3 text-base leading-relaxed text-pretty text-muted-foreground">
+      No pricing tiers, no seat limits, and no trial countdowns. Every surface
+      and local data tool ships unlocked under the MIT License.
+    </p>
+  </div>
+
+  <div
+    class="mt-10 overflow-hidden rounded-2xl border border-[var(--landing-rail-strong)] bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.3)] lg:grid lg:grid-cols-12"
+  >
+    <!-- Warm pastel left column: $0 forever + primary pill CTA -->
+    <div
+      class="flex flex-col justify-between border-b border-[var(--landing-rail)] bg-[var(--canvas-peach)] p-7 sm:p-9 lg:col-span-5 lg:border-r lg:border-b-0 lg:p-10"
+    >
+      <div>
+        <div class="flex items-center justify-between gap-3">
+          <span
+            class="inline-flex items-center rounded-full border border-[var(--canvas-border)] bg-background/75 px-3 py-1 font-mono text-[11px] font-medium tracking-[0.06em] text-foreground/85 uppercase dark:bg-background/45"
+          >
+            MIT License
+          </span>
+          <MiniUiSticker variant="local-check" size="sm" tilt="right" />
+        </div>
+
+        <div class="mt-8 flex items-baseline gap-2.5">
+          <span
+            class="font-heading text-5xl leading-none font-semibold tracking-[-0.04em] text-foreground sm:text-[3.5rem]"
+          >
+            $0
+          </span>
+          <span
+            class="font-heading text-xl font-medium tracking-tight text-foreground/70"
+          >
+            forever
+          </span>
+        </div>
+
+        <p
+          class="mt-3 font-mono text-xs font-medium tracking-[0.02em] text-foreground/75"
+        >
+          MIT Licensed &middot; No tiers, no trials
+        </p>
+
+        <p class="mt-4 text-sm leading-relaxed text-pretty text-foreground/70">
+          Open the app right away with a seeded demo workspace, or clone the
+          repository and host your own static build.
+        </p>
+      </div>
+
+      <div class="mt-9 space-y-3">
+        <a
+          href={siteConfig.appUrl}
+          class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--landing-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--canvas-peach)]"
+        >
+          <span>Open Nanoboard</span>
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+            class="size-3.5 shrink-0"
+          >
+            <path
+              d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path>
+          </svg>
+        </a>
+        <p
+          class="text-center font-mono text-[11px] tracking-[0.02em] text-foreground/65"
+        >
+          Runs entirely in your browser.
+        </p>
+      </div>
+    </div>
+
+    <!-- Crisp right column: Everything included checklist -->
+    <div class="flex flex-col justify-between bg-card p-7 sm:p-9 lg:col-span-7 lg:p-10">
+      <div>
+        <h3 class="text-lg font-semibold tracking-tight text-foreground">
+          Everything included, zero servers
+        </h3>
+        <p class="mt-1.5 text-sm text-muted-foreground">
+          The full local-first toolkit with nothing held back behind an account.
+        </p>
+
+        <ul
+          class="mt-6 divide-y divide-[var(--landing-rail)] border-t border-[var(--landing-rail)]"
+        >
+          {
+            includedItems.map((item) => (
+              <li class="flex items-start gap-3.5 py-3.5 first:pt-4 last:pb-0">
+                <span
+                  aria-hidden="true"
+                  class="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--landing-accent-soft)] text-[var(--landing-accent)]"
+                >
+                  <svg viewBox="0 0 16 16" fill="none" class="size-3">
+                    <path
+                      d="M3.5 8.2 6.5 11.2 12.5 5"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+                <div class="min-w-0 text-sm leading-relaxed">
+                  <span class="font-medium text-foreground">{item.title}</span>
+                  <span class="text-muted-foreground">
+                    {" "}
+                    — {item.detail}
+                  </span>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div
+        class="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--landing-rail)] pt-5 text-xs text-muted-foreground"
+      >
+        <span>Source code is open to inspect, audit, and fork.</span>
+        <a
+          href={siteConfig.githubLicenseUrl}
+          target="_blank"
+          rel="noreferrer"
+          class="inline-flex items-center gap-1 rounded-sm font-mono font-medium text-[var(--landing-accent)] transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--landing-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+        >
+          <span>MIT License</span>
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+            class="size-3 shrink-0"
+          >
+            <path
+              d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</SwissFrame>
