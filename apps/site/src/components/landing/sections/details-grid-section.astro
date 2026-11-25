@@ -16,31 +16,33 @@ import SwissFrame from "@/components/landing/swiss-frame.astro";
 
 <SwissFrame
   ariaLabelledby="details-heading"
-  innerClass="px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24"
+  innerClass="p-0"
 >
-  <!-- Centered Swiss editorial header -->
-  <div class="mx-auto max-w-2xl text-center">
-    <p
-      class="font-mono text-[11px] font-medium tracking-[0.14em] text-[var(--landing-accent)] uppercase"
-    >
-      The details
-    </p>
-    <h2
-      id="details-heading"
-      class="mt-3 font-heading text-3xl font-semibold tracking-tight text-balance text-foreground sm:text-4xl"
-    >
-      Thoughtful craft in the everyday details.
-    </h2>
-    <p class="mt-3 text-base leading-relaxed text-pretty text-muted-foreground">
-      Small quality-of-life touches that keep daily task management calm, fast,
-      and predictably yours.
-    </p>
+  <!-- Centered Swiss editorial header band -->
+  <div class="px-5 py-16 text-center sm:px-8 sm:py-20 lg:px-10">
+    <div class="mx-auto max-w-[680px]">
+      <p
+        class="font-mono text-[11px] font-medium tracking-[0.14em] text-[var(--landing-accent)] uppercase"
+      >
+        The details
+      </p>
+      <h2
+        id="details-heading"
+        class="mt-3 font-heading text-3xl leading-[1.08] font-semibold tracking-[-0.03em] text-balance text-foreground sm:text-4xl lg:text-[2.625rem]"
+      >
+        Thoughtful craft in the everyday details.
+      </h2>
+      <p
+        class="mx-auto mt-3.5 max-w-xl text-[15px] leading-relaxed text-pretty text-muted-foreground sm:text-base"
+      >
+        Small quality-of-life touches that keep daily task management calm, fast,
+        and predictably yours.
+      </p>
+    </div>
   </div>
 
-  <!-- 2-column × 5-row hairline-bordered grid (10 cells on md+, 1 column on mobile) -->
-  <div
-    class="landing-motion mt-12 overflow-hidden rounded-2xl border border-[var(--landing-rail)] bg-background"
-  >
+  <!-- Flush 2-column × 5-row hairline-bordered grid (zero outer rounded border) -->
+  <div class="landing-motion border-t border-[var(--landing-rail)] bg-background">
     <ul
       class="grid grid-cols-1 divide-y divide-[var(--landing-rail)] md:grid-cols-2 md:divide-y-0"
     >

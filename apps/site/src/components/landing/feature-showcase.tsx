@@ -130,39 +130,42 @@ export function FeatureShowcase({
   const isMediaLeft = direction === "media-left";
 
   return (
-    <div
-      className={clsx(
-        "landing-motion grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-stretch lg:gap-12 xl:gap-14",
-        className,
-      )}
-    >
-      {/* Editorial Copy + Vertical Accordion Tabs */}
+    <div className={clsx("landing-motion", className)}>
+      {/* Centered Swiss editorial header band (matches time.fyi rhythm) */}
+      <div className="px-5 py-16 text-center sm:px-8 sm:py-20 lg:px-10">
+        <div className="mx-auto max-w-[680px]">
+          <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[var(--landing-accent)] uppercase">
+            {eyebrow}
+          </p>
+
+          <h2
+            id={headingId}
+            className="mt-3 font-heading text-3xl leading-[1.08] font-semibold tracking-[-0.03em] text-balance text-foreground sm:text-4xl lg:text-[2.625rem]"
+          >
+            {heading}
+          </h2>
+
+          <p className="mx-auto mt-3.5 max-w-xl text-[15px] leading-relaxed text-pretty text-muted-foreground sm:text-base">
+            {subtitle}
+          </p>
+        </div>
+      </div>
+
+      {/* Flush hairline-divided 50/50 split band (zero outer rounded borders) */}
       <div
         className={clsx(
-          "flex min-w-0 flex-col justify-center",
-          isMediaLeft ? "lg:order-2" : "lg:order-1",
+          "grid grid-cols-1 gap-px border-t border-[var(--landing-rail)] bg-[var(--landing-rail)]",
+          isMediaLeft ? "lg:grid-cols-[7fr_5fr]" : "lg:grid-cols-[5fr_7fr]",
         )}
       >
-        <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[var(--landing-accent)] uppercase">
-          {eyebrow}
-        </p>
-
-        <h2
-          id={headingId}
-          className="mt-3 font-heading text-2xl leading-[1.15] font-semibold tracking-[-0.025em] text-balance text-foreground sm:text-3xl lg:text-[2.125rem]"
-        >
-          {heading}
-        </h2>
-
-        <p className="mt-3.5 max-w-lg text-[15px] leading-relaxed text-pretty text-muted-foreground sm:text-base">
-          {subtitle}
-        </p>
-
         {/* Vertical Accordion Disclosure Group */}
         <div
           role="group"
           aria-label={tablistLabel ?? heading}
-          className="mt-8 border-t border-[var(--landing-rail)]"
+          className={clsx(
+            "flex min-w-0 flex-col bg-background",
+            isMediaLeft ? "lg:order-2" : "lg:order-1",
+          )}
         >
           {tabs.map((tab, index) => {
             const isActive = index === activeIndex;
@@ -174,9 +177,9 @@ export function FeatureShowcase({
               <div
                 key={tab.id}
                 className={clsx(
-                  "relative border-b border-[var(--landing-rail)] transition-colors duration-200",
+                  "relative border-b border-[var(--landing-rail)] transition-colors duration-200 last:border-b-0",
                   isActive
-                    ? "bg-[var(--landing-accent-soft)]/55 dark:bg-[var(--landing-accent-soft)]/40"
+                    ? "bg-[var(--landing-accent-soft)]/45 dark:bg-[var(--landing-accent-soft)]/35"
                     : "hover:bg-muted/35",
                 )}
               >
@@ -203,7 +206,7 @@ export function FeatureShowcase({
                   onClick={() => setActiveTabId(tab.id)}
                   onKeyDown={(event) => handleTabKeyDown(event, index)}
                   className={clsx(
-                    "group flex w-full cursor-pointer items-center justify-between gap-3 py-3.5 pr-3 pl-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--landing-accent)] sm:py-4 sm:pr-4 sm:pl-5",
+                    "group flex w-full cursor-pointer items-center justify-between gap-3 px-6 py-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--landing-accent)] lg:px-8 lg:py-5.5",
                     isActive
                       ? "text-foreground"
                       : "text-muted-foreground hover:text-foreground",
@@ -289,10 +292,10 @@ export function FeatureShowcase({
                   <div className="overflow-hidden">
                     <p
                       className={clsx(
-                        "pr-4 pb-4 text-[13.5px] leading-relaxed text-pretty text-muted-foreground sm:pr-6 sm:pb-4.5 sm:text-sm",
+                        "pr-6 pb-5 text-[13.5px] leading-relaxed text-pretty text-muted-foreground sm:text-sm lg:pr-8 lg:pb-5.5",
                         tab.icon
-                          ? "pl-[2.625rem] sm:pl-[2.875rem]"
-                          : "pl-4 sm:pl-5",
+                          ? "pl-[3.125rem] lg:pl-[3.625rem]"
+                          : "pl-6 lg:pl-8",
                       )}
                     >
                       {tab.description}
@@ -303,49 +306,49 @@ export function FeatureShowcase({
             );
           })}
         </div>
-      </div>
 
-      {/* Pastel Canvas Stage Framing the Coded UI Mockups */}
-      <div
-        className={clsx(
-          "relative flex min-w-0 items-center justify-center overflow-hidden rounded-[22px] border border-[var(--canvas-border)] p-4 sm:p-6 lg:min-h-[456px] lg:p-7",
-          CANVAS_TONE_CLASSES[canvasTone],
-          isMediaLeft ? "lg:order-1" : "lg:order-2",
-        )}
-      >
-        {/* Subtle Swiss drafting dot grid on pastel canvas */}
+        {/* Flush Edge-to-Edge Pastel Canvas Stage (matches time.fyi) */}
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,var(--landing-rail)_1px,transparent_0)] [background-size:18px_18px] opacity-70 dark:opacity-60"
-        />
+          className={clsx(
+            "relative flex min-w-0 items-center justify-center overflow-hidden p-5 sm:p-8 lg:min-h-[468px] lg:p-9",
+            CANVAS_TONE_CLASSES[canvasTone],
+            isMediaLeft ? "lg:order-1" : "lg:order-2",
+          )}
+        >
+          {/* Subtle Swiss drafting dot grid on pastel canvas */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,var(--landing-rail)_1px,transparent_0)] [background-size:18px_18px] opacity-65 dark:opacity-55"
+          />
 
-        {/* Stacked preview regions keep height steady while cross-fading smoothly */}
-        <div className="relative z-10 grid w-full items-center">
-          {tabs.map((tab, index) => {
-            const isActive = index === activeIndex;
-            const tabId = `${baseId}-tab-${tab.id}`;
-            const panelId = `${baseId}-panel-${tab.id}`;
+          {/* Stacked preview regions keep height steady while cross-fading smoothly */}
+          <div className="relative z-10 grid w-full items-center">
+            {tabs.map((tab, index) => {
+              const isActive = index === activeIndex;
+              const tabId = `${baseId}-tab-${tab.id}`;
+              const panelId = `${baseId}-panel-${tab.id}`;
 
-            return (
-              <div
-                key={tab.id}
-                id={panelId}
-                role="region"
-                aria-labelledby={tabId}
-                aria-hidden={!isActive}
-                inert={!isActive}
-                className={clsx(
-                  "col-start-1 row-start-1 w-full min-w-0 transition-[opacity,transform] duration-250 ease-out",
-                  isActive
-                    ? "visible translate-y-0 opacity-100"
-                    : "pointer-events-none invisible translate-y-1.5 opacity-0",
-                )}
-              >
-                <p className="sr-only">{tab.mockupLabel}</p>
-                {tab.mockup}
-              </div>
-            );
-          })}
+              return (
+                <div
+                  key={tab.id}
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={tabId}
+                  aria-hidden={!isActive}
+                  inert={!isActive}
+                  className={clsx(
+                    "col-start-1 row-start-1 w-full min-w-0 transition-[opacity,transform] duration-250 ease-out",
+                    isActive
+                      ? "visible translate-y-0 opacity-100"
+                      : "pointer-events-none invisible translate-y-1.5 opacity-0",
+                  )}
+                >
+                  <p className="sr-only">{tab.mockupLabel}</p>
+                  {tab.mockup}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>
