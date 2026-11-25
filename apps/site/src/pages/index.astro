@@ -2,7 +2,9 @@
 import LandingLayout from "@/layouts/LandingLayout.astro";
 import HeroBoardPreview from "@/components/landing/hero-board-preview.astro";
 import { MiniUiSticker } from "@/components/landing/mini-ui-sticker";
+import CreativeSurfacesSection from "@/components/landing/sections/creative-surfaces-section.astro";
 import FaqSection from "@/components/landing/sections/faq-section.astro";
+import HowItWorksSection from "@/components/landing/sections/how-it-works-section.astro";
 import OpenSourceSection from "@/components/landing/sections/open-source-section.astro";
 import PreFooterCtaSection from "@/components/landing/sections/pre-footer-cta-section.astro";
 import WorkSurfacesSection from "@/components/landing/sections/work-surfaces-section.astro";
@@ -85,6 +87,8 @@ import { siteConfig } from "@/lib/site";
   <WorkSurfacesSection />
 
   <!-- SLOT: Ticket 03 — Showcase 2: Whiteboard, Pages & Stickies + How It Works -->
+  <CreativeSurfacesSection />
+  <HowItWorksSection />
 
   <!-- SLOT: Ticket 04 — Showcase 3: Local-First & Data Ownership (#local-first) + The Details -->
   <SwissFrame
