@@ -98,6 +98,19 @@
   --sidebar-accent-foreground: var(--color-neutral-800);
   --sidebar-border: color-mix(in srgb, var(--color-black) 6%, transparent);
   --sidebar-ring: var(--color-neutral-400);
+
+  /* Landing page tokens — Swiss-grid framing, brand accents & pastel canvases */
+  --landing-accent: var(--brand-900);
+  --landing-accent-soft: #eff2fb;
+  --landing-rail: rgba(0, 0, 0, 0.09);
+  --landing-rail-strong: rgba(0, 0, 0, 0.2);
+  --landing-surface-subtle: #fafafa;
+  --canvas-sky: #e8f0fe;
+  --canvas-lavender: #f0ecfc;
+  --canvas-mint: #e6f5ee;
+  --canvas-peach: #fcefe4;
+  --canvas-butter: #fbf5de;
+  --canvas-border: rgba(0, 0, 0, 0.06);
 }
 
 .dark {
@@ -143,6 +156,19 @@
   --sidebar-accent-foreground: var(--color-neutral-100);
   --sidebar-border: color-mix(in srgb, var(--color-white) 5%, transparent);
   --sidebar-ring: var(--color-neutral-400);
+
+  /* Landing page dark tokens — low-glare tinted canvases & crisp hairlines */
+  --landing-accent: var(--brand-700);
+  --landing-accent-soft: rgba(102, 145, 245, 0.14);
+  --landing-rail: rgba(255, 255, 255, 0.09);
+  --landing-rail-strong: rgba(255, 255, 255, 0.22);
+  --landing-surface-subtle: rgba(255, 255, 255, 0.025);
+  --canvas-sky: #131b2e;
+  --canvas-lavender: #1b162c;
+  --canvas-mint: #12231c;
+  --canvas-peach: #261a14;
+  --canvas-butter: #241f12;
+  --canvas-border: rgba(255, 255, 255, 0.08);
 }
 
 @layer base {
@@ -166,4 +192,18 @@
    capping the layout grid at its default 97rem max width. */
 #nd-docs-layout {
   --fd-layout-width: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-motion,
+  .landing-motion * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
