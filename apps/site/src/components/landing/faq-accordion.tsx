@@ -91,7 +91,7 @@ export function FaqAccordion() {
   }
 
   return (
-    <div className="divide-y divide-[var(--landing-rail)] border-y border-[var(--landing-rail)]">
+    <div className="divide-y divide-[var(--landing-rail)]">
       {FAQ_ITEMS.map((item, index) => {
         const isOpen = openId === item.id;
         const buttonId = `${baseId}-trigger-${item.id}`;
@@ -110,7 +110,7 @@ export function FaqAccordion() {
                 aria-controls={panelId}
                 onClick={() => handleToggle(item.id)}
                 onKeyDown={(event) => handleKeyDown(event, index)}
-                className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-lg py-5 text-left text-[15px] font-medium text-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--landing-accent)] focus-visible:ring-inset sm:text-base"
+                className="flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-6 text-left text-[15px] font-medium text-foreground transition-colors hover:bg-muted/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--landing-accent)] focus-visible:ring-inset sm:px-8 sm:text-base lg:px-9"
               >
                 <span className="pr-2 text-pretty">{item.question}</span>
                 <span
@@ -155,7 +155,7 @@ export function FaqAccordion() {
               )}
             >
               <div className="overflow-hidden">
-                <p className="pr-10 pb-5 text-sm leading-relaxed text-pretty text-muted-foreground sm:text-[15px]">
+                <p className="px-6 pr-12 pb-6 text-sm leading-relaxed text-pretty text-muted-foreground sm:px-8 sm:pr-14 sm:text-[15px] lg:px-9">
                   {item.answer}
                 </p>
               </div>

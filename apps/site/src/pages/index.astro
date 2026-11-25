@@ -15,11 +15,11 @@ import { siteConfig } from "@/lib/site";
 ---
 
 <LandingLayout>
-  <!-- Section 1: Hero + Static Kanban Board Preview -->
+  <!-- Section 1a: Hero -->
   <SwissFrame
     topBorder={false}
     showDots={false}
-    innerClass="px-5 pt-14 pb-16 sm:px-8 sm:pt-20 sm:pb-20 lg:px-10 lg:pt-24 lg:pb-24"
+    innerClass="px-5 pt-14 pb-12 sm:px-8 sm:pt-20 sm:pb-16 lg:px-10 lg:pt-24 lg:pb-16"
   >
     <p
       class="font-mono text-[11px] font-medium tracking-[0.14em] text-[var(--landing-accent)] uppercase"
@@ -79,10 +79,11 @@ import { siteConfig } from "@/lib/site";
         </a>
       </div>
     </div>
+  </SwissFrame>
 
-    <div class="mt-12 lg:mt-14">
-      <HeroBoardPreview />
-    </div>
+  <!-- Section 1b: Static Kanban Board Preview (dedicated flush Swiss-framed section) -->
+  <SwissFrame innerClass="p-0">
+    <HeroBoardPreview />
   </SwissFrame>
 
   <!-- Section 2: Showcase 1 — Work Surfaces (#features) -->
