@@ -13,49 +13,49 @@ const FAQ_ITEMS: readonly FaqItem[] = [
     id: "indexeddb-storage",
     question: "Where is my data stored?",
     answer:
-      "Everything lives locally in your browser's IndexedDB database, managed through Dexie. There is no Nanoboard backend, database server, or user account — your projects, columns, tasks, labels, pages, local image assets, whiteboard scenes, and stickies stay on your device.",
+      "Everything lives in your browser's IndexedDB database through Dexie. There is no server or user account, so your projects, columns, tasks, labels, pages, images, whiteboards, and stickies stay on your device.",
   },
   {
     id: "clearing-browser-data",
     question: "What happens if I clear my browser data or switch devices?",
     answer:
-      "Because IndexedDB is tied to your browser profile, clearing site storage for Nanoboard deletes your local database, and separate browsers or devices each keep their own independent store. Download a manual whole-workspace JSON backup before clearing storage or moving machines so you can restore everything cleanly.",
+      "IndexedDB belongs to your browser profile. Clearing site storage deletes your local database, and each browser or device keeps its own store. Download a whole-workspace JSON backup before clearing storage or moving machines so you can restore everything.",
   },
   {
     id: "backup-vs-task-transfer",
     question: "How is a whole-workspace backup different from task transfer?",
     answer:
-      "A whole-workspace backup saves your entire local database as a versioned nanoboard-backup JSON file — projects, columns, tasks, labels, pages, whiteboards, and stickies. Restoring it shows a preview and replaces your current local data. Task transfer works per project instead: it exports and imports tasks in a Kaneo-compatible JSON interchange format, appending tasks and preserving descriptions and archive status for moving between projects or compatible tools.",
+      "A whole-workspace backup exports your entire local database as a versioned nanoboard-backup JSON file, including projects, columns, tasks, labels, pages, whiteboards, and stickies. Restoring it shows item counts first and replaces your local data. Task transfer works on one project at a time as JSON. It appends tasks and keeps descriptions and archive status.",
   },
   {
     id: "offline-pwa",
     question: "Does Nanoboard work offline?",
     answer:
-      "Yes. Nanoboard is an installable Progressive Web App (PWA). The app shell and core task surfaces are precached at install time so they work offline immediately, while the larger Excalidraw whiteboard and rich Pages modules cache locally on your first online visit and work offline thereafter. Every read and write goes straight to IndexedDB.",
+      "Yes. Nanoboard is an installable Progressive Web App. The app shell and core task views cache at install time so they work offline right away. The Excalidraw whiteboard and rich pages modules cache after your first online visit and work offline from then on.",
   },
   {
     id: "no-cloud-sync",
-    question: "Why is there no cloud sync or multi-device sync?",
+    question: "Why is there no cloud sync?",
     answer:
-      "Cloud sync is intentionally out of scope. Avoiding remote servers, user accounts, and sync infrastructure keeps Nanoboard fast, predictable, zero-cost, and private by design. When you want to carry your work to another browser or computer, export a manual JSON backup and restore it there.",
+      "For now, we focus on local-first, offline-first, and privacy-first design. Cloud sync is a complex feature that requires a server runtime, user accounts, and data storage. We may add it in the future if we can do it without compromising our core principles.",
   },
   {
     id: "privacy-telemetry",
-    question: "Does Nanoboard collect analytics, telemetry, or personal data?",
+    question: "Does Nanoboard collect analytics or personal data?",
     answer:
-      "No. There are no accounts, no tracking scripts, no telemetry beacons, and no remote APIs receiving your tasks or notes. Both the web app and this public site run statically without analytics.",
+      "No. There are no accounts, tracking scripts, telemetry, or remote APIs. Both the web app and this site run statically without analytics.",
   },
   {
     id: "demo-workspace",
     question: "What is the demo workspace I see on first launch?",
     answer:
-      "Fresh browser databases start seeded with a small demo workspace — sample projects, columns, tasks, labels, and pages — so you can try every work surface right away. Those seeded items are ordinary local rows that you can edit, archive, or delete freely.",
+      "New browser databases start with sample projects, columns, tasks, labels, and pages so you can try every view right away. They are normal local items that you can edit, archive, or delete.",
   },
   {
     id: "mit-self-hosting",
     question: "Is Nanoboard really free, and can I self-host it?",
     answer:
-      "Yes. Nanoboard is open source under the MIT License with no paid tiers, trials, or locked features. Because it compiles to static frontend assets with no server runtime, you can fork the repository on GitHub and host your own copy on Cloudflare Pages, Netlify, GitHub Pages, or any static file server.",
+      "Yes. Nanoboard is MIT licensed with no paid tiers or locked features. It builds to static files with no server runtime, so you can fork it on GitHub and host it on Cloudflare Pages, Netlify, GitHub Pages, or any static host.",
   },
 ];
 

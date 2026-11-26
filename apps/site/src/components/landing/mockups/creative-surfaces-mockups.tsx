@@ -539,7 +539,7 @@ const CREATIVE_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
     id: "whiteboard",
     title: "Excalidraw whiteboard",
     description:
-      "Every project includes one freeform Excalidraw scene for architecture diagrams, wireframes, and rough flows — saved atomically to IndexedDB as a single scene triple.",
+      "Sketch diagrams, wireframes, and rough flows on a per-project Excalidraw canvas. Changes save directly to IndexedDB.",
     icon: <SplinePointer className="size-4" />,
     mockupLabel:
       "Nanoboard per-project Excalidraw whiteboard with floating toolbar and vector architecture diagram.",
@@ -547,9 +547,9 @@ const CREATIVE_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
   },
   {
     id: "gallery",
-    title: "Whiteboard gallery previews",
+    title: "Whiteboard gallery",
     description:
-      "Browse every project with a non-empty drawing from the /whiteboard gallery. Lightweight preview thumbnails load instantly without pulling multi-megabyte scene rows.",
+      "Browse every project that has a drawing from the whiteboard gallery. Lightweight thumbnails load fast without opening full scenes.",
     icon: <Layers className="size-4" />,
     mockupLabel:
       "Nanoboard Whiteboard gallery showing thumbnail preview cards for Website relaunch and Mobile app.",
@@ -557,9 +557,9 @@ const CREATIVE_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
   },
   {
     id: "pages",
-    title: "Rich pages & local image assets",
+    title: "Rich pages and local images",
     description:
-      "Write structured project docs in a distraction-free TipTap editor with checklists, formatting, and embedded image blobs stored locally in IndexedDB.",
+      "Write project specs and docs in a TipTap editor with checklists and embedded images stored locally in IndexedDB.",
     icon: <FileText className="size-4" />,
     mockupLabel:
       "Nanoboard rich Page editor showing Launch checklist document with tasks and a local pageAssets image block.",
@@ -569,7 +569,7 @@ const CREATIVE_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
     id: "stickies",
     title: "Global stickies",
     description:
-      "Capture project-independent scratch notes on a color-coded masonry board whenever an idea strikes — always one click away in the sidebar.",
+      "Keep color-coded scratch notes outside any project, always one click away in the sidebar.",
     icon: <StickyNote className="size-4" />,
     mockupLabel:
       "Nanoboard global Stickies board showing color-coded scratch notes in a masonry grid.",
@@ -584,10 +584,10 @@ export function CreativeSurfacesShowcase({
 }) {
   return (
     <FeatureShowcase
-      eyebrow="Whiteboard, pages & stickies"
-      heading="Think visually, write deeply, jot quickly."
+      eyebrow="Whiteboard, pages, and stickies"
+      heading="Draw, write, and take quick notes next to your tasks."
       headingId={headingId}
-      subtitle="Pair structured tasks with a per-project Excalidraw whiteboard, TipTap rich pages with local image assets, and global stickies for everything in between."
+      subtitle="Every project includes an Excalidraw whiteboard and rich pages, plus global stickies for quick notes."
       direction="media-left"
       canvasTone="lavender"
       tabs={CREATIVE_SURFACE_TABS}

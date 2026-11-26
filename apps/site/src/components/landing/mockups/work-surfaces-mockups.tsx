@@ -495,7 +495,7 @@ function KanbanBoardMockup() {
           <div className="space-y-2">
             <RealTaskCard
               taskKey="WR-5"
-              title="Add Kaneo task transfer"
+              title="Add JSON task export"
               priority="medium"
               isFinal
             />
@@ -682,7 +682,7 @@ function CalendarViewMockup() {
           lane: 2,
         },
         {
-          title: "Add Kaneo task transfer",
+          title: "Add JSON task export",
           slug: "done" as ColumnSlug,
           colStart: 3,
           colEnd: 6,
@@ -853,7 +853,7 @@ function TimelineViewMockup() {
   }> = [
     {
       key: "WR-5",
-      title: "Add Kaneo task transfer",
+      title: "Add JSON task export",
       slug: "done",
       startCol: 0,
       spanCols: 2.5,
@@ -1128,7 +1128,7 @@ const WORK_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
     id: "board",
     title: "Kanban board",
     description:
-      "Drag tasks smoothly between customizable columns with human task keys (WR-1), colored labels, priorities, due dates, and checklists. Final columns step back visually and include one-click archive sweep.",
+      "Drag tasks across custom columns with task keys like WR-1, colored labels, priorities, due dates, and checklists. Clear finished columns in one click with archive sweep.",
     icon: <SquareKanban className="size-4" />,
     mockupLabel:
       "Nanoboard Kanban board view showing To Do, In Progress, and Done columns for the Website relaunch project.",
@@ -1138,7 +1138,7 @@ const WORK_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
     id: "list",
     title: "Grouped list",
     description:
-      "Scan every task in collapsible column groups with inline priority icons, sequential task keys, bordered label tags, checklist progress, and relative due dates.",
+      "Scan tasks in collapsible column groups with priorities, task keys, labels, checklist progress, and due dates.",
     icon: <List className="size-4" />,
     mockupLabel:
       "Nanoboard grouped List view showing tasks grouped under In Progress, In Review, and To Do columns.",
@@ -1148,7 +1148,7 @@ const WORK_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
     id: "calendar",
     title: "Month calendar",
     description:
-      "See multi-day task spans laid across a clean month grid, color-coded by column so upcoming deadlines and overlapping schedules stand out immediately.",
+      "See multi-day tasks laid out on a month grid, color-coded by column so deadlines and overlaps stand out.",
     icon: <Calendar className="size-4" />,
     mockupLabel:
       "Nanoboard Calendar view showing May 2026 with column-colored multi-day task span bars.",
@@ -1158,7 +1158,7 @@ const WORK_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
     id: "timeline",
     title: "Gantt timeline",
     description:
-      "Plot dated tasks along a horizontal day axis with a sticky task column, weekend shading, and a highlighted today column. Drag bars or edges to reschedule dates directly.",
+      "Plot dated tasks along a horizontal day grid with weekend shading and a today marker. Drag bars or edges to reschedule.",
     icon: <ChartGantt className="size-4" />,
     mockupLabel:
       "Nanoboard Gantt Timeline view showing horizontal column-colored bars across May 2026 with a highlighted Today column.",
@@ -1166,9 +1166,9 @@ const WORK_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
   },
   {
     id: "search-filter",
-    title: "Instant search & filters",
+    title: "Search and filters",
     description:
-      "Press / to search by task key or title and f to filter by column, priority, or label — with active filter chips and instant client-side matching against IndexedDB.",
+      "Press / to search by task key or title, or f to filter by column, priority, or label. Matches update as you type.",
     keycaps: ["/", "f"],
     icon: <Search className="size-4" />,
     mockupLabel:
@@ -1180,14 +1180,14 @@ const WORK_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
 export function WorkSurfacesShowcase({ headingId }: { headingId?: string }) {
   return (
     <FeatureShowcase
-      eyebrow="Work surfaces"
-      heading="Four views of the same local project."
+      eyebrow="Project views"
+      heading="Four views of the same project."
       headingId={headingId}
-      subtitle="Switch between Kanban board, grouped list, month calendar, and Gantt timeline without duplicating a single task. Every surface reads directly from IndexedDB."
+      subtitle="Switch between board, list, calendar, and timeline without duplicating tasks. Every view reads from the same local database."
       direction="media-right"
       canvasTone="sky"
       tabs={WORK_SURFACE_TABS}
-      tablistLabel="Nanoboard work surfaces"
+      tablistLabel="Nanoboard project views"
     />
   );
 }

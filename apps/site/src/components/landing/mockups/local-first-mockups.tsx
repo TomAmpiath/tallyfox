@@ -215,7 +215,7 @@ function BackupRestoreMockup() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 3. Kaneo-compatible Task Transfer — mirrors ExportTasks / ImportTasks      */
+/* 3. Per-project Task Transfer — mirrors ExportTasks / ImportTasks           */
 /* -------------------------------------------------------------------------- */
 
 function TaskTransferMockup() {
@@ -266,7 +266,7 @@ function TaskTransferMockup() {
         <div className="divide-y divide-border/60 rounded-lg border border-border/80 bg-card">
           <div className="flex items-center justify-between px-3 py-2 text-[11px]">
             <span className="font-medium text-foreground">
-              Kaneo JSON interchange
+              Per-project JSON format
             </span>
             <span className="font-mono text-[10px] text-emerald-700 dark:text-emerald-400">
               4 imported · 0 failed
@@ -302,7 +302,7 @@ function TaskTransferMockup() {
 
 function ArchiveSweepMockup() {
   const archivedTasks = [
-    { key: "WR-5", title: "Add Kaneo task transfer", date: "May 12, 2026" },
+    { key: "WR-5", title: "Add JSON task export", date: "May 12, 2026" },
     { key: "WR-6", title: "Seed demo workspace", date: "May 10, 2026" },
     { key: "WR-8", title: "Wire PWA offline manifest", date: "May 8, 2026" },
   ];
@@ -378,9 +378,9 @@ function ArchiveSweepMockup() {
 const LOCAL_FIRST_TABS: readonly FeatureShowcaseTab[] = [
   {
     id: "indexeddb-pwa",
-    title: "Browser-native IndexedDB & offline PWA",
+    title: "IndexedDB and offline PWA",
     description:
-      "Every project, task, page, whiteboard, and sticky lives in your browser's IndexedDB via Dexie. Install Nanoboard as a PWA and keep working offline with zero servers.",
+      "Projects, tasks, pages, whiteboards, and stickies live in IndexedDB via Dexie. Install Nanoboard as a PWA to work offline without a server.",
     icon: <Database className="size-4" />,
     mockupLabel:
       "Nanoboard local storage status card and IndexedDB Dexie table overview showing offline PWA readiness and zero network requests.",
@@ -388,9 +388,9 @@ const LOCAL_FIRST_TABS: readonly FeatureShowcaseTab[] = [
   },
   {
     id: "backup-restore",
-    title: "Whole-workspace backup & restore",
+    title: "Whole-workspace backup",
     description:
-      "Download a self-describing JSON backup envelope (format: nanoboard-backup) containing all local tables verbatim. Restoring always previews item counts before replacing data.",
+      "Download one JSON file containing your entire local database. Restoring always shows item counts before replacing your data.",
     icon: <HardDriveDownload className="size-4" />,
     mockupLabel:
       "Nanoboard Data settings and Restore Backup preview dialog showing counts for Projects, Tasks, Pages, and Whiteboards.",
@@ -398,19 +398,19 @@ const LOCAL_FIRST_TABS: readonly FeatureShowcaseTab[] = [
   },
   {
     id: "task-transfer",
-    title: "Kaneo-compatible task transfer",
+    title: "Task export and import",
     description:
-      "Move tasks in or out of a single project using the Kaneo-compatible JSON interchange format — append-only, with Markdown ↔ HTML descriptions and per-task outcomes.",
+      "Export or import tasks for a single project as JSON. Imports append tasks, convert between Markdown and HTML, and report per-task results.",
     icon: <ArrowUpFromLine className="size-4" />,
     mockupLabel:
-      "Nanoboard per-project Export and Import task transfer summary using the Kaneo-compatible JSON interchange format.",
+      "Nanoboard per-project Export and Import task transfer summary in JSON format.",
     mockup: <TaskTransferMockup />,
   },
   {
     id: "archive-sweep",
-    title: "Soft-archive & sweep",
+    title: "Archive and sweep",
     description:
-      "Sweep completed tasks out of final columns in one click to keep work surfaces clear. Archived tasks stay searchable under Archives and restore back to their exact column and position.",
+      "Sweep done tasks out of final columns in one click. Archived tasks stay searchable under Archives and restore back to their original column and position.",
     icon: <Archive className="size-4" />,
     mockupLabel:
       "Nanoboard Archives view listing soft-archived tasks with Restore and Delete actions plus a Sweep Done trigger.",
@@ -421,10 +421,10 @@ const LOCAL_FIRST_TABS: readonly FeatureShowcaseTab[] = [
 export function LocalFirstShowcase({ headingId }: { headingId?: string }) {
   return (
     <FeatureShowcase
-      eyebrow="Local-first & data ownership"
+      eyebrow="Local-first and data ownership"
       heading="Your browser is the database."
       headingId={headingId}
-      subtitle="No accounts, no cloud sync, and no vendor lock-in. Store everything locally in IndexedDB, back up your entire database as JSON, or transfer project tasks anytime."
+      subtitle="Everything stays on your device in IndexedDB. Export a full JSON backup or transfer tasks from any project whenever you want."
       direction="media-left"
       canvasTone="mint"
       tabs={LOCAL_FIRST_TABS}
