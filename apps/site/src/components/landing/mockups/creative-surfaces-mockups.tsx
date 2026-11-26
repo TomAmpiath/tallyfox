@@ -1,1225 +1,597 @@
+import type { ReactNode } from "react";
+import {
+  ArrowRight,
+  ChevronRight,
+  ChevronsUpDown,
+  Circle,
+  Diamond,
+  FileText,
+  Folder,
+  Hand,
+  Image as ImageIcon,
+  Layers,
+  Link2,
+  LockOpen,
+  MoreHorizontal,
+  MousePointer2,
+  PanelLeft,
+  Pencil,
+  Rocket,
+  Search,
+  SplinePointer,
+  Square,
+  Star,
+  StickyNote,
+  Type,
+} from "lucide-react";
 import {
   FeatureShowcase,
   type FeatureShowcaseTab,
 } from "@/components/landing/feature-showcase";
-import { Keycap } from "@/components/landing/keycap";
-import { MockupWindow } from "@/components/landing/mockups/mockup-window";
 
-/**
- * 1. Per-project Excalidraw Whiteboard Mockup — toolbar, vector nodes, curved arrows,
- * selection handles, and light/dark legible strokes.
- */
-export function ExcalidrawWhiteboardMockup() {
+/* -------------------------------------------------------------------------- */
+/* Real apps/web window frame matching ProjectLayout & Gallery/Sticky headers */
+/* -------------------------------------------------------------------------- */
+
+function AppFrame({
+  header,
+  children,
+}: {
+  header: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <MockupWindow
-      title="Website relaunch"
-      badge="WR"
-      tone="lavender"
-      rightSlot={
+    <div
+      aria-hidden="true"
+      className="w-full overflow-hidden rounded-xl border border-border/90 bg-background shadow-[0_18px_44px_-22px_rgba(91,59,196,0.2),0_2px_10px_-2px_rgba(15,23,42,0.08)] select-none dark:border-white/12 dark:shadow-[0_24px_56px_-18px_rgba(0,0,0,0.82)]"
+    >
+      <div className="flex h-10 items-center justify-between gap-2 border-b border-border/80 bg-background px-3">
+        {header}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 1. Per-project Excalidraw Whiteboard — mirrors ProjectLayout + Excalidraw  */
+/* -------------------------------------------------------------------------- */
+
+function ExcalidrawWhiteboardMockup() {
+  const tools = [
+    { icon: Hand, active: false },
+    { icon: MousePointer2, active: true },
+    { icon: Square, active: false },
+    { icon: Diamond, active: false },
+    { icon: Circle, active: false },
+    { icon: ArrowRight, active: false },
+    { icon: Pencil, active: false },
+    { icon: Type, active: false },
+  ];
+
+  return (
+    <AppFrame
+      header={
         <>
-          <span className="rounded-md bg-violet-500/12 px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-violet-700 dark:bg-violet-400/18 dark:text-violet-300">
+          <div className="flex min-w-0 items-center gap-1.5 text-xs">
+            <PanelLeft className="size-3.5 shrink-0 text-muted-foreground" />
+            <span className="h-3.5 w-px bg-border/80" />
+            <span className="truncate text-[11px] font-semibold text-card-foreground">
+              Website relaunch
+            </span>
+            <ChevronRight className="size-3 shrink-0 text-muted-foreground/60" />
+            <span className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11.5px] font-medium text-foreground">
+              Whiteboard
+              <ChevronsUpDown className="size-2.5 text-foreground/65" />
+            </span>
+          </div>
+          <span className="font-mono text-[9.5px] text-muted-foreground">
+            Saved locally
+          </span>
+        </>
+      }
+    >
+      <div className="relative h-[276px] overflow-hidden bg-white dark:bg-[#121212]">
+        {/* Floating Excalidraw toolbar pill */}
+        <div className="absolute top-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-0.5 rounded-lg border border-border/80 bg-card/95 p-1 shadow-sm backdrop-blur-sm">
+          {tools.map((tool, idx) => {
+            const Icon = tool.icon;
+            return (
+              <span
+                key={idx}
+                className={
+                  tool.active
+                    ? "flex size-6 items-center justify-center rounded-md bg-brand-100 text-brand-900 dark:bg-brand-900 dark:text-brand-100"
+                    : "flex size-6 items-center justify-center rounded-md text-muted-foreground"
+                }
+              >
+                <Icon className="size-3" />
+              </span>
+            );
+          })}
+        </div>
+
+        {/* Crisp Excalidraw-style vector diagram */}
+        <svg
+          viewBox="0 0 460 276"
+          fill="none"
+          className="size-full text-foreground"
+        >
+          {/* Node 1: Browser IndexedDB */}
+          <rect
+            x="32"
+            y="96"
+            width="124"
+            height="68"
+            rx="10"
+            className="fill-[#e8f0fe] stroke-[#174ecf] dark:fill-[#1b2742] dark:stroke-[#6691f5]"
+            strokeWidth="1.6"
+          />
+          <text
+            x="94"
+            y="126"
+            textAnchor="middle"
+            className="fill-foreground font-sans text-[11px] font-semibold"
+          >
+            IndexedDB
+          </text>
+          <text
+            x="94"
+            y="143"
+            textAnchor="middle"
+            className="fill-muted-foreground font-mono text-[9px]"
+          >
+            Dexie · local
+          </text>
+
+          {/* Arrow 1 -> 2 */}
+          <path
+            d="M156 116 C186 106, 198 100, 224 94"
+            className="stroke-foreground/65"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M218 89 L226 94 L220 100"
+            className="stroke-foreground/65"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+
+          {/* Arrow 1 -> 3 */}
+          <path
+            d="M156 144 C186 154, 198 164, 224 172"
+            className="stroke-foreground/65"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M220 166 L226 172 L218 177"
+            className="stroke-foreground/65"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+
+          {/* Node 2: Work surfaces */}
+          <rect
+            x="230"
+            y="64"
+            width="184"
+            height="56"
+            rx="10"
+            className="fill-[#e6f5ee] stroke-[#16a34a] dark:fill-[#142b22] dark:stroke-[#4ade80]"
+            strokeWidth="1.6"
+          />
+          <text
+            x="322"
+            y="89"
+            textAnchor="middle"
+            className="fill-foreground font-sans text-[11px] font-semibold"
+          >
+            Board · List · Calendar · Timeline
+          </text>
+          <text
+            x="322"
+            y="105"
+            textAnchor="middle"
+            className="fill-muted-foreground font-mono text-[9px]"
+          >
+            live Dexie queries
+          </text>
+
+          {/* Node 3: Whiteboard & Pages */}
+          <rect
+            x="230"
+            y="150"
+            width="184"
+            height="56"
+            rx="10"
+            className="fill-[#f0ecfc] stroke-[#7c3aed] dark:fill-[#241b3b] dark:stroke-[#a78bfa]"
+            strokeWidth="1.6"
+          />
+          <text
+            x="322"
+            y="175"
+            textAnchor="middle"
+            className="fill-foreground font-sans text-[11px] font-semibold"
+          >
+            Whiteboard &amp; Pages
+          </text>
+          <text
+            x="322"
+            y="191"
+            textAnchor="middle"
+            className="fill-muted-foreground font-mono text-[9px]"
+          >
+            scene triple + pageAssets
+          </text>
+        </svg>
+
+        {/* Bottom-left Excalidraw zoom pill */}
+        <div className="absolute bottom-3 left-3 flex items-center gap-2 rounded-md border border-border/80 bg-card/95 px-2 py-1 font-mono text-[10px] text-muted-foreground shadow-2xs">
+          <span>−</span>
+          <span className="text-foreground">100%</span>
+          <span>+</span>
+        </div>
+      </div>
+    </AppFrame>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 2. Whiteboard Gallery — mirrors gallery-header.tsx + gallery-card.tsx      */
+/* -------------------------------------------------------------------------- */
+
+function WhiteboardGalleryMockup() {
+  return (
+    <AppFrame
+      header={
+        <div className="flex items-center gap-1.5 text-xs">
+          <PanelLeft className="size-3.5 shrink-0 text-muted-foreground" />
+          <span className="h-3.5 w-px bg-border/80" />
+          <SplinePointer className="size-3.5 shrink-0 text-foreground" />
+          <span className="text-xs font-semibold text-card-foreground">
             Whiteboard
           </span>
-          <span className="hidden items-center gap-1 font-mono text-[9.5px] text-emerald-700 sm:inline-flex dark:text-emerald-400">
-            <span className="size-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
-            Saved
-          </span>
-        </>
+        </div>
       }
     >
-      {/* Excalidraw Canvas Surface */}
-      <div className="relative bg-background px-3 pt-3 pb-3.5 sm:px-4">
-        {/* Drafting dot pattern */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,var(--landing-rail)_1px,transparent_0)] [background-size:16px_16px] opacity-80" />
-
-        {/* Floating Excalidraw-style Toolbar */}
-        <div className="relative z-10 mx-auto mb-2.5 flex w-fit items-center gap-0.5 rounded-lg border border-border/85 bg-card/95 p-1 shadow-xs backdrop-blur-xs">
-          {/* Select cursor */}
-          <span className="flex size-6 items-center justify-center rounded-md text-muted-foreground">
-            <svg viewBox="0 0 14 14" fill="none" className="size-3.5">
-              <path
-                d="M3.2 2.4 10.6 6.2 7.1 7.2 5.6 10.6 3.2 2.4Z"
-                stroke="currentColor"
-                strokeWidth="1.2"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-          {/* Active Rectangle tool */}
-          <span className="flex size-6 items-center justify-center rounded-md bg-violet-500/15 text-violet-700 dark:bg-violet-400/20 dark:text-violet-300">
-            <svg viewBox="0 0 14 14" fill="none" className="size-3.5">
+      {/* Pure 2-column GalleryCard grid (`rounded-lg border border-border`) */}
+      <div className="grid grid-cols-1 gap-3 bg-background p-3.5 sm:grid-cols-2">
+        {/* GalleryCard 1: Website relaunch */}
+        <div className="flex flex-col overflow-hidden rounded-lg border border-border">
+          <div className="flex aspect-video w-full items-center justify-center bg-white p-3 dark:bg-[#161616]">
+            <svg viewBox="0 0 180 100" fill="none" className="size-full">
               <rect
-                x="2.5"
-                y="3"
-                width="9"
-                height="8"
-                rx="1.5"
-                stroke="currentColor"
-                strokeWidth="1.25"
+                x="12"
+                y="32"
+                width="48"
+                height="32"
+                rx="6"
+                className="fill-[#e8f0fe] stroke-[#174ecf] dark:fill-[#1b2742] dark:stroke-[#6691f5]"
+                strokeWidth="1.5"
               />
-            </svg>
-          </span>
-          {/* Diamond */}
-          <span className="flex size-6 items-center justify-center rounded-md text-muted-foreground">
-            <svg viewBox="0 0 14 14" fill="none" className="size-3.5">
               <path
-                d="M7 2.2 11.8 7 7 11.8 2.2 7 7 2.2Z"
-                stroke="currentColor"
-                strokeWidth="1.2"
-                strokeLinejoin="round"
+                d="M60 48 L96 34 M60 48 L96 66"
+                className="stroke-foreground/55"
+                strokeWidth="1.4"
               />
-            </svg>
-          </span>
-          {/* Arrow */}
-          <span className="flex size-6 items-center justify-center rounded-md text-muted-foreground">
-            <svg viewBox="0 0 14 14" fill="none" className="size-3.5">
-              <path
-                d="M2.5 11 11 2.5m0 0H6.5m4.5 0V7"
-                stroke="currentColor"
-                strokeWidth="1.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-          {/* Pencil */}
-          <span className="flex size-6 items-center justify-center rounded-md text-muted-foreground">
-            <svg viewBox="0 0 14 14" fill="none" className="size-3.5">
-              <path
-                d="M2.5 9.5c1.5-2 3 2 4.5 0s2.8-2.5 4.5-4.5"
-                stroke="currentColor"
-                strokeWidth="1.2"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
-          {/* Text */}
-          <span className="flex size-6 items-center justify-center rounded-md font-mono text-[11px] font-semibold text-muted-foreground">
-            A
-          </span>
-        </div>
-
-        {/* Vector Diagram Canvas */}
-        <div className="relative z-10 w-full">
-          <svg
-            viewBox="0 0 420 218"
-            fill="none"
-            className="h-auto w-full overflow-visible"
-          >
-            {/* Subtle dashed group box around Local Data Flow */}
-            <rect
-              x="16"
-              y="14"
-              width="388"
-              height="190"
-              rx="12"
-              className="fill-muted/20 stroke-neutral-400/35 dark:fill-white/[0.02] dark:stroke-white/15"
-              strokeWidth="1.2"
-              strokeDasharray="5 4"
-            />
-            <text
-              x="28"
-              y="32"
-              className="fill-neutral-500 font-mono text-[9.5px] dark:fill-neutral-400"
-            >
-              release-architecture.excalidraw
-            </text>
-
-            {/* Left Node: IndexedDB (Dexie) */}
-            <rect
-              x="28"
-              y="72"
-              width="102"
-              height="56"
-              rx="10"
-              className="fill-violet-50 stroke-violet-600 dark:fill-violet-950/75 dark:stroke-violet-400"
-              strokeWidth="1.6"
-            />
-            <text
-              x="79"
-              y="96"
-              textAnchor="middle"
-              className="fill-neutral-900 font-sans text-[11.5px] font-semibold dark:fill-neutral-100"
-            >
-              IndexedDB
-            </text>
-            <text
-              x="79"
-              y="112"
-              textAnchor="middle"
-              className="fill-violet-700 font-mono text-[9px] dark:fill-violet-300"
-            >
-              Dexie · local
-            </text>
-
-            {/* Center Selected Node: Project Views with Excalidraw selection handles */}
-            <rect
-              x="164"
-              y="46"
-              width="112"
-              height="58"
-              rx="10"
-              className="fill-blue-50 stroke-[#174ECF] dark:fill-blue-950/70 dark:stroke-[#6691F5]"
-              strokeWidth="1.7"
-            />
-            {/* Selection frame + 4 corner handles */}
-            <rect
-              x="159"
-              y="41"
-              width="122"
-              height="68"
-              rx="4"
-              className="stroke-[#3E77FD]/70 dark:stroke-[#6691F5]/75"
-              strokeWidth="1"
-              strokeDasharray="3 2.5"
-            />
-            <rect
-              x="156.5"
-              y="38.5"
-              width="5"
-              height="5"
-              rx="1"
-              className="fill-white stroke-[#3E77FD] dark:fill-neutral-900 dark:stroke-[#6691F5]"
-              strokeWidth="1.2"
-            />
-            <rect
-              x="278.5"
-              y="38.5"
-              width="5"
-              height="5"
-              rx="1"
-              className="fill-white stroke-[#3E77FD] dark:fill-neutral-900 dark:stroke-[#6691F5]"
-              strokeWidth="1.2"
-            />
-            <rect
-              x="156.5"
-              y="106.5"
-              width="5"
-              height="5"
-              rx="1"
-              className="fill-white stroke-[#3E77FD] dark:fill-neutral-900 dark:stroke-[#6691F5]"
-              strokeWidth="1.2"
-            />
-            <rect
-              x="278.5"
-              y="106.5"
-              width="5"
-              height="5"
-              rx="1"
-              className="fill-white stroke-[#3E77FD] dark:fill-neutral-900 dark:stroke-[#6691F5]"
-              strokeWidth="1.2"
-            />
-            <text
-              x="220"
-              y="72"
-              textAnchor="middle"
-              className="fill-neutral-900 font-sans text-[11.5px] font-semibold dark:fill-neutral-100"
-            >
-              Work surfaces
-            </text>
-            <text
-              x="220"
-              y="88"
-              textAnchor="middle"
-              className="fill-[#174ECF] font-mono text-[9px] dark:fill-[#85A6F4]"
-            >
-              Board · Timeline
-            </text>
-
-            {/* Bottom Center Node: Rich Pages */}
-            <rect
-              x="168"
-              y="136"
-              width="104"
-              height="48"
-              rx="10"
-              className="fill-amber-50 stroke-amber-600 dark:fill-amber-950/60 dark:stroke-amber-400"
-              strokeWidth="1.6"
-            />
-            <text
-              x="220"
-              y="158"
-              textAnchor="middle"
-              className="fill-neutral-900 font-sans text-[11.5px] font-semibold dark:fill-neutral-100"
-            >
-              Rich pages
-            </text>
-            <text
-              x="220"
-              y="172"
-              textAnchor="middle"
-              className="fill-amber-800 font-mono text-[9px] dark:fill-amber-300"
-            >
-              TipTap + blobs
-            </text>
-
-            {/* Right Node: JSON Backup */}
-            <rect
-              x="306"
-              y="84"
-              width="86"
-              height="54"
-              rx="10"
-              className="fill-emerald-50 stroke-emerald-600 dark:fill-emerald-950/65 dark:stroke-emerald-400"
-              strokeWidth="1.6"
-            />
-            <text
-              x="349"
-              y="108"
-              textAnchor="middle"
-              className="fill-neutral-900 font-sans text-[11px] font-semibold dark:fill-neutral-100"
-            >
-              Snapshot
-            </text>
-            <text
-              x="349"
-              y="123"
-              textAnchor="middle"
-              className="fill-emerald-700 font-mono text-[9px] dark:fill-emerald-300"
-            >
-              .json file
-            </text>
-
-            {/* Curved Connector: IndexedDB -> Work surfaces */}
-            <path
-              d="M130 92 C146 92, 145 75, 160 75"
-              className="stroke-neutral-700 dark:stroke-neutral-200"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-            <path
-              d="M155 71.5 L161 75 L155 78.5"
-              className="stroke-neutral-700 dark:stroke-neutral-200"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            {/* Curved Connector: IndexedDB -> Rich pages */}
-            <path
-              d="M130 112 C148 112, 146 158, 164 158"
-              className="stroke-neutral-700 dark:stroke-neutral-200"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-            <path
-              d="M159 154.5 L165 158 L159 161.5"
-              className="stroke-neutral-700 dark:stroke-neutral-200"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            {/* Curved Connector: Work surfaces -> Snapshot */}
-            <path
-              d="M276 76 C294 76, 292 103, 303 103"
-              className="stroke-neutral-700 dark:stroke-neutral-200"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-            <path
-              d="M298 99.5 L304 103 L298 106.5"
-              className="stroke-neutral-700 dark:stroke-neutral-200"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            {/* Curved Connector: Rich pages -> Snapshot */}
-            <path
-              d="M272 158 C293 158, 291 122, 303 122"
-              className="stroke-neutral-600/80 dark:stroke-neutral-300/80"
-              strokeWidth="1.4"
-              strokeDasharray="3.5 3"
-              strokeLinecap="round"
-            />
-            <path
-              d="M298 118.5 L304 122 L298 125.5"
-              className="stroke-neutral-600/80 dark:stroke-neutral-300/80"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            {/* Freehand annotation squiggle + note */}
-            <path
-              d="M36 168 C48 158, 56 174, 68 164 C78 156, 88 170, 102 162"
-              className="stroke-violet-500/85 dark:stroke-violet-400/85"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-            <text
-              x="36"
-              y="185"
-              className="fill-violet-700 font-mono text-[9px] dark:fill-violet-300"
-            >
-              offline-first ✓
-            </text>
-          </svg>
-        </div>
-      </div>
-
-      {/* Bottom Canvas Status Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/75 bg-muted/25 px-3.5 py-2 font-mono text-[9.5px] text-muted-foreground">
-        <span>Scene triple · elements + appState + files</span>
-        <span className="inline-flex items-center gap-1.5 rounded border border-border/80 bg-card px-1.5 py-0.5 text-foreground/80">
-          <span>&minus;</span>
-          <span>100%</span>
-          <span>+</span>
-        </span>
-      </div>
-    </MockupWindow>
-  );
-}
-
-/**
- * 2. Whiteboard Gallery Previews Mockup — `/whiteboard` lightweight thumbnail cards
- * backed by `whiteboardPreviews` rather than multi-MB scene rows.
- */
-export function WhiteboardGalleryMockup() {
-  return (
-    <MockupWindow
-      tone="lavender"
-      headerStart={
-        <>
-          <svg
-            viewBox="0 0 16 16"
-            fill="none"
-            className="size-3.5 shrink-0 text-violet-600 dark:text-violet-400"
-          >
-            <rect
-              x="2"
-              y="2.5"
-              width="5"
-              height="4.5"
-              rx="1"
-              stroke="currentColor"
-              strokeWidth="1.3"
-            />
-            <rect
-              x="9"
-              y="2.5"
-              width="5"
-              height="4.5"
-              rx="1"
-              stroke="currentColor"
-              strokeWidth="1.3"
-            />
-            <rect
-              x="2"
-              y="9"
-              width="5"
-              height="4.5"
-              rx="1"
-              stroke="currentColor"
-              strokeWidth="1.3"
-            />
-            <rect
-              x="9"
-              y="9"
-              width="5"
-              height="4.5"
-              rx="1"
-              stroke="currentColor"
-              strokeWidth="1.3"
-            />
-          </svg>
-          <span className="truncate font-heading text-xs font-semibold tracking-tight text-foreground">
-            Whiteboard gallery
-          </span>
-        </>
-      }
-      badge="/whiteboard"
-      rightSlot={
-        <span className="font-mono text-[9.5px] text-muted-foreground">
-          3 previews
-        </span>
-      }
-    >
-      <div className="grid grid-cols-1 gap-2.5 bg-muted/20 p-3 sm:grid-cols-2 sm:p-3.5">
-        {/* Preview Card 1: Website relaunch */}
-        <div className="overflow-hidden rounded-xl border border-violet-500/35 bg-card shadow-2xs ring-1 ring-violet-500/12">
-          <div className="relative flex h-24 items-center justify-center border-b border-border/70 bg-background px-3">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,var(--landing-rail)_1px,transparent_0)] [background-size:12px_12px] opacity-75" />
-            <svg
-              viewBox="0 0 180 76"
-              fill="none"
-              className="relative z-10 h-full w-full"
-            >
               <rect
-                x="10"
-                y="24"
-                width="42"
+                x="98"
+                y="18"
+                width="68"
                 height="26"
-                rx="5"
-                className="fill-violet-50 stroke-violet-500 dark:fill-violet-950/75 dark:stroke-violet-400"
-                strokeWidth="1.4"
-              />
-              <rect
-                x="70"
-                y="12"
-                width="46"
-                height="22"
-                rx="5"
-                className="fill-blue-50 stroke-[#3E77FD] dark:fill-blue-950/70 dark:stroke-[#6691F5]"
-                strokeWidth="1.4"
-              />
-              <rect
-                x="70"
-                y="44"
-                width="46"
-                height="20"
-                rx="5"
-                className="fill-amber-50 stroke-amber-500 dark:fill-amber-950/60 dark:stroke-amber-400"
-                strokeWidth="1.4"
-              />
-              <rect
-                x="134"
-                y="26"
-                width="36"
-                height="24"
-                rx="5"
-                className="fill-emerald-50 stroke-emerald-500 dark:fill-emerald-950/65 dark:stroke-emerald-400"
-                strokeWidth="1.4"
-              />
-              <path
-                d="M52 34 C60 34, 60 23, 68 23"
-                className="stroke-neutral-500 dark:stroke-neutral-300"
-                strokeWidth="1.2"
-              />
-              <path
-                d="M52 40 C60 40, 60 54, 68 54"
-                className="stroke-neutral-500 dark:stroke-neutral-300"
-                strokeWidth="1.2"
-              />
-              <path
-                d="M116 23 C124 23, 125 36, 132 36"
-                className="stroke-neutral-500 dark:stroke-neutral-300"
-                strokeWidth="1.2"
-              />
-            </svg>
-          </div>
-          <div className="flex items-center justify-between gap-2 px-2.5 py-2">
-            <div className="flex min-w-0 items-center gap-1.5">
-              <span className="size-2 shrink-0 rounded-full bg-[var(--landing-accent)]" />
-              <span className="truncate text-[11px] font-medium text-foreground">
-                Website relaunch
-              </span>
-            </div>
-            <span className="shrink-0 font-mono text-[9.5px] text-muted-foreground">
-              WR · 18 KB
-            </span>
-          </div>
-        </div>
-
-        {/* Preview Card 2: Mobile PWA */}
-        <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-2xs">
-          <div className="relative flex h-24 items-center justify-center border-b border-border/70 bg-background px-3">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,var(--landing-rail)_1px,transparent_0)] [background-size:12px_12px] opacity-75" />
-            <svg
-              viewBox="0 0 180 76"
-              fill="none"
-              className="relative z-10 h-full w-full"
-            >
-              {/* Wireframe mobile screens */}
-              <rect
-                x="22"
-                y="12"
-                width="36"
-                height="52"
                 rx="6"
-                className="fill-neutral-100 stroke-neutral-500 dark:fill-neutral-900 dark:stroke-neutral-400"
-                strokeWidth="1.3"
+                className="fill-[#e6f5ee] stroke-[#16a34a] dark:fill-[#142b22] dark:stroke-[#4ade80]"
+                strokeWidth="1.5"
               />
               <rect
-                x="28"
-                y="20"
-                width="24"
-                height="6"
-                rx="2"
-                className="fill-[#3E77FD]/70 dark:fill-[#6691F5]/70"
-              />
-              <rect
-                x="28"
-                y="31"
-                width="24"
-                height="12"
-                rx="2"
-                className="fill-neutral-300/80 dark:fill-neutral-700"
-              />
-              <rect
-                x="80"
-                y="12"
-                width="36"
-                height="52"
+                x="98"
+                y="54"
+                width="68"
+                height="26"
                 rx="6"
-                className="fill-neutral-100 stroke-neutral-500 dark:fill-neutral-900 dark:stroke-neutral-400"
-                strokeWidth="1.3"
-              />
-              <rect
-                x="86"
-                y="20"
-                width="24"
-                height="20"
-                rx="2"
-                className="fill-emerald-500/35 dark:fill-emerald-400/35"
-              />
-              <path
-                d="M58 38 H78"
-                className="stroke-neutral-600 dark:stroke-neutral-300"
-                strokeWidth="1.2"
-                strokeDasharray="3 2"
-              />
-              <circle
-                cx="144"
-                cy="38"
-                r="14"
-                className="fill-amber-50 stroke-amber-500 dark:fill-amber-950/60 dark:stroke-amber-400"
-                strokeWidth="1.4"
-              />
-              <path
-                d="M116 38 H129"
-                className="stroke-neutral-600 dark:stroke-neutral-300"
-                strokeWidth="1.2"
+                className="fill-[#f0ecfc] stroke-[#7c3aed] dark:fill-[#241b3b] dark:stroke-[#a78bfa]"
+                strokeWidth="1.5"
               />
             </svg>
           </div>
-          <div className="flex items-center justify-between gap-2 px-2.5 py-2">
-            <div className="flex min-w-0 items-center gap-1.5">
-              <span className="size-2 shrink-0 rounded-full bg-emerald-500" />
-              <span className="truncate text-[11px] font-medium text-foreground">
-                Offline PWA shell
-              </span>
-            </div>
-            <span className="shrink-0 font-mono text-[9.5px] text-muted-foreground">
-              PW · 14 KB
+          <div className="flex items-center gap-2 bg-accent px-3 py-2.5">
+            <Rocket className="size-3.5 shrink-0 text-muted-foreground" />
+            <span className="truncate text-xs font-medium text-foreground">
+              Website relaunch
             </span>
           </div>
         </div>
 
-        {/* Preview Card 3: Design Tokens */}
-        <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-2xs">
-          <div className="relative flex h-24 items-center justify-center border-b border-border/70 bg-background px-3">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,var(--landing-rail)_1px,transparent_0)] [background-size:12px_12px] opacity-75" />
-            <svg
-              viewBox="0 0 180 76"
-              fill="none"
-              className="relative z-10 h-full w-full"
-            >
-              {/* Mind-map style token nodes */}
-              <ellipse
-                cx="90"
-                cy="38"
-                rx="28"
-                ry="14"
-                className="fill-violet-50 stroke-violet-500 dark:fill-violet-950/70 dark:stroke-violet-400"
-                strokeWidth="1.4"
-              />
-              <circle
-                cx="28"
-                cy="20"
-                r="10"
-                className="fill-blue-100 stroke-[#3E77FD] dark:fill-blue-950/75 dark:stroke-[#6691F5]"
-                strokeWidth="1.3"
-              />
-              <circle
-                cx="28"
-                cy="56"
-                r="10"
-                className="fill-amber-100 stroke-amber-500 dark:fill-amber-950/70 dark:stroke-amber-400"
-                strokeWidth="1.3"
-              />
-              <circle
-                cx="152"
-                cy="20"
-                r="10"
-                className="fill-emerald-100 stroke-emerald-500 dark:fill-emerald-950/70 dark:stroke-emerald-400"
-                strokeWidth="1.3"
-              />
-              <circle
-                cx="152"
-                cy="56"
-                r="10"
-                className="fill-rose-100 stroke-rose-500 dark:fill-rose-950/70 dark:stroke-rose-400"
-                strokeWidth="1.3"
-              />
-              <path
-                d="M38 23 L64 33 M38 53 L64 43 M142 23 L116 33 M142 53 L116 43"
-                className="stroke-neutral-500 dark:stroke-neutral-400"
-                strokeWidth="1.2"
-              />
-            </svg>
-          </div>
-          <div className="flex items-center justify-between gap-2 px-2.5 py-2">
-            <div className="flex min-w-0 items-center gap-1.5">
-              <span className="size-2 shrink-0 rounded-full bg-amber-500" />
-              <span className="truncate text-[11px] font-medium text-foreground">
-                Design system
-              </span>
-            </div>
-            <span className="shrink-0 font-mono text-[9.5px] text-muted-foreground">
-              DS · 21 KB
-            </span>
-          </div>
-        </div>
-
-        {/* Quiet Invariant Card: Empty scenes stay hidden */}
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/90 bg-card/60 px-4 py-5 text-center">
-          <span className="mb-1.5 inline-flex size-7 items-center justify-center rounded-full border border-border/80 bg-muted/60 font-mono text-[10px] text-muted-foreground">
-            0 B
-          </span>
-          <p className="text-[11px] font-medium text-foreground/85">
-            Empty scenes stay unlisted
-          </p>
-          <p className="mt-0.5 text-[10px] leading-snug text-muted-foreground">
-            Previews are written only when a canvas has live elements.
-          </p>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/75 bg-muted/25 px-3.5 py-2 font-mono text-[9.5px] text-muted-foreground">
-        <span>Backed by whiteboardPreviews</span>
-        <span className="text-violet-700 dark:text-violet-300">
-          Zero multi-MB scenes loaded
-        </span>
-      </div>
-    </MockupWindow>
-  );
-}
-
-/**
- * 3. Rich Pages Mockup — TipTap document with heading, checklist, and embedded local
- * image asset card stored in IndexedDB (`pageAssets`).
- */
-export function RichPagesMockup() {
-  return (
-    <MockupWindow
-      tone="lavender"
-      headerStart={
-        <div className="flex min-w-0 items-center gap-1.5 text-[11px]">
-          <span className="font-mono text-[9.5px] text-muted-foreground">
-            WR
-          </span>
-          <span className="text-muted-foreground/50">/</span>
-          <span className="text-muted-foreground">Pages</span>
-          <span className="text-muted-foreground/50">/</span>
-          <span className="truncate font-heading font-semibold text-foreground">
-            Launch spec
-          </span>
-        </div>
-      }
-      rightSlot={
-        <span className="inline-flex items-center gap-1.5">
-          {/* Starred favorite badge */}
-          <svg
-            viewBox="0 0 14 14"
-            fill="currentColor"
-            className="size-3 text-amber-500 dark:text-amber-400"
-          >
-            <path d="M7 1.3 8.7 4.8l3.8.55-2.75 2.68.65 3.79L7 10.03l-3.4 1.79.65-3.79L1.5 5.35l3.8-.55L7 1.3Z" />
-          </svg>
-          <span className="rounded border border-border/80 bg-muted/60 px-1.5 py-0.5 font-mono text-[9.5px] text-muted-foreground">
-            Unlocked
-          </span>
-        </span>
-      }
-    >
-      {/* Compact TipTap Formatting Ribbon */}
-      <div className="flex items-center justify-between gap-2 border-b border-border/70 bg-muted/25 px-3.5 py-1.5">
-        <div className="flex items-center gap-1 font-mono text-[10px] text-muted-foreground">
-          <span className="rounded bg-card px-1.5 py-0.5 font-semibold text-foreground shadow-2xs ring-1 ring-border/70">
-            H1
-          </span>
-          <span className="rounded px-1.5 py-0.5 font-bold">B</span>
-          <span className="rounded px-1.5 py-0.5 italic">I</span>
-          <span className="mx-0.5 h-3 w-px bg-border" />
-          <span className="rounded px-1.5 py-0.5">Checklist</span>
-          <span className="rounded bg-violet-500/12 px-1.5 py-0.5 font-medium text-violet-700 dark:bg-violet-400/20 dark:text-violet-300">
-            Image
-          </span>
-        </div>
-        <span className="hidden font-mono text-[9.5px] text-muted-foreground sm:inline">
-          184 words
-        </span>
-      </div>
-
-      {/* Document Body */}
-      <div className="space-y-3 bg-card px-4 py-3.5 sm:px-5 sm:py-4">
-        {/* Heading + lead copy */}
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-orange-500/15 text-orange-600 dark:bg-orange-400/20 dark:text-orange-300">
-              <svg viewBox="0 0 14 14" fill="none" className="size-3">
-                <path
-                  d="M3.5 2.2h4.7L11 5v6.8a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V3.2a1 1 0 0 1 1-1Z"
-                  stroke="currentColor"
-                  strokeWidth="1.2"
-                />
-                <path
-                  d="M8 2.4V5h2.6"
-                  stroke="currentColor"
-                  strokeWidth="1.2"
-                />
-              </svg>
-            </span>
-            <h4 className="font-heading text-[14.5px] font-semibold tracking-tight text-foreground">
-              Launch readiness spec
-            </h4>
-          </div>
-          <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted-foreground">
-            Final pass across offline caching, keyboard navigation, and static
-            docs search before publishing the relaunch.
-          </p>
-        </div>
-
-        {/* TipTap Task Checklist */}
-        <div className="space-y-1.5 rounded-lg border border-border/65 bg-muted/20 p-2.5">
-          <div className="flex items-center gap-2 text-[11px] text-muted-foreground line-through">
-            <span className="flex size-3.5 shrink-0 items-center justify-center rounded-[4px] bg-emerald-500 text-white dark:bg-emerald-400 dark:text-neutral-950">
-              <svg viewBox="0 0 10 10" fill="none" className="size-2.5">
-                <path
-                  d="m2.2 5.2 1.8 1.8 3.8-4"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-            <span>Verify PWA precache stays within bundle budget</span>
-          </div>
-          <div className="flex items-center gap-2 text-[11px] text-muted-foreground line-through">
-            <span className="flex size-3.5 shrink-0 items-center justify-center rounded-[4px] bg-emerald-500 text-white dark:bg-emerald-400 dark:text-neutral-950">
-              <svg viewBox="0 0 10 10" fill="none" className="size-2.5">
-                <path
-                  d="m2.2 5.2 1.8 1.8 3.8-4"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-            <span>Audit WR-1 through WR-8 timeline date spans</span>
-          </div>
-          <div className="flex items-center gap-2 text-[11px] font-medium text-foreground">
-            <span className="size-3.5 shrink-0 rounded-[4px] border border-[var(--landing-accent)] bg-background" />
-            <span>Download whole-workspace JSON backup before launch</span>
-          </div>
-        </div>
-
-        {/* Embedded Local Image Asset Block (pageAssets Blob) */}
-        <div className="overflow-hidden rounded-xl border border-border/80 bg-muted/25">
-          <div className="relative flex h-24 items-center justify-center bg-[var(--canvas-sky)]/55 px-4 dark:bg-[var(--canvas-sky)]/75">
-            <svg viewBox="0 0 260 72" fill="none" className="h-16 w-full">
-              {/* Miniature grid layout diagram embedded as local image */}
+        {/* GalleryCard 2: Mobile app */}
+        <div className="flex flex-col overflow-hidden rounded-lg border border-border">
+          <div className="flex aspect-video w-full items-center justify-center bg-white p-3 dark:bg-[#161616]">
+            <svg viewBox="0 0 180 100" fill="none" className="size-full">
               <rect
-                x="14"
-                y="6"
-                width="232"
-                height="60"
-                rx="7"
-                className="fill-card stroke-border"
-                strokeWidth="1.2"
+                x="16"
+                y="16"
+                width="44"
+                height="68"
+                rx="8"
+                className="fill-[#fcefe4] stroke-[#ea580c] dark:fill-[#2b1d14] dark:stroke-[#fb923c]"
+                strokeWidth="1.5"
               />
               <line
-                x1="70"
-                y1="6"
-                x2="70"
-                y2="66"
-                className="stroke-border"
-                strokeWidth="1"
+                x1="24"
+                y1="32"
+                x2="52"
+                y2="32"
+                className="stroke-foreground/35"
+                strokeWidth="2"
+                strokeLinecap="round"
               />
-              <rect
-                x="24"
-                y="16"
-                width="34"
-                height="6"
-                rx="2"
-                className="fill-[#3E77FD]/75 dark:fill-[#6691F5]/80"
+              <line
+                x1="24"
+                y1="44"
+                x2="46"
+                y2="44"
+                className="stroke-foreground/25"
+                strokeWidth="2"
+                strokeLinecap="round"
               />
-              <rect
-                x="24"
-                y="28"
-                width="36"
-                height="4"
-                rx="1.5"
-                className="fill-muted-foreground/35"
+              <path
+                d="M62 50 L98 50"
+                className="stroke-foreground/55"
+                strokeWidth="1.4"
               />
-              <rect
-                x="24"
-                y="37"
-                width="28"
-                height="4"
-                rx="1.5"
-                className="fill-muted-foreground/35"
-              />
-              <rect
-                x="82"
-                y="16"
-                width="46"
-                height="40"
-                rx="4"
-                className="fill-muted/70 stroke-border"
-                strokeWidth="1"
-              />
-              <rect
-                x="136"
-                y="16"
-                width="46"
-                height="40"
-                rx="4"
-                className="fill-muted/70 stroke-border"
-                strokeWidth="1"
-              />
-              <rect
-                x="190"
-                y="16"
-                width="46"
-                height="40"
-                rx="4"
-                className="fill-muted/70 stroke-border"
-                strokeWidth="1"
-              />
-              <rect
-                x="88"
-                y="24"
-                width="34"
-                height="12"
-                rx="2.5"
-                className="fill-[#3E77FD]/25 stroke-[#3E77FD]/60 dark:fill-[#6691F5]/25 dark:stroke-[#6691F5]/65"
-                strokeWidth="1"
-              />
-              <rect
-                x="142"
-                y="24"
-                width="34"
-                height="16"
-                rx="2.5"
-                className="fill-violet-500/20 stroke-violet-500/50 dark:fill-violet-400/20"
-                strokeWidth="1"
-              />
-              <rect
-                x="196"
-                y="24"
-                width="34"
-                height="10"
-                rx="2.5"
-                className="fill-emerald-500/20 stroke-emerald-500/55 dark:fill-emerald-400/25"
-                strokeWidth="1"
+              <circle
+                cx="132"
+                cy="50"
+                r="26"
+                className="fill-[#e8f0fe] stroke-[#174ecf] dark:fill-[#1b2742] dark:stroke-[#6691f5]"
+                strokeWidth="1.5"
               />
             </svg>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 bg-card px-3 py-1.5 font-mono text-[9.5px] text-muted-foreground">
-            <span className="flex items-center gap-1.5 text-foreground/85">
-              <span className="size-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
-              grid-layout-spec.png
+          <div className="flex items-center gap-2 bg-accent px-3 py-2.5">
+            <Folder className="size-3.5 shrink-0 text-muted-foreground" />
+            <span className="truncate text-xs font-medium text-foreground">
+              Mobile app
             </span>
-            <span>142 KB · pageAssets Blob</span>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-t border-border/75 bg-muted/25 px-3.5 py-2 font-mono text-[9.5px] text-muted-foreground">
-        <span>TipTap JSONContent · IndexedDB</span>
-        <span>Referenced by assetId</span>
+      {/* Lightweight preview table note */}
+      <div className="flex items-center justify-between border-t border-border/70 bg-muted/25 px-3.5 py-2 text-[10px] text-muted-foreground">
+        <span className="font-mono">whiteboardPreviews</span>
+        <span>Loads thumbnails without multi-MB scenes</span>
       </div>
-    </MockupWindow>
+    </AppFrame>
   );
 }
 
-/**
- * 4. Global Stickies Mockup — project-independent tinted scratch notes available
- * from anywhere in Nanoboard.
- */
-export function GlobalStickiesMockup() {
+/* -------------------------------------------------------------------------- */
+/* 3. Rich Pages — mirrors ProjectLayout + PageDetailHeaderActions + TipTap   */
+/* -------------------------------------------------------------------------- */
+
+function RichPagesMockup() {
   return (
-    <MockupWindow
-      tone="lavender"
-      headerStart={
+    <AppFrame
+      header={
         <>
-          <span className="size-2 shrink-0 rounded-full bg-amber-500 dark:bg-amber-400" />
-          <span className="truncate font-heading text-xs font-semibold tracking-tight text-foreground">
-            Stickies
-          </span>
+          <div className="flex min-w-0 items-center gap-1 text-xs">
+            <PanelLeft className="size-3.5 shrink-0 text-muted-foreground" />
+            <span className="mx-0.5 h-3.5 w-px bg-border/80" />
+            <span className="hidden truncate text-[11px] font-semibold text-card-foreground sm:inline">
+              Website relaunch
+            </span>
+            <ChevronRight className="hidden size-3 shrink-0 text-muted-foreground/60 sm:inline" />
+            <span className="inline-flex items-center gap-0.5 text-[11px] text-muted-foreground">
+              Pages
+              <ChevronsUpDown className="size-2.5 opacity-65" />
+            </span>
+            <ChevronRight className="size-3 shrink-0 text-muted-foreground/60" />
+            <span className="truncate text-[11px] font-medium text-foreground">
+              Launch checklist
+            </span>
+          </div>
+
+          {/* Real PageDetailHeaderActions */}
+          <div className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
+            <LockOpen className="size-3.5" />
+            <Link2 className="size-3.5" />
+            <Star className="size-3.5 fill-amber-400 text-amber-500" />
+            <MoreHorizontal className="size-3.5" />
+          </div>
         </>
       }
-      badge="Global"
-      rightSlot={
-        <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-medium text-primary-foreground">
-          + New sticky
-        </span>
-      }
     >
-      <div className="grid grid-cols-1 gap-2.5 bg-muted/20 p-3 sm:grid-cols-2 sm:p-3.5">
-        {/* Sticky 1: Butter / Amber */}
-        <div className="flex flex-col justify-between rounded-xl border border-amber-400/45 bg-amber-100/75 p-3 shadow-2xs dark:border-amber-400/25 dark:bg-amber-950/45">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-heading text-[11.5px] font-semibold text-amber-950 dark:text-amber-100">
-                Friday release notes
-              </span>
-              <span className="size-1.5 rounded-full bg-amber-600/70 dark:bg-amber-300/80" />
-            </div>
-            <ul className="mt-2 space-y-1 text-[10.5px] leading-snug text-amber-950/80 dark:text-amber-100/80">
-              <li>&bull; Check /docs static search index</li>
-              <li>&bull; Verify offline PWA first load</li>
-              <li>&bull; Sweep completed WR tasks</li>
-            </ul>
-          </div>
-          <div className="mt-3 flex items-center justify-between border-t border-amber-500/20 pt-1.5 font-mono text-[9px] text-amber-900/65 dark:text-amber-200/65">
-            <span>Pinned note</span>
-            <span>2m ago</span>
-          </div>
+      <div className="space-y-3 bg-background px-5 py-4 sm:px-7">
+        {/* Page icon + H1 title */}
+        <div className="flex items-center gap-2.5">
+          <span className="flex size-7 items-center justify-center rounded-md border border-border bg-muted/50 text-foreground">
+            <FileText className="size-4" />
+          </span>
+          <span className="font-heading text-base font-semibold tracking-tight text-foreground">
+            Launch checklist
+          </span>
         </div>
 
-        {/* Sticky 2: Sky / Blue */}
-        <div className="flex flex-col justify-between rounded-xl border border-blue-400/40 bg-blue-100/65 p-3 shadow-2xs dark:border-blue-400/25 dark:bg-blue-950/45">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-heading text-[11.5px] font-semibold text-blue-950 dark:text-blue-100">
-                Quick shortcuts
-              </span>
-              <span className="size-1.5 rounded-full bg-blue-600/70 dark:bg-blue-300/80" />
-            </div>
-            <div className="mt-2 space-y-1.5 text-[10.5px] text-blue-950/85 dark:text-blue-100/85">
-              <div className="flex items-center justify-between gap-2">
-                <span>Search tasks</span>
-                <Keycap
-                  size="sm"
-                  className="h-4 min-w-4 px-1 text-[9.5px] shadow-none"
-                >
-                  /
-                </Keycap>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <span>Filter board</span>
-                <Keycap
-                  size="sm"
-                  className="h-4 min-w-4 px-1 text-[9.5px] shadow-none"
-                >
-                  f
-                </Keycap>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <span>Toggle sidebar</span>
-                <Keycap
-                  size="sm"
-                  className="h-4 min-w-4 px-1 text-[9.5px] shadow-none"
-                >
-                  ⌘B
-                </Keycap>
-              </div>
-            </div>
-          </div>
-          <div className="mt-3 border-t border-blue-500/20 pt-1.5 font-mono text-[9px] text-blue-900/65 dark:text-blue-200/65">
-            Always handy
-          </div>
-        </div>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Notes, specs, and local image assets stay attached to the project and
+          save automatically as lossless TipTap JSON.
+        </p>
 
-        {/* Sticky 3: Lavender / Violet */}
-        <div className="flex flex-col justify-between rounded-xl border border-violet-400/40 bg-violet-100/65 p-3 shadow-2xs dark:border-violet-400/25 dark:bg-violet-950/45">
-          <div>
-            <span className="font-heading text-[11.5px] font-semibold text-violet-950 dark:text-violet-100">
-              Whiteboard sketch idea
+        {/* TipTap TaskList */}
+        <div className="space-y-1.5 text-xs">
+          <div className="flex items-center gap-2 text-muted-foreground line-through">
+            <span className="flex size-3.5 items-center justify-center rounded-[4px] bg-primary text-[9px] text-primary-foreground">
+              ✓
             </span>
-            <p className="mt-1.5 text-[10.5px] leading-relaxed text-violet-950/80 dark:text-violet-100/80">
-              Diagram how whole-workspace backups stay separate from
-              Kaneo-compatible task transfer.
-            </p>
+            <span>Verify offline PWA install &amp; IndexedDB seed</span>
           </div>
-          <div className="mt-3 border-t border-violet-500/20 pt-1.5 font-mono text-[9px] text-violet-900/65 dark:text-violet-200/65">
-            Scratchpad
+          <div className="flex items-center gap-2 text-foreground">
+            <span className="size-3.5 rounded-[4px] border border-border bg-background" />
+            <span>Attach final Swiss-grid architecture diagram</span>
           </div>
         </div>
 
-        {/* Sticky 4: Mint / Emerald */}
-        <div className="flex flex-col justify-between rounded-xl border border-emerald-400/40 bg-emerald-100/65 p-3 shadow-2xs dark:border-emerald-400/25 dark:bg-emerald-950/45">
-          <div>
-            <span className="font-heading text-[11.5px] font-semibold text-emerald-950 dark:text-emerald-100">
-              Weekend reading
+        {/* Embedded local pageAssets image block */}
+        <div className="overflow-hidden rounded-lg border border-border/80 bg-muted/30">
+          <div className="flex items-center justify-between border-b border-border/60 px-3 py-1.5 text-[10px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 font-medium text-foreground/85">
+              <ImageIcon className="size-3 text-muted-foreground" />
+              swiss-grid-spec.png
             </span>
-            <p className="mt-1.5 text-[10.5px] leading-relaxed text-emerald-950/80 dark:text-emerald-100/80">
-              IndexedDB storage quotas, Dexie live queries, and static PWA
-              caching strategies.
-            </p>
+            <span className="font-mono text-[9.5px]">
+              pageAssets · 142 KB Blob
+            </span>
           </div>
-          <div className="mt-3 border-t border-emerald-500/20 pt-1.5 font-mono text-[9px] text-emerald-900/65 dark:text-emerald-200/65">
-            Not tied to any project
+          <div className="flex h-16 items-center justify-center gap-2 px-4">
+            <div className="h-8 w-20 rounded border border-border bg-card" />
+            <div className="h-8 flex-1 rounded border border-[var(--landing-accent)]/35 bg-[var(--canvas-sky)]" />
+            <div className="h-8 w-16 rounded border border-border bg-card" />
           </div>
         </div>
       </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/75 bg-muted/25 px-3.5 py-2 font-mono text-[9.5px] text-muted-foreground">
-        <span>4 global stickies · Project-independent</span>
-        <span>Stored locally</span>
-      </div>
-    </MockupWindow>
+    </AppFrame>
   );
 }
+
+/* -------------------------------------------------------------------------- */
+/* 4. Global Stickies — mirrors StickyHeader + rounded-sm StickyCard          */
+/* -------------------------------------------------------------------------- */
+
+function GlobalStickiesMockup() {
+  return (
+    <AppFrame
+      header={
+        <>
+          <div className="flex items-center gap-1.5 text-xs">
+            <PanelLeft className="size-3.5 shrink-0 text-muted-foreground" />
+            <span className="h-3.5 w-px bg-border/80" />
+            <StickyNote className="size-3.5 shrink-0 text-foreground" />
+            <span className="text-xs font-semibold text-card-foreground">
+              Stickies
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground">
+              <Search className="size-3.5" />
+            </span>
+            <span className="inline-flex h-6 items-center rounded-md bg-primary px-2.5 text-[10.5px] font-medium text-primary-foreground">
+              Add sticky
+            </span>
+          </div>
+        </>
+      }
+    >
+      {/* Real masonry-style rounded-sm StickyCards using apps/web exact editor color tokens */}
+      <div className="grid grid-cols-1 gap-2.5 bg-background p-3.5 sm:grid-cols-2">
+        <div className="space-y-2.5">
+          {/* Orange sticky (#ffe3cd / #583e2a) */}
+          <div className="rounded-sm bg-[#ffe3cd] p-3 text-xs text-neutral-900 dark:bg-[#583e2a] dark:text-neutral-100">
+            <p className="font-medium">Release day reminders</p>
+            <ul className="mt-1.5 space-y-1 text-[11px] opacity-85">
+              <li>• Tag v1.4 on GitHub</li>
+              <li>• Test whole-workspace JSON restore</li>
+              <li>• Update docs changelog</li>
+            </ul>
+          </div>
+
+          {/* Green sticky (#c3f0de / #1d4a3b) */}
+          <div className="rounded-sm bg-[#c3f0de] p-3 text-xs text-neutral-900 dark:bg-[#1d4a3b] dark:text-neutral-100">
+            <p className="font-medium">Keyboard shortcuts</p>
+            <p className="mt-1 font-mono text-[10.5px] opacity-85">
+              / search · f filter · ⌘B sidebar
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-2.5">
+          {/* Light blue sticky (#c5eff9 / #18414e) */}
+          <div className="rounded-sm bg-[#c5eff9] p-3 text-xs text-neutral-900 dark:bg-[#18414e] dark:text-neutral-100">
+            <p className="font-medium">Not tied to any project</p>
+            <p className="mt-1 text-[11px] leading-relaxed opacity-85">
+              Jot down quick scratch notes, meeting links, or rough ideas before
+              turning them into tasks.
+            </p>
+          </div>
+
+          {/* Purple sticky (#e3d8fd / #3d2f5e) */}
+          <div className="rounded-sm bg-[#e3d8fd] p-3 text-xs text-neutral-900 dark:bg-[#3d2f5e] dark:text-neutral-100">
+            <p className="font-medium">Design check</p>
+            <p className="mt-1 text-[11px] opacity-85">
+              Confirm Swiss hairlines + dark-mode sticky contrast.
+            </p>
+          </div>
+        </div>
+      </div>
+    </AppFrame>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Creative Surfaces Showcase Section Wrapper (hydrated island)               */
+/* -------------------------------------------------------------------------- */
 
 const CREATIVE_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
   {
     id: "whiteboard",
     title: "Excalidraw whiteboard",
     description:
-      "Each project includes one freeform Excalidraw canvas for architecture diagrams, wireframes, and rough flows — saved atomically as a single local scene triple.",
-    icon: (
-      <svg viewBox="0 0 16 16" fill="none" className="size-4">
-        <rect
-          x="2"
-          y="2.5"
-          width="5"
-          height="4.5"
-          rx="1.1"
-          stroke="currentColor"
-          strokeWidth="1.3"
-        />
-        <circle
-          cx="11.75"
-          cy="11.25"
-          r="2.5"
-          stroke="currentColor"
-          strokeWidth="1.3"
-        />
-        <path
-          d="M7.2 4.75c2.2 0 3.2 1.2 3.7 3.2"
-          stroke="currentColor"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-        />
-        <path
-          d="M2.5 12c1.2-1.4 2.3 1.4 3.5 0"
-          stroke="currentColor"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-        />
-      </svg>
-    ),
+      "Every project includes one freeform Excalidraw scene for architecture diagrams, wireframes, and rough flows — saved atomically to IndexedDB as a single scene triple.",
+    icon: <SplinePointer className="size-4" />,
     mockupLabel:
-      "Coded preview of a per-project Excalidraw whiteboard showing connected architecture nodes, selection handles, and toolbar",
+      "Nanoboard per-project Excalidraw whiteboard with floating toolbar and vector architecture diagram.",
     mockup: <ExcalidrawWhiteboardMockup />,
   },
   {
     id: "gallery",
     title: "Whiteboard gallery previews",
     description:
-      "Jump to any active project sketch from /whiteboard. Lightweight thumbnail previews load instantly from whiteboardPreviews without touching multi-MB scenes.",
-    icon: (
-      <svg viewBox="0 0 16 16" fill="none" className="size-4">
-        <rect
-          x="2"
-          y="2.5"
-          width="5"
-          height="4.5"
-          rx="1"
-          stroke="currentColor"
-          strokeWidth="1.3"
-        />
-        <rect
-          x="9"
-          y="2.5"
-          width="5"
-          height="4.5"
-          rx="1"
-          stroke="currentColor"
-          strokeWidth="1.3"
-        />
-        <rect
-          x="2"
-          y="9"
-          width="5"
-          height="4.5"
-          rx="1"
-          stroke="currentColor"
-          strokeWidth="1.3"
-        />
-        <rect
-          x="9"
-          y="9"
-          width="5"
-          height="4.5"
-          rx="1"
-          stroke="currentColor"
-          strokeWidth="1.3"
-        />
-      </svg>
-    ),
+      "Browse every project with a non-empty drawing from the /whiteboard gallery. Lightweight preview thumbnails load instantly without pulling multi-megabyte scene rows.",
+    icon: <Layers className="size-4" />,
     mockupLabel:
-      "Coded preview of Nanoboard's Whiteboard gallery listing lightweight project thumbnail previews from whiteboardPreviews",
+      "Nanoboard Whiteboard gallery showing thumbnail preview cards for Website relaunch and Mobile app.",
     mockup: <WhiteboardGalleryMockup />,
   },
   {
     id: "pages",
-    title: "Rich pages & local images",
+    title: "Rich pages & local image assets",
     description:
-      "Draft specs, checklists, and project notes in a TipTap rich text editor. Embedded images are stored locally as IndexedDB page assets referenced by ID.",
-    icon: (
-      <svg viewBox="0 0 16 16" fill="none" className="size-4">
-        <path
-          d="M4 2.25h5.25L12.5 5.5v7.75a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1Z"
-          stroke="currentColor"
-          strokeWidth="1.3"
-        />
-        <path
-          d="M5.5 8.5h5M5.5 11h3.5"
-          stroke="currentColor"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-        />
-      </svg>
-    ),
+      "Write structured project docs in a distraction-free TipTap editor with checklists, formatting, and embedded image blobs stored locally in IndexedDB.",
+    icon: <FileText className="size-4" />,
     mockupLabel:
-      "Coded preview of a Nanoboard TipTap rich page with a heading, checklist, and an embedded local image stored in IndexedDB pageAssets",
+      "Nanoboard rich Page editor showing Launch checklist document with tasks and a local pageAssets image block.",
     mockup: <RichPagesMockup />,
   },
   {
     id: "stickies",
     title: "Global stickies",
     description:
-      "Keep project-independent scratch notes in tinted cards for quick reminders, commands, or half-formed ideas that do not belong inside a single project.",
-    icon: (
-      <svg viewBox="0 0 16 16" fill="none" className="size-4">
-        <path
-          d="M3 2.5h10a1 1 0 0 1 1 1v6.75L10.25 14H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1Z"
-          stroke="currentColor"
-          strokeWidth="1.3"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M10 14v-3a1 1 0 0 1 1-1h3"
-          stroke="currentColor"
-          strokeWidth="1.3"
-          strokeLinejoin="round"
-        />
-      </svg>
-    ),
+      "Capture project-independent scratch notes on a color-coded masonry board whenever an idea strikes — always one click away in the sidebar.",
+    icon: <StickyNote className="size-4" />,
     mockupLabel:
-      "Coded preview of Nanoboard's global Stickies board showing four project-independent tinted scratch notes",
+      "Nanoboard global Stickies board showing color-coded scratch notes in a masonry grid.",
     mockup: <GlobalStickiesMockup />,
   },
 ];
 
-export interface CreativeSurfacesShowcaseProps {
-  headingId?: string;
-}
-
-/**
- * Interactive Showcase 2 island — Whiteboard, Pages & Stickies (`media-left` on lavender).
- */
 export function CreativeSurfacesShowcase({
-  headingId = "creative-surfaces-heading",
-}: CreativeSurfacesShowcaseProps) {
+  headingId,
+}: {
+  headingId?: string;
+}) {
   return (
     <FeatureShowcase
       eyebrow="Whiteboard, pages & stickies"
-      heading="Sketch flows, write specs, jot quick notes."
+      heading="Think visually, write deeply, jot quickly."
       headingId={headingId}
-      subtitle="Pair structured tasks with a per-project Excalidraw whiteboard, TipTap rich pages with local image assets, and global stickies that live outside any project."
+      subtitle="Pair structured tasks with a per-project Excalidraw whiteboard, TipTap rich pages with local image assets, and global stickies for everything in between."
       direction="media-left"
       canvasTone="lavender"
       tabs={CREATIVE_SURFACE_TABS}
-      tablistLabel="Whiteboard, pages, and stickies surfaces"
+      tablistLabel="Whiteboard, pages, and stickies"
     />
   );
 }
