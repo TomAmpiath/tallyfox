@@ -1,7 +1,6 @@
 ---
 import LandingLayout from "@/layouts/LandingLayout.astro";
 import HeroBoardPreview from "@/components/landing/hero-board-preview.astro";
-import { MiniUiSticker } from "@/components/landing/mini-ui-sticker";
 import CreativeSurfacesSection from "@/components/landing/sections/creative-surfaces-section.astro";
 import DetailsGridSection from "@/components/landing/sections/details-grid-section.astro";
 import FaqSection from "@/components/landing/sections/faq-section.astro";
@@ -30,11 +29,7 @@ import { siteConfig } from "@/lib/site";
     <h1
       class="mt-4 max-w-4xl font-heading text-[2.15rem] leading-[1.1] font-semibold tracking-[-0.03em] text-balance text-foreground sm:text-5xl sm:leading-[1.08] lg:text-[3.5rem] lg:leading-[1.06]"
     >
-      Your <MiniUiSticker variant="board" size="inline" tilt="left" /> tasks,
-      <MiniUiSticker variant="timeline" size="inline" tilt="right" /> timeline,
-      <MiniUiSticker variant="whiteboard" size="inline" tilt="left" /> whiteboard
-      and <MiniUiSticker variant="sticky" size="inline" tilt="right" /> notes — all
-      in one local space.
+      Tasks, timeline, whiteboard, and notes in one local space.
     </h1>
 
     <!-- 2-column sub-row: value proposition left, dual pill CTAs right -->
@@ -44,9 +39,8 @@ import { siteConfig } from "@/lib/site";
       <p
         class="max-w-xl text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg md:col-span-7"
       >
-        Organize projects across a Kanban board, list, calendar, and timeline
-        alongside an Excalidraw whiteboard, rich pages, and global stickies.
-        Zero accounts, zero servers — your browser is the database.
+        Keep your Kanban board, list, calendar, timeline, whiteboard, pages, and
+        stickies together in the browser. No accounts or servers needed.
       </p>
 
       <div

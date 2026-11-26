@@ -6,38 +6,34 @@ import { siteConfig } from "@/lib/site";
 const includedItems = [
   {
     title: "Unlimited projects, columns, and tasks",
-    detail:
-      "Human task keys (WR-1), per-project colored labels, and manual task resource links.",
+    detail: "Task keys like WR-1, colored labels, and resource links.",
   },
   {
-    title: "All four work surfaces included",
-    detail:
-      "Switch freely between Kanban board, grouped list, month calendar, and Gantt-style timeline.",
+    title: "All four project views",
+    detail: "Kanban board, grouped list, month calendar, and Gantt timeline.",
   },
   {
-    title: "Excalidraw whiteboard & rich pages",
+    title: "Whiteboard and rich pages",
     detail:
-      "Per-project freeform sketching with gallery previews alongside TipTap documents and local image assets.",
+      "One Excalidraw canvas per project with gallery previews, plus TipTap docs and local images.",
   },
   {
     title: "Global stickies",
-    detail:
-      "Project-independent scratch notes always a click away for quick thoughts and reminders.",
+    detail: "Quick scratch notes outside any project, always in the sidebar.",
   },
   {
-    title: "Installable offline PWA",
+    title: "Offline PWA",
     detail:
-      "Runs smoothly without an internet connection after the first visit, reading straight from IndexedDB.",
+      "Works without a connection after the first visit, reading straight from IndexedDB.",
   },
   {
-    title: "Manual JSON backup & Kaneo task transfer",
+    title: "Backup and task transfer",
     detail:
-      "Download a whole-workspace backup anytime, or export and import per-project tasks separately.",
+      "Download a whole-workspace JSON backup or export and import tasks per project.",
   },
   {
-    title: "Zero accounts, zero tracking",
-    detail:
-      "No sign-up walls, no analytics beacons, and no remote servers holding your work.",
+    title: "No accounts or tracking",
+    detail: "No sign-up, no analytics, and no server storing your work.",
   },
 ] as const;
 ---
@@ -63,8 +59,7 @@ const includedItems = [
       <p
         class="mx-auto mt-3.5 max-w-xl text-[15px] leading-relaxed text-pretty text-muted-foreground sm:text-base"
       >
-        No pricing tiers, no seat limits, and no trial countdowns. Every surface
-        and local data tool ships unlocked under the MIT License.
+        No paid tiers or trial limits. Everything ships under the MIT License.
       </p>
     </div>
   </div>
@@ -107,8 +102,8 @@ const includedItems = [
         </p>
 
         <p class="mt-4 text-sm leading-relaxed text-pretty text-foreground/70">
-          Open the app right away with a seeded demo workspace, or clone the
-          repository and host your own static build.
+          Open the app with a demo workspace right away, or clone the repo and
+          host your own static build.
         </p>
       </div>
 
@@ -135,7 +130,7 @@ const includedItems = [
         <p
           class="text-center font-mono text-[11px] tracking-[0.02em] text-foreground/65"
         >
-          Runs entirely in your browser.
+          Runs in your browser.
         </p>
       </div>
     </div>
@@ -144,10 +139,10 @@ const includedItems = [
     <div class="flex flex-col justify-between bg-background px-6 py-10 sm:px-8 md:px-10 lg:p-12">
       <div>
         <h3 class="text-lg font-semibold tracking-tight text-foreground">
-          Everything included, zero servers
+          Everything included
         </h3>
         <p class="mt-1.5 text-sm text-muted-foreground">
-          The full local-first toolkit with nothing held back behind an account.
+          Nothing locked behind an account or paywall.
         </p>
 
         <ul
@@ -171,11 +166,8 @@ const includedItems = [
                   </svg>
                 </span>
                 <div class="min-w-0 text-sm leading-relaxed">
-                  <span class="font-medium text-foreground">{item.title}</span>
-                  <span class="text-muted-foreground">
-                    {" "}
-                    — {item.detail}
-                  </span>
+                  <span class="font-medium text-foreground">{item.title}.</span>
+                  <span class="text-muted-foreground"> {item.detail}</span>
                 </div>
               </li>
             ))
@@ -186,7 +178,7 @@ const includedItems = [
       <div
         class="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--landing-rail)] pt-5 text-xs text-muted-foreground"
       >
-        <span>Source code is open to inspect, audit, and fork.</span>
+        <span>Open source on GitHub.</span>
         <a
           href={siteConfig.githubLicenseUrl}
           target="_blank"

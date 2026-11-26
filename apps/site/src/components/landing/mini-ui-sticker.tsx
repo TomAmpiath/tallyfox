@@ -11,26 +11,16 @@ export interface MiniUiStickerProps {
 }
 
 const SIZE_CLASSES: Record<NonNullable<MiniUiStickerProps["size"]>, string> = {
-  inline:
-    "mx-[0.06em] inline-flex h-[0.86em] w-[0.98em] align-[-0.14em] rounded-[0.22em] p-[0.08em]",
-  sm: "inline-flex h-8 w-9 rounded-lg p-1",
-  md: "inline-flex h-11 w-12 rounded-xl p-1.5",
-  lg: "inline-flex h-14 w-16 rounded-2xl p-2",
+  inline: "mx-[0.06em] inline-flex h-[1.05em] w-[1.05em] align-[-0.18em]",
+  sm: "inline-flex size-10",
+  md: "inline-flex size-20",
+  lg: "inline-flex size-24",
 };
 
 const TILT_CLASSES: Record<NonNullable<MiniUiStickerProps["tilt"]>, string> = {
   none: "",
-  left: "-rotate-[3.5deg] hover:rotate-0",
-  right: "rotate-[3.5deg] hover:rotate-0",
-};
-
-const SURFACE_CLASSES: Record<MiniUiStickerVariant, string> = {
-  board: "bg-[var(--canvas-sky)]",
-  timeline: "bg-[var(--canvas-mint)]",
-  whiteboard: "bg-[var(--canvas-lavender)]",
-  sticky: "bg-[var(--canvas-butter)]",
-  page: "bg-[var(--canvas-peach)]",
-  "local-check": "bg-[var(--canvas-sky)]",
+  left: "-rotate-6 hover:rotate-0",
+  right: "rotate-6 hover:rotate-0",
 };
 
 function StickerGlyph({ variant }: { variant: MiniUiStickerVariant }) {
@@ -38,81 +28,49 @@ function StickerGlyph({ variant }: { variant: MiniUiStickerVariant }) {
     case "board":
       return (
         <svg
-          viewBox="0 0 36 30"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
           fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
           aria-hidden="true"
           className="h-full w-full"
         >
-          {/* Three compact Kanban columns */}
-          <rect
-            x="1.5"
-            y="2"
-            width="9.5"
-            height="26"
-            rx="2.5"
-            className="fill-white/80 stroke-black/8 dark:fill-white/8 dark:stroke-white/12"
+          <path
+            d="M12.1 2.8q-6.3 0-6.8 .2q-.5 .1-1.1 .5q-.5 .4-.9 1q-.4 .5-.5 1.1q-.2 .6-.2 6.7q0 6.2 .1 6.8q.1 .6 .4 1.1q.3 .5 .6 .8q.3 .3 .6 .5q.3 .2 .7 .4q.4 .1 .8 .2q.4 .1 6.6 0q6.1 0 6.6-.1q.4-.1 1-.4q.6-.3 .9-.6q.3-.3 .5-.6q.2-.4 .4-.8q.1-.3 .1-.8q.1-.5 .1-6.5q0-6-.1-6.5q-.1-.5-.4-1.1q-.3-.5-.6-.8q-.3-.3-.7-.6q-.4-.2-1.1-.4q-.7-.1-7-.1z"
+            fill="#868788"
+            fillOpacity="0.22"
+          />
+          <path
+            d="M11.6 2q-6.3 0-6.9 .2q-.5 .1-1 .5q-.6 .4-1 1q-.3 .5-.5 1.1q-.1 .6-.1 6.7q-.1 6.2 .1 6.8q.1 .6 .4 1.1q.3 .5 .6 .8q.2 .3 .6 .5q.3 .2 .6 .4q.4 .1 .8 .2q.5 .1 6.6 0q6.1 0 6.6-.1q.5-.1 1.1-.4q.6-.3 .8-.6q.3-.3 .5-.6q.3-.4 .4-.8q.1-.3 .2-.8q.1-.5 .1-6.5q-.1-6-.2-6.5q-.1-.5-.4-1.1q-.3-.5-.6-.8q-.3-.3-.7-.6q-.4-.2-1.1-.4q-.7-.1-6.9-.1z"
+            fill="#FFFFFF"
+            stroke="#1F2933"
+            strokeOpacity="0.3"
+            strokeWidth="0.32"
+          />
+          <path
+            d="M5.87 4.09L17.63 4.09A1.68 1.68 0 0 1 19.31 5.77L19.31 17.53A1.68 1.68 0 0 1 17.63 19.21L5.87 19.21A1.68 1.68 0 0 1 4.19 17.53L4.19 5.77A1.68 1.68 0 0 1 5.87 4.09Z"
+            fill="#F4F6F8"
+            fillRule="evenodd"
+          />
+          <path
+            d="M5.87 4.09L17.63 4.09A1.68 1.68 0 0 1 19.31 5.77L19.31 17.53A1.68 1.68 0 0 1 17.63 19.21L5.87 19.21A1.68 1.68 0 0 1 4.19 17.53L4.19 5.77A1.68 1.68 0 0 1 5.87 4.09ZM7.97 7.45L7.97 15.43M11.75 7.45L11.75 11.65M15.53 7.45L15.53 13.75"
+            stroke="#1F2933"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M6.55 5.73L6.09 5.77L5.91 5.92L5.85 6.07L5.84 8.05M5.84 9.56h.01"
+            stroke="#FFFFFF"
             strokeWidth="1"
+            strokeOpacity="0.92"
           />
-          <rect
-            x="13.25"
-            y="2"
-            width="9.5"
-            height="26"
-            rx="2.5"
-            className="fill-white/80 stroke-black/8 dark:fill-white/8 dark:stroke-white/12"
-            strokeWidth="1"
+          <path
+            d="M21.95 3.03C21.52 2.66 20.72 2.17 20.72 1.55C20.72 0.69 21.7 0.56 21.95 1.24C22.2 0.56 23.18 0.69 23.18 1.55C23.18 2.17 22.38 2.66 21.95 3.03Z"
+            fill="#2F6FDE"
           />
-          <rect
-            x="25"
-            y="2"
-            width="9.5"
-            height="26"
-            rx="2.5"
-            className="fill-white/65 stroke-black/8 dark:fill-white/6 dark:stroke-white/10"
-            strokeWidth="1"
-          />
-          {/* Column 1 cards */}
-          <rect
-            x="3.5"
-            y="5"
-            width="5.5"
-            height="5"
-            rx="1.2"
-            className="fill-neutral-800/80 dark:fill-neutral-200/80"
-          />
-          <rect
-            x="3.5"
-            y="12"
-            width="5.5"
-            height="7"
-            rx="1.2"
-            className="fill-neutral-400/55 dark:fill-neutral-400/35"
-          />
-          {/* Column 2 highlighted brand blue active card */}
-          <rect
-            x="15.25"
-            y="5"
-            width="5.5"
-            height="8.5"
-            rx="1.2"
-            className="fill-[#3E77FD] dark:fill-[#6691F5]"
-          />
-          <rect
-            x="15.25"
-            y="15.5"
-            width="5.5"
-            height="5"
-            rx="1.2"
-            className="fill-neutral-400/55 dark:fill-neutral-400/35"
-          />
-          {/* Column 3 done card */}
-          <rect
-            x="27"
-            y="5"
-            width="5.5"
-            height="5.5"
-            rx="1.2"
-            className="fill-emerald-500/80 dark:fill-emerald-400/80"
+          <path
+            d="M1.47 21.27Q1.69 22.05 2.47 22.27Q1.69 22.49 1.47 23.27Q1.25 22.49 0.47 22.27Q1.25 22.05 1.47 21.27Z"
+            fill="#E0453A"
           />
         </svg>
       );
@@ -120,76 +78,63 @@ function StickerGlyph({ variant }: { variant: MiniUiStickerVariant }) {
     case "timeline":
       return (
         <svg
-          viewBox="0 0 36 30"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
           fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
           aria-hidden="true"
           className="h-full w-full"
         >
-          {/* Subtle day-grid vertical ticks */}
-          <line
-            x1="9"
-            y1="3"
-            x2="9"
-            y2="27"
-            className="stroke-black/10 dark:stroke-white/12"
-            strokeWidth="1"
+          <path
+            d="M4.8 2.2q-1.3 0-1.8 .4q-.4 .3-.7 .8q-.3 .4-.3 9q0 8.6 .3 9.1q.3 .5 .7 .8q.4 .3 .9 .5q.5 .1 1 .1q.5 0 1-.2q.5-.2 .8-.6q.4-.3 .6-.7q.2-.4 .3-.8q.1-.4 .1-1.1q0-.8 .1-1.1q.1-.3 .5-.7q.4-.4 .8-.5q.3-.1 .7-.1q.4 .1 .7 .4q.2 .2 .4 .5q.1 .2 .1 .9q0 .7 .2 1.1q.1 .5 .4 .9q.3 .4 .8 .7q.5 .3 1 .5q.5 .1 3.2 .1q2.7-.1 3.1-.2q.5-.1 .9-.3q.4-.3 .7-.7q.3-.3 .5-.8q.2-.4 .1-1.9q0-1.5-.2-2q-.2-.5-.8-1.1q-.6-.5-.8-.8q-.1-.2-.2-1.6q0-1.4-.1-1.9q-.2-.6-.5-1q-.3-.4-.8-.8q-.6-.4-.8-.7q-.2-.2-.3-.5q0-.2 0-1.5q-.1-1.3-.2-1.6q-.1-.4-.3-.7q-.3-.4-.7-.7q-.4-.3-.9-.5q-.5-.1-3.3-.1q-2.7-.1-3.6 .1q-.8 .2-1.1 .1q-.3-.1-.8-.4q-.5-.4-1.7-.4z"
+            fill="#1D1530"
+            fillOpacity="0.22"
           />
-          <line
-            x1="18"
-            y1="3"
-            x2="18"
-            y2="27"
-            className="stroke-black/10 dark:stroke-white/12"
-            strokeWidth="1"
+          <path
+            d="M4.2 1.4q-1.2 0-1.7 .4q-.5 .3-.8 .8q-.3 .4-.3 9q0 8.6 .3 9.1q.3 .5 .7 .8q.4 .3 .9 .5q.5 .1 1.1 .1q.5 0 1-.2q.4-.2 .8-.6q.3-.3 .5-.7q.3-.4 .3-.8q.1-.4 .1-1.1q0-.8 .2-1.1q.1-.3 .5-.7q.4-.4 .7-.5q.4-.1 .8-.1q.4 .1 .6 .4q.3 .2 .4 .5q.1 .2 .1 .9q.1 .7 .2 1.1q.1 .5 .5 .9q.3 .4 .7 .7q.5 .3 1 .5q.6 .1 3.2 .1q2.7-.1 3.2-.2q.4-.1 .8-.3q.5-.3 .8-.7q.2-.3 .4-.8q.2-.4 .2-1.9q0-1.5-.3-2q-.2-.5-.8-1.1q-.5-.5-.7-.8q-.2-.2-.2-1.6q0-1.4-.2-1.9q-.1-.6-.4-1q-.3-.4-.9-.8q-.5-.4-.7-.7q-.2-.2-.3-.5q-.1-.2-.1-1.5q0-1.3-.2-1.6q-.1-.4-.3-.7q-.2-.4-.6-.7q-.4-.3-.9-.5q-.6-.1-3.3-.1q-2.8-.1-3.6 .1q-.9 .2-1.1 .1q-.3-.1-.8-.4q-.6-.4-1.8-.4z"
+            fill="#FFFFFF"
+            stroke="currentColor"
+            strokeOpacity="0.3"
+            strokeWidth="0.32"
           />
-          <line
-            x1="27"
-            y1="3"
-            x2="27"
-            y2="27"
-            className="stroke-black/10 dark:stroke-white/12"
-            strokeWidth="1"
+          <path
+            d="M4.19 4.09L4.19 19.21M4.19 8.71L5.87 8.71M4.19 14.59L5.87 14.59"
+            stroke="#1D1530"
+            strokeWidth="3.1"
           />
-          {/* Gantt-style task bars */}
-          <rect
-            x="3"
-            y="6"
-            width="15"
-            height="4.5"
-            rx="2.25"
-            className="fill-emerald-600/85 dark:fill-emerald-400/85"
+          <path
+            d="M4.19 4.09L4.19 19.21M4.19 8.71L5.87 8.71M4.19 14.59L5.87 14.59"
+            stroke="#3FDDA4"
+            strokeWidth="2"
           />
-          <rect
-            x="11"
-            y="13"
-            width="17"
-            height="4.5"
-            rx="2.25"
-            className="fill-[#3E77FD] dark:fill-[#6691F5]"
+          <path
+            d="M7.97 4.93A0.84 0.84 0 0 1 8.81 4.09L13.85 4.09A0.84 0.84 0 0 1 14.69 4.93L14.69 6.61A0.84 0.84 0 0 1 13.85 7.45L8.81 7.45A0.84 0.84 0 0 1 7.97 6.61Z"
+            fill="#3FDDA4"
+            fillRule="evenodd"
           />
-          <rect
-            x="17"
-            y="20"
-            width="15"
-            height="4.5"
-            rx="2.25"
-            className="fill-amber-500/85 dark:fill-amber-400/85"
+          <path
+            d="M10.49 10.81A0.84 0.84 0 0 1 11.33 9.97L16.37 9.97A0.84 0.84 0 0 1 17.21 10.81L17.21 12.49A0.84 0.84 0 0 1 16.37 13.33L11.33 13.33A0.84 0.84 0 0 1 10.49 12.49Z"
+            fill="#3FDDA4"
+            fillRule="evenodd"
           />
-          {/* Today marker line */}
-          <line
-            x1="20"
-            y1="4"
-            x2="20"
-            y2="27"
-            className="stroke-[#174ECF] dark:stroke-[#85A6F4]"
-            strokeWidth="1.4"
-            strokeLinecap="round"
+          <path
+            d="M12.59 16.69A0.84 0.84 0 0 1 13.43 15.85L18.47 15.85A0.84 0.84 0 0 1 19.31 16.69L19.31 18.37A0.84 0.84 0 0 1 18.47 19.21L13.43 19.21A0.84 0.84 0 0 1 12.59 18.37Z"
+            fill="#3FDDA4"
+            fillRule="evenodd"
           />
-          <circle
-            cx="20"
-            cy="3.75"
-            r="2"
-            className="fill-[#174ECF] dark:fill-[#85A6F4]"
+          <path
+            d="M7.97 4.93A0.84 0.84 0 0 1 8.81 4.09L13.85 4.09A0.84 0.84 0 0 1 14.69 4.93L14.69 6.61A0.84 0.84 0 0 1 13.85 7.45L8.81 7.45A0.84 0.84 0 0 1 7.97 6.61ZM10.49 10.81A0.84 0.84 0 0 1 11.33 9.97L16.37 9.97A0.84 0.84 0 0 1 17.21 10.81L17.21 12.49A0.84 0.84 0 0 1 16.37 13.33L11.33 13.33A0.84 0.84 0 0 1 10.49 12.49ZM12.59 16.69A0.84 0.84 0 0 1 13.43 15.85L18.47 15.85A0.84 0.84 0 0 1 19.31 16.69L19.31 18.37A0.84 0.84 0 0 1 18.47 19.21L13.43 19.21A0.84 0.84 0 0 1 12.59 18.37Z"
+            stroke="#1D1530"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M18.75 0.69L19.3 1.81L20.54 1.99L19.65 2.87L19.86 4.1L18.75 3.52L17.64 4.1L17.85 2.87L16.96 1.99L18.2 1.81Z"
+            fill="#FFD43B"
+          />
+          <path
+            d="M9.15 21.05Q9.42 22 10.37 22.27Q9.42 22.54 9.15 23.49Q8.88 22.54 7.93 22.27Q8.88 22 9.15 21.05Z"
+            fill="#FF9563"
           />
         </svg>
       );
@@ -197,49 +142,64 @@ function StickerGlyph({ variant }: { variant: MiniUiStickerVariant }) {
     case "whiteboard":
       return (
         <svg
-          viewBox="0 0 36 30"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
           fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
           aria-hidden="true"
           className="h-full w-full"
         >
-          {/* Left node rectangle */}
-          <rect
-            x="3"
-            y="5"
-            width="11"
-            height="8.5"
-            rx="2.2"
-            className="fill-white/90 stroke-violet-600 dark:fill-violet-950/80 dark:stroke-violet-400"
-            strokeWidth="1.5"
-          />
-          {/* Right node circle */}
-          <circle
-            cx="28"
-            cy="19.5"
-            r="5"
-            className="fill-white/90 stroke-[#3E77FD] dark:fill-blue-950/80 dark:stroke-[#6691F5]"
-            strokeWidth="1.5"
-          />
-          {/* Curved Excalidraw-style connector arrow */}
           <path
-            d="M14.5 9.5 C21 9.5, 22.5 13, 23 16"
-            className="stroke-neutral-700 dark:stroke-neutral-200"
-            strokeWidth="1.5"
-            strokeLinecap="round"
+            d="M12.4 3.2q-6.4 0-7 .2q-.6 .1-1.2 .5q-.5 .4-.9 1q-.4 .6-.6 1.3q-.1 .7-.1 4.2q0 3.4 .1 3.8q0 .4 .2 .9q.1 .4 .3 .7q.2 .3 .6 .6q.4 .4 .8 .7q.4 .2 .5 .5q.2 .2 .3 .6q.1 .3-.1 1.1q-.1 .9-.1 1.3q.1 .4 .3 .7q.1 .3 .4 .6q.3 .3 .6 .6q.4 .2 .7 .3q.4 .1 .8 .1q.4 0 .7 0q.3-.1 .7-.3q.4-.1 1.1-.9q.7-.7 .9-.8q.3 0 .8 0q.6-.1 1 .1q.4 .1 .9 .7q.5 .6 1 .9q.5 .2 1.1 .3q.7 0 1.3-.2q.6-.2 1-.6q.4-.3 .6-.9q.3-.5 .3-1q0-.4-.1-1.1q-.2-.6-.1-1q.1-.3 .2-.5q.2-.2 .8-.6q.5-.4 .8-.8q.3-.3 .6-.8q.2-.4 .3-.8q.1-.3 .1-4.1q0-3.8-.1-4.2q0-.4-.2-.8q-.2-.5-.4-.7q-.2-.3-.6-.6q-.3-.4-.7-.5q-.3-.2-.8-.4q-.4-.1-6.8-.1z"
+            fill="#1D1530"
+            fillOpacity="0.22"
           />
           <path
-            d="M20.6 14.3 L23.2 16.4 L24.8 13.5"
-            className="stroke-neutral-700 dark:stroke-neutral-200"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            d="M11.8 2.4q-6.4 0-7 .2q-.5 .1-1.1 .5q-.6 .4-1 1q-.4 .6-.5 1.3q-.2 .7-.2 4.2q0 3.4 .1 3.8q.1 .4 .2 .9q.2 .4 .4 .7q.2 .3 .5 .6q.4 .4 .8 .7q.4 .2 .6 .5q.2 .2 .2 .6q.1 .3 0 1.1q-.2 .9-.1 1.3q.1 .4 .2 .7q.2 .3 .4 .6q.3 .3 .7 .6q.3 .2 .7 .3q.3 .1 .7 .1q.4 0 .8 0q.3-.1 .6-.3q.4-.1 1.1-.9q.7-.7 1-.8q.2 0 .8 0q.5-.1 .9 .1q.4 .1 1 .7q.5 .6 1 .9q.4 .2 1.1 .3q.6 0 1.2-.2q.6-.2 1-.6q.4-.3 .7-.9q.2-.5 .3-1q0-.4-.2-1.1q-.1-.6 0-1q0-.3 .2-.5q.1-.2 .7-.6q.6-.4 .9-.8q.3-.3 .5-.8q.2-.4 .3-.8q.1-.3 .1-4.1q0-3.8 0-4.2q-.1-.4-.3-.8q-.2-.5-.4-.7q-.2-.3-.5-.6q-.4-.4-.7-.5q-.4-.2-.8-.4q-.5-.1-6.9-.1z"
+            fill="#FFFFFF"
+            stroke="currentColor"
+            strokeOpacity="0.3"
+            strokeWidth="0.32"
           />
-          {/* Freeform sketch squiggle */}
           <path
-            d="M4.5 22.5 C7 19.5, 9.5 25, 12 22 C14 19.8, 15.5 23.2, 17.5 21.5"
-            className="stroke-violet-500 dark:stroke-violet-300"
+            d="M7.55 19.21L9.23 14.59M15.95 19.21L14.27 14.59M11.75 14.59L11.75 17.11"
+            stroke="#1D1530"
+            strokeWidth="3.1"
+          />
+          <path
+            d="M5.87 4.51L17.63 4.51A1.68 1.68 0 0 1 19.31 6.19L19.31 12.91A1.68 1.68 0 0 1 17.63 14.59L5.87 14.59A1.68 1.68 0 0 1 4.19 12.91L4.19 6.19A1.68 1.68 0 0 1 5.87 4.51Z"
+            fill="#3FDDA4"
+            fillRule="evenodd"
+          />
+          <path
+            d="M7.55 19.21L9.23 14.59M15.95 19.21L14.27 14.59M11.75 14.59L11.75 17.11"
+            stroke="#A98BFF"
+            strokeWidth="2"
+          />
+          <path
+            d="M5.87 4.51L17.63 4.51A1.68 1.68 0 0 1 19.31 6.19L19.31 12.91A1.68 1.68 0 0 1 17.63 14.59L5.87 14.59A1.68 1.68 0 0 1 4.19 12.91L4.19 6.19A1.68 1.68 0 0 1 5.87 4.51Z"
+            fill="#3FDDA4"
+            fillRule="evenodd"
+          />
+          <path
+            d="M5.87 4.51L17.63 4.51A1.68 1.68 0 0 1 19.31 6.19L19.31 12.91A1.68 1.68 0 0 1 17.63 14.59L5.87 14.59A1.68 1.68 0 0 1 4.19 12.91L4.19 6.19A1.68 1.68 0 0 1 5.87 4.51ZM7.55 11.23L10.49 8.71L13.01 10.39L15.95 7.87"
+            stroke="#1D1530"
             strokeWidth="1.5"
-            strokeLinecap="round"
+          />
+          <path
+            d="M8.53 6.15L6.24 6.16L6 6.24L5.85 6.41M5.84 7.91h.01"
+            stroke="#FFFFFF"
+            strokeWidth="1"
+            strokeOpacity="0.92"
+          />
+          <path
+            d="M2.43 19.14Q2.8 20.62 4.28 20.99Q2.8 21.36 2.43 22.84Q2.06 21.36 0.58 20.99Q2.06 20.62 2.43 19.14Z"
+            fill="#FF6FB5"
+          />
+          <path
+            d="M22.27 0.57Q22.54 1.52 23.49 1.79Q22.54 2.06 22.27 3.01Q22 2.06 21.05 1.79Q22 1.52 22.27 0.57Z"
+            fill="#FF6FB5"
           />
         </svg>
       );
@@ -247,48 +207,49 @@ function StickerGlyph({ variant }: { variant: MiniUiStickerVariant }) {
     case "sticky":
       return (
         <svg
-          viewBox="0 0 36 30"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
           fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
           aria-hidden="true"
           className="h-full w-full"
         >
-          {/* Sticky note sheet with dog-ear corner */}
           <path
-            d="M5 3.5 H28.5 C29.88 3.5 31 4.62 31 6 V20.5 L24.5 27 H7.5 C6.12 27 5 25.88 5 24.5 V6 C5 4.62 6.12 3.5 7.5 3.5 Z"
-            className="fill-amber-200/90 stroke-amber-600/45 dark:fill-amber-400/25 dark:stroke-amber-300/45"
-            strokeWidth="1.2"
+            d="M12.3 2.8q-6.5 0-7 .2q-.5 .1-1.1 .5q-.5 .4-.9 .9q-.4 .6-.5 1.1q-.2 .6-.2 6.7q0 6.2 0 6.6q.1 .3 .2 .8q.2 .5 .5 .9q.3 .4 .6 .7q.3 .3 .8 .5q.4 .2 .9 .3q.4 .1 4.8 .1q4.5 .1 5-.1q.4-.1 .7-.3q.2-.2 2.7-2.7q2.6-2.5 2.8-2.9q.3-.4 .3-.8q.1-.3 .1-4.6q0-4.2-.1-4.7q0-.4-.2-.8q-.1-.4-.4-.8q-.2-.3-.6-.6q-.3-.4-.7-.6q-.4-.2-.8-.3q-.5-.1-6.9-.1z"
+            fill="#786957"
+            fillOpacity="0.22"
           />
-          {/* Folded bottom-right corner */}
           <path
-            d="M24.5 27 V22 C24.5 21.17 25.17 20.5 26 20.5 H31 L24.5 27 Z"
-            className="fill-amber-300/95 stroke-amber-600/40 dark:fill-amber-300/35 dark:stroke-amber-300/45"
+            d="M11.7 2q-6.4 0-7 .2q-.5 .1-1 .5q-.6 .4-.9 .9q-.4 .6-.6 1.1q-.1 .6-.1 6.7q-.1 6.2 0 6.6q0 .3 .2 .8q.2 .5 .4 .9q.3 .4 .6 .7q.4 .3 .8 .5q.5 .2 .9 .3q.4 .1 4.9 .1q4.4 .1 4.9-.1q.5-.1 .7-.3q.3-.2 2.8-2.7q2.5-2.5 2.8-2.9q.2-.4 .3-.8q.1-.3 .1-4.6q0-4.2-.1-4.7q-.1-.4-.2-.8q-.2-.4-.4-.8q-.3-.3-.6-.6q-.4-.4-.8-.6q-.4-.2-.8-.3q-.4-.1-6.9-.1z"
+            fill="#FFFFFF"
+            stroke="#45383A"
+            strokeOpacity="0.3"
+            strokeWidth="0.32"
+          />
+          <path
+            d="M5.87 4.09L17.63 4.09A1.68 1.68 0 0 1 19.31 5.77L19.31 14.17L14.27 19.21L5.87 19.21A1.68 1.68 0 0 1 4.19 17.53L4.19 5.77A1.68 1.68 0 0 1 5.87 4.09Z"
+            fill="#FCE7A2"
+            fillRule="evenodd"
+          />
+          <path
+            d="M5.87 4.09L17.63 4.09A1.68 1.68 0 0 1 19.31 5.77L19.31 14.17L14.27 19.21L5.87 19.21A1.68 1.68 0 0 1 4.19 17.53L4.19 5.77A1.68 1.68 0 0 1 5.87 4.09ZM19.31 14.17L15.53 14.17A1.26 1.26 0 0 0 14.27 15.43L14.27 19.21M7.97 8.29L15.53 8.29M7.97 11.65L12.17 11.65"
+            stroke="#45383A"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M9.04 5.73L6.25 5.73L5.87 5.88M5.84 7.36h.01"
+            stroke="#FFFFFF"
             strokeWidth="1"
-            strokeLinejoin="round"
+            strokeOpacity="0.92"
           />
-          {/* Note lines */}
-          <rect
-            x="9"
-            y="8.5"
-            width="14"
-            height="2.2"
-            rx="1.1"
-            className="fill-amber-900/75 dark:fill-amber-100/80"
+          <path
+            d="M21.95 3.03C21.52 2.66 20.72 2.17 20.72 1.55C20.72 0.69 21.7 0.56 21.95 1.24C22.2 0.56 23.18 0.69 23.18 1.55C23.18 2.17 22.38 2.66 21.95 3.03Z"
+            fill="#F9C2D6"
           />
-          <rect
-            x="9"
-            y="13.5"
-            width="17"
-            height="2"
-            rx="1"
-            className="fill-amber-900/45 dark:fill-amber-100/50"
-          />
-          <rect
-            x="9"
-            y="18"
-            width="11"
-            height="2"
-            rx="1"
-            className="fill-amber-900/45 dark:fill-amber-100/50"
+          <path
+            d="M1.47 21.27Q1.69 22.05 2.47 22.27Q1.69 22.49 1.47 23.27Q1.25 22.49 0.47 22.27Q1.25 22.05 1.47 21.27Z"
+            fill="#F9C2D6"
           />
         </svg>
       );
@@ -296,63 +257,49 @@ function StickerGlyph({ variant }: { variant: MiniUiStickerVariant }) {
     case "page":
       return (
         <svg
-          viewBox="0 0 36 30"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
           fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
           aria-hidden="true"
           className="h-full w-full"
         >
-          {/* Document card */}
-          <rect
-            x="5.5"
-            y="2.5"
-            width="25"
-            height="25"
-            rx="3.5"
-            className="fill-white/95 stroke-orange-500/35 dark:fill-neutral-900/90 dark:stroke-orange-300/35"
-            strokeWidth="1.2"
+          <path
+            d="M12.2 2.4q-1.1 0-2 .2q-.8 .2-1.8 .5q-.9 .4-1.7 .9q-.8 .6-1.5 1.3q-.8 .8-1.3 1.5q-.5 .8-.9 1.8q-.4 1-.6 1.9q-.2 .9-.2 2q0 1 .2 2q.2 .9 .6 1.9q.4 1 1 1.7q.5 .8 1.2 1.5q.7 .7 1.6 1.3q.8 .5 1.7 .9q.9 .3 1.9 .5q1 .2 2 .2q1 0 2-.2q.9-.2 1.8-.6q1-.4 1.8-.9q.8-.6 1.5-1.3q.8-.8 1.3-1.7q.6-.8 .9-1.7q.3-.8 .5-1.8q.2-1 .2-2q0-.9-.3-2q-.2-1-.5-1.8q-.4-.8-.9-1.7q-.6-.8-1.3-1.5q-.7-.7-1.5-1.2q-.8-.6-1.7-1q-1-.4-2-.5q-.9-.2-2-.2z"
+            fill="#3E5366"
+            fillOpacity="0.22"
           />
-          {/* Page icon + title */}
-          <rect
-            x="9.5"
-            y="6.5"
-            width="4.5"
-            height="4.5"
-            rx="1.2"
-            className="fill-orange-500/85 dark:fill-orange-400/85"
+          <path
+            d="M11.6 1.6q-1 0-1.9 .2q-.9 .2-1.8 .5q-.9 .4-1.7 .9q-.8 .6-1.6 1.3q-.7 .8-1.2 1.5q-.5 .8-1 1.8q-.4 1-.5 1.9q-.2 .9-.2 2q0 1 .2 2q.2 .9 .6 1.9q.4 1 .9 1.7q.5 .8 1.2 1.5q.8 .7 1.6 1.3q.8 .5 1.7 .9q.9 .3 1.9 .5q1.1 .2 2.1 .2q1 0 1.9-.2q.9-.2 1.9-.6q.9-.4 1.7-.9q.8-.6 1.6-1.3q.7-.8 1.3-1.7q.5-.8 .8-1.7q.4-.8 .6-1.8q.1-1 .1-2q0-.9-.2-2q-.2-1-.6-1.8q-.3-.8-.9-1.7q-.5-.8-1.2-1.5q-.7-.7-1.5-1.2q-.8-.6-1.8-1q-1-.4-1.9-.5q-1-.2-2.1-.2z"
+            fill="#FFFFFF"
+            stroke="#1F2A5C"
+            strokeOpacity="0.3"
+            strokeWidth="0.32"
           />
-          <rect
-            x="16"
-            y="7.6"
-            width="10.5"
-            height="2.4"
-            rx="1.2"
-            className="fill-neutral-800/85 dark:fill-neutral-100/85"
+          <path
+            d="M19.73 11.65A7.98 7.98 0 1 1 3.77 11.65A7.98 7.98 0 1 1 19.73 11.65Z"
+            fill="#9BD0FF"
+            fillRule="evenodd"
           />
-          {/* Checklist row */}
-          <rect
-            x="9.5"
-            y="14"
-            width="3.5"
-            height="3.5"
-            rx="0.9"
-            className="fill-[#3E77FD] dark:fill-[#6691F5]"
+          <path
+            d="M19.73 11.65A7.98 7.98 0 1 1 3.77 11.65A7.98 7.98 0 1 1 19.73 11.65ZM9.65 9.55A2.1 2.1 0 1 1 13.01 11.23C12.25 11.73 11.75 12.15 11.75 12.91L11.75 13.33M11.75 15.85L11.76 15.85"
+            stroke="#1F2A5C"
+            strokeWidth="1.5"
           />
-          <rect
-            x="15"
-            y="14.9"
-            width="11.5"
-            height="1.9"
-            rx="0.95"
-            className="fill-neutral-500/60 dark:fill-neutral-400/60"
+          <path
+            d="M9.76 5.64L9.03 5.93L8.25 6.37L7.61 6.86L7.05 7.4M6.18 8.63h.01"
+            stroke="#E3F2FF"
+            strokeWidth="1"
+            strokeOpacity="0.92"
           />
-          {/* Body line */}
-          <rect
-            x="9.5"
-            y="20.5"
-            width="15"
-            height="1.9"
-            rx="0.95"
-            className="fill-neutral-400/55 dark:fill-neutral-500/65"
+          <path
+            d="M20.35 0.69L20.9 1.81L22.14 1.99L21.25 2.87L21.46 4.1L20.35 3.52L19.24 4.1L19.45 2.87L18.56 1.99L19.8 1.81Z"
+            fill="#FFB6F0"
+          />
+          <path
+            d="M1.79 21.05Q2.06 22 3.01 22.27Q2.06 22.54 1.79 23.49Q1.52 22.54 0.57 22.27Q1.52 22 1.79 21.05Z"
+            fill="#D7FF7A"
           />
         </svg>
       );
@@ -421,9 +368,8 @@ export function MiniUiSticker({
     <span
       aria-hidden="true"
       className={clsx(
-        "landing-motion shrink-0 items-center justify-center border border-black/10 shadow-[0_2px_6px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.05)] transition-transform duration-200 dark:border-white/15 dark:shadow-[0_4px_12px_rgba(0,0,0,0.45)]",
+        "landing-motion shrink-0 items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] select-none",
         SIZE_CLASSES[size],
-        SURFACE_CLASSES[variant],
         TILT_CLASSES[tilt],
         className,
       )}
