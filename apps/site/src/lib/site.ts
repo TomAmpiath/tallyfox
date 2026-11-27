@@ -15,7 +15,6 @@ export const siteConfig = {
   navLinks: [
     { href: "/#features", label: "Features" },
     { href: "/#local-first", label: "Local-First" },
-    { href: "/#open-source", label: "Open Source" },
     { href: "/#faq", label: "FAQ" },
     { href: "/docs", label: "Docs" },
   ],
