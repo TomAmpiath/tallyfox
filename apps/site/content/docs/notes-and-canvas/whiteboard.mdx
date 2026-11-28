@@ -1,5 +1,5 @@
 ---
-title: Whiteboard & Gallery
+title: Whiteboard and gallery
 description: Sketch diagrams on one Excalidraw canvas per project with automatic local saves and browse active boards in the Whiteboard gallery.
 ---
 
@@ -9,7 +9,7 @@ Each project has one freeform **Whiteboard** powered by Excalidraw. Open **White
 
 Nanoboard stores at most one whiteboard per project in the `whiteboards` table. The row is created lazily on your first save, so projects with an unused canvas add no whiteboard data to IndexedDB.
 
-The canvas stays synced with your Nanoboard preferences:
+The canvas follows your theme and language settings from [Preferences and shortcuts](/docs/reference/preferences-and-shortcuts):
 
 - **Theme.** Excalidraw switches between light and dark mode automatically when you change Nanoboard's theme.
 - **Language.** Canvas menus and labels follow your Nanoboard language setting (`en-US` or `fr-FR`).
@@ -46,7 +46,8 @@ Preview rows stay in sync with your canvases automatically:
   Because the Excalidraw bundle is larger than Nanoboard's 400 kB install-time
   cache limit, your browser downloads and caches it on your first online visit
   to a whiteboard. Open any project whiteboard once while online if you plan to
-  draw offline later.
+  draw offline later. See [Offline and PWA](/docs/data-and-privacy/offline-pwa)
+  for how runtime caching works.
 </Callout>
 
 ## Next steps

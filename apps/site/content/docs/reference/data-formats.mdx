@@ -5,28 +5,28 @@ description: Exact JSON schemas, validation rules, version compatibility, and en
 
 Nanoboard writes two distinct JSON file formats: **whole-workspace backups** for full database snapshots and **per-project task transfers** for portable task interchange. Both formats support optional passphrase encryption using the same AES-256-GCM envelope.
 
-| Format | Scope | Plain output | Encrypted output | File name |
-| --- | --- | --- | --- | --- |
-| **Whole-workspace backup** | All 12 IndexedDB tables | `nanoboard-backup` v1 (minified) | `nanoboard-backup` v2 (minified) | `nanoboard-backup-YYYY-MM-DDTHH-MM.json` |
-| **Per-project task transfer** | Tasks and labels for one project | `{ project, tasks }` (2-space indented) | `nanoboard-task-transfer` v1 (minified) | `<project-slug>-tasks-export.json` |
+| Format                        | Scope                            | Plain output                            | Encrypted output                        | File name                                |
+| ----------------------------- | -------------------------------- | --------------------------------------- | --------------------------------------- | ---------------------------------------- |
+| **Whole-workspace backup**    | All 12 IndexedDB tables          | `nanoboard-backup` v1 (minified)        | `nanoboard-backup` v2 (minified)        | `nanoboard-backup-YYYY-MM-DDTHH-MM.json` |
+| **Per-project task transfer** | Tasks and labels for one project | `{ project, tasks }` (2-space indented) | `nanoboard-task-transfer` v1 (minified) | `<project-slug>-tasks-export.json`       |
 
 Both restore and task import reject files larger than 50 MB.
 
 ## Whole-workspace backup
 
-A whole-workspace backup captures all 12 tables from the `nanoboard` IndexedDB database verbatim so restoring reproduces IDs, task numbers, positions, timestamps, pages, assets, whiteboards, and stickies.
+A whole-workspace backup captures all 12 tables from the `nanoboard` IndexedDB database verbatim so restoring reproduces IDs, task numbers, positions, timestamps, pages, assets, whiteboards, and stickies. See [Backups and encryption](/docs/data-and-privacy/backups-and-encryption) for export and restore steps.
 
 ### Plain backup (version 1)
 
 Plain backups serialize as minified JSON (`JSON.stringify`) with five top-level fields:
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `format` | `"nanoboard-backup"` | Constant format identifier. |
-| `version` | `1` | Plain format version. The unencrypted exporter always writes `1`. |
-| `appVersion` | `string` | Application version from `apps/web/package.json` inlined at build time. |
-| `exportedAt` | `string` | ISO-8601 UTC timestamp of export. |
-| `tables` | `object` | Map of all 12 table arrays in schema order. |
+| Field        | Type                 | Description                                                             |
+| ------------ | -------------------- | ----------------------------------------------------------------------- |
+| `format`     | `"nanoboard-backup"` | Constant format identifier.                                             |
+| `version`    | `1`                  | Plain format version. The unencrypted exporter always writes `1`.       |
+| `appVersion` | `string`             | Application version from `apps/web/package.json` inlined at build time. |
+| `exportedAt` | `string`             | ISO-8601 UTC timestamp of export.                                       |
+| `tables`     | `object`             | Map of all 12 table arrays in schema order.                             |
 
 ```json
 {
@@ -66,20 +66,20 @@ Plain backups serialize as minified JSON (`JSON.stringify`) with five top-level 
 
 The `tables` object lists all 12 tables in schema order:
 
-| Table | Stored records and required fields |
-| --- | --- |
-| `projects` | `id`, `name`, `slug`, `icon`, `position`, `lastTaskNumber`, optional `description`, `createdAt`, `updatedAt`. |
-| `columns` | `id`, `projectId`, `name`, `slug`, `position`, `isFinal`, `createdAt`, `updatedAt`. |
-| `tasks` | `id`, `projectId`, `columnId`, `status`, `title`, `description`, `position`, `number`, `priority`, optional `startDate`, optional `dueDate`, optional `archivedAt`, `createdAt`, `updatedAt`. |
-| `labels` | `id`, `projectId`, `name`, `color`, `createdAt`, `updatedAt`. |
-| `taskLabels` | `taskId`, `labelId`. |
-| `taskResources` | `id`, `taskId`, `resourceType`, `externalId`, `url`, `title` (string or `null`), `createdAt`, `updatedAt`. |
-| `stickies` | `id`, `contentHtml`, `backgroundColor`, `position`, `createdAt`, `updatedAt`. |
-| `whiteboards` | `id`, `projectId`, `elements` (array), `appState` (object), `files` (object), `createdAt`, `updatedAt`. |
-| `whiteboardPreviews` | `projectId`, `dataUrl`, `updatedAt`. |
-| `pages` | `id`, `projectId`, `title`, `logo` (`null`, `{ type: "emoji", value }`, or `{ type: "icon", name, color }`), `isFavorite`, `isLocked`, optional `archivedAt`, `createdAt`, `updatedAt`. |
-| `pageContents` | `pageId`, `projectId`, `contentJson` (TipTap AST object), `contentText` (plain text string). |
-| `pageAssets` | `id`, `pageId`, `projectId`, `name`, `mimeType`, `size`, `dataUrl`, `createdAt`. |
+| Table                | Stored records and required fields                                                                                                                                                            |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `projects`           | `id`, `name`, `slug`, `icon`, `position`, `lastTaskNumber`, optional `description`, `createdAt`, `updatedAt`.                                                                                 |
+| `columns`            | `id`, `projectId`, `name`, `slug`, `position`, `isFinal`, `createdAt`, `updatedAt`.                                                                                                           |
+| `tasks`              | `id`, `projectId`, `columnId`, `status`, `title`, `description`, `position`, `number`, `priority`, optional `startDate`, optional `dueDate`, optional `archivedAt`, `createdAt`, `updatedAt`. |
+| `labels`             | `id`, `projectId`, `name`, `color`, `createdAt`, `updatedAt`.                                                                                                                                 |
+| `taskLabels`         | `taskId`, `labelId`.                                                                                                                                                                          |
+| `taskResources`      | `id`, `taskId`, `resourceType`, `externalId`, `url`, `title` (string or `null`), `createdAt`, `updatedAt`.                                                                                    |
+| `stickies`           | `id`, `contentHtml`, `backgroundColor`, `position`, `createdAt`, `updatedAt`.                                                                                                                 |
+| `whiteboards`        | `id`, `projectId`, `elements` (array), `appState` (object), `files` (object), `createdAt`, `updatedAt`.                                                                                       |
+| `whiteboardPreviews` | `projectId`, `dataUrl`, `updatedAt`.                                                                                                                                                          |
+| `pages`              | `id`, `projectId`, `title`, `logo` (`null`, `{ type: "emoji", value }`, or `{ type: "icon", name, color }`), `isFavorite`, `isLocked`, optional `archivedAt`, `createdAt`, `updatedAt`.       |
+| `pageContents`       | `pageId`, `projectId`, `contentJson` (TipTap AST object), `contentText` (plain text string).                                                                                                  |
+| `pageAssets`         | `id`, `pageId`, `projectId`, `name`, `mimeType`, `size`, `dataUrl`, `createdAt`.                                                                                                              |
 
 In IndexedDB, each `pageAssets` row holds a binary `Blob`. During backup export, Nanoboard replaces `blob` with a base64 `data:<mimeType>;base64,...` string in `dataUrl`. During restore, Nanoboard decodes `dataUrl` back into a binary `Blob`.
 
@@ -128,21 +128,21 @@ To prevent header tampering, Nanoboard binds the header as AES-GCM Additional Au
 
 Both `nanoboard-backup` v2 and `nanoboard-task-transfer` v1 use the same WebCrypto envelope specification:
 
-| Field | Specification |
-| --- | --- |
-| `encryption.algorithm` | `"AES-256-GCM"`. Uses a 256-bit derived key and a 16-byte authentication tag appended to the ciphertext. |
-| `encryption.kdf.name` | `"PBKDF2"`. |
-| `encryption.kdf.hash` | `"SHA-256"`. |
-| `encryption.kdf.iterations` | Writers emit `600000`. Readers accept integer values from `100000` through `6000000`. |
-| `encryption.kdf.salt` | Base64-encoded 16-byte random salt generated per file. |
-| `encryption.iv` | Base64-encoded 12-byte random IV generated per file. |
-| `payload` | Base64-encoded ciphertext plus 16-byte GCM tag (at least 16 decoded bytes) over UTF-8 `JSON.stringify(data)`. |
+| Field                       | Specification                                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `encryption.algorithm`      | `"AES-256-GCM"`. Uses a 256-bit derived key and a 16-byte authentication tag appended to the ciphertext.      |
+| `encryption.kdf.name`       | `"PBKDF2"`.                                                                                                   |
+| `encryption.kdf.hash`       | `"SHA-256"`.                                                                                                  |
+| `encryption.kdf.iterations` | Writers emit `600000`. Readers accept integer values from `100000` through `6000000`.                         |
+| `encryption.kdf.salt`       | Base64-encoded 16-byte random salt generated per file.                                                        |
+| `encryption.iv`             | Base64-encoded 12-byte random IV generated per file.                                                          |
+| `payload`                   | Base64-encoded ciphertext plus 16-byte GCM tag (at least 16 decoded bytes) over UTF-8 `JSON.stringify(data)`. |
 
 Export requires a passphrase of at least 12 characters. The passphrase is encoded verbatim as UTF-8, so leading and trailing whitespace is significant. Wrong passphrases, altered AAD headers, and corrupted or truncated ciphertexts all fail GCM verification with the same error.
 
 ## Per-project task transfer
 
-Task transfer is a portable JSON interchange format for tasks in a single project. It includes tasks and their attached labels only. It excludes columns, task resources, pages, whiteboards, and stickies.
+Task transfer is a portable JSON interchange format for tasks in a single project. It includes tasks and their attached labels only. It excludes columns, task resources, pages, whiteboards, and stickies. See [Task transfer](/docs/data-and-privacy/task-transfer) for export and import steps.
 
 ### Plain task transfer
 
@@ -230,6 +230,17 @@ Encrypted task transfers carry no optional header metadata. The AAD is the UTF-8
 
 Readers accept `version === 1` only. Envelopes with `version > 1` are rejected with an update-first error before prompting for a passphrase, and versions below `1` are rejected as invalid.
 
-## Related reference
+## Related guides
 
-See [Self-hosting](/docs/reference/self-hosting) for static deployment and HTTPS requirements, or review [Core concepts](/docs/getting-started/core-concepts).
+<Cards>
+  <Card
+    title="Backups and encryption"
+    description="Step-by-step instructions for exporting, encrypting, and restoring whole-workspace backups."
+    href="/docs/data-and-privacy/backups-and-encryption"
+  />
+  <Card
+    title="Task transfer"
+    description="Export and append tasks for a single project with per-task validation previews."
+    href="/docs/data-and-privacy/task-transfer"
+  />
+</Cards>

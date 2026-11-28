@@ -58,10 +58,10 @@ The web app (`apps/web`) requires no environment variables for production builds
 
 The documentation and landing site (`apps/site`) reads two optional build-time environment variables:
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `PUBLIC_SITE_URL` | `https://nanoboard.fyi` | Sets the Astro `site` origin, canonical URLs, and sitemap entries. |
-| `PUBLIC_APP_URL` | `https://nanoboard.pages.dev` | Sets the target URL for **Open App** links in the landing page and docs navigation bar. |
+| Variable          | Default                       | Purpose                                                                                 |
+| ----------------- | ----------------------------- | --------------------------------------------------------------------------------------- |
+| `PUBLIC_SITE_URL` | `https://nanoboard.fyi`       | Sets the Astro `site` origin, canonical URLs, and sitemap entries.                      |
+| `PUBLIC_APP_URL`  | `https://nanoboard.pages.dev` | Sets the target URL for **Open App** links in the landing page and docs navigation bar. |
 
 Pass these variables when building `apps/site` so links point to your own hosted domains:
 
@@ -75,9 +75,9 @@ pnpm --filter site build
 
 Run `pnpm build` from the repository root to typecheck and build both apps, or target a single workspace.
 
-| Workspace | Build command | Output directory | Local preview |
-| --- | --- | --- | --- |
-| **Web app** (`apps/web`) | `pnpm --filter web build` | `apps/web/dist` | `pnpm --filter web preview` |
+| Workspace                       | Build command              | Output directory | Local preview                |
+| ------------------------------- | -------------------------- | ---------------- | ---------------------------- |
+| **Web app** (`apps/web`)        | `pnpm --filter web build`  | `apps/web/dist`  | `pnpm --filter web preview`  |
 | **Site and docs** (`apps/site`) | `pnpm --filter site build` | `apps/site/dist` | `pnpm --filter site preview` |
 
 `pnpm --filter web build` runs `tsc` and `vite build`. After building, you can verify initial-load JS and CSS gzip budgets with `pnpm --filter web check:bundle`.
@@ -89,13 +89,15 @@ Run `pnpm build` from the repository root to typecheck and build both apps, or t
 Three host behaviors matter when serving `apps/web/dist`:
 
 - **SPA fallback routing.** The web app uses client-side History API paths such as `/project/<id>/board`, `/whiteboard`, and `/stickies`. Configure your host to return `/index.html` with HTTP status `200` for any path that does not match a static file. The site build (`apps/site/dist`) outputs static HTML files for every route and does not need a rewrite.
-- **HTTPS.** Serve the web app over HTTPS (or `http://localhost` locally). Browsers require a secure context for the offline service worker and WebCrypto (`crypto.subtle`) passphrase encryption. On plain HTTP over a local network, encrypted backup and task-transfer export are disabled.
+- **HTTPS.** Serve the web app over HTTPS (or `http://localhost` locally). Browsers require a secure context for the [offline service worker](/docs/data-and-privacy/offline-pwa) and WebCrypto (`crypto.subtle`) [passphrase encryption](/docs/data-and-privacy/backups-and-encryption). On plain HTTP over a local network, encrypted backup and task-transfer export are disabled.
 - **Cache headers.** `apps/web/public/_headers` configures immutable one-year caching for `/assets/*` and `Cache-Control: no-cache` for `/sw.js` so service worker updates reach users automatically.
 
 <Callout type="info" title="Browser data is bound to the origin">
-  IndexedDB storage is isolated by protocol, host, and port. If you move a
-  self-hosted instance to a different domain, browsers treat it as an empty
-  database. Export a whole-workspace backup before changing origins.
+  [IndexedDB storage](/docs/data-and-privacy/local-storage) is isolated by
+  protocol, host, and port. If you move a self-hosted instance to a different
+  domain, browsers treat it as an empty database. Export a [whole-workspace
+  backup](/docs/data-and-privacy/backups-and-encryption) before changing
+  origins.
 </Callout>
 
 ## Deploy to a static host
@@ -118,6 +120,7 @@ Choose the tab matching your hosting provider.
     ```
 
     Netlify applies `apps/web/public/_headers` automatically.
+
   </Tab>
   <Tab value="GitHub Pages">
     1. Run `pnpm install` and `pnpm --filter web build` (or `pnpm --filter site build`) in a GitHub Actions workflow using Node 24.20 or newer with Corepack enabled.
@@ -140,6 +143,7 @@ Choose the tab matching your hosting provider.
       try_files $uri $uri/ /index.html;
     }
     ```
+
   </Tab>
 </Tabs>
 
