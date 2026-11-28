@@ -1,0 +1,103 @@
+---
+title: Tasks and labels
+description: Create and edit tasks, write Markdown descriptions, organize per-project labels, and link manual URL task resources.
+---
+
+A **task** is a single work item inside a project. Each task receives a sequential number starting at `1` within its project. Nanoboard combines the project key and that number into a derived **task key** such as `WR-1`. Deleting a task never rewinds the project's number counter.
+
+## Create a task
+
+Select the **+** button in any column header on **Board** or **List** to open the **New Task** dialog.
+
+A new task accepts these fields:
+
+- **Task title.** Required, between 3 and 256 characters after trimming.
+- **Description.** Optional rich text stored as Markdown.
+- **Column.** Defaults to the column where you selected **+**, and can be changed before saving.
+- **Priority.** Defaults to **No priority**. Other levels are **Low**, **Medium**, **High**, and **Urgent**.
+- **Start date** and **Due date.** Optional `yyyy-mm-dd` dates. When both dates are set, the start date cannot be later than the due date.
+- **Labels.** Attach existing project labels or create new labels inline.
+
+Check **Create more** if you want the dialog to stay open after saving so you can enter several tasks in a row. If you close the dialog with unsaved changes, Nanoboard asks for confirmation before discarding them.
+
+To submit the dialog from any field, press <Keycap>⌘</Keycap> <Keycap>↵</Keycap> on macOS or <Keycap>Ctrl</Keycap> <Keycap>↵</Keycap> on Windows and Linux.
+
+## Task drawer
+
+Select any task on **Board**, **List**, **Calendar**, **Timeline**, **Archives**, or the **Home** week strip to open the **Task drawer** on the right side of the screen. The URL updates with `?task=<taskId>` while the drawer is open.
+
+The drawer header provides four task actions:
+
+- **Copy link to task.** Copies the current task URL to your clipboard.
+- **Duplicate task.** Creates a new task in the same column with the next sequential task number. Duplicating copies the title, description, priority, start date, and due date. This action is disabled on archived tasks.
+- **Archive task** or **Restore task.** Archives an active task in **Completed**, or restores an archived task back to its column.
+- **Delete task.** Permanently deletes the task, its label assignments, and its task resources after confirmation.
+
+Below the title, the metadata bar edits the task's column, priority, **Start** date, **Due date**, and **Labels**. Active tasks outside **Completed** highlight overdue and due-soon dates.
+
+Archived tasks open in read-only mode. Restore an archived task before editing its fields, duplicating it, or modifying its resources.
+
+## Descriptions and checklists
+
+Task descriptions use a rich-text editor backed by GitHub Flavored Markdown. Changes save automatically, with a status indicator showing saving, saved, or a retry button if a write fails.
+
+Type <Keycap>/</Keycap> on a line to open the slash menu:
+
+| Block type       | Description                            |
+| ---------------- | -------------------------------------- |
+| **Text**         | Plain paragraph                        |
+| **Heading 2**    | Section heading                        |
+| **Bullet list**  | Bulleted list                          |
+| **Task list**    | Interactive checkboxes (`- [ ]`)       |
+| **Ordered list** | Numbered list                          |
+| **Blockquote**   | Quoted text                            |
+| **Code block**   | Monospace code block                   |
+
+Select text inside a description to open the inline formatting menu for **Bold**, **Italic**, **Underline**, **Strikethrough**, **Inline code**, and **Link**. Headings H1 through H3 also work when typed with Markdown `#` prefixes.
+
+When a description contains a **Task list**, Nanoboard counts checked and total checkboxes and displays that progress directly on **Board** cards and **List** rows.
+
+## Per-project labels
+
+**Labels** are colored tags scoped to one project. Label names must be 1 to 60 characters long and unique within the project without regard to letter case.
+
+Nanoboard provides nine label colors:
+
+| Color name     | Token       |
+| -------------- | ----------- |
+| **Stone**      | `gray`      |
+| **Slate**      | `dark-gray` |
+| **Lavender**   | `purple`    |
+| **Sage**       | `teal`      |
+| **Forest**     | `green`     |
+| **Amber**      | `yellow`    |
+| **Terracotta** | `orange`    |
+| **Rose**       | `pink`      |
+| **Crimson**    | `red`       |
+
+You can create, rename, recolor, or delete labels from the label picker in the **New Task** dialog, the **Task drawer**, or the **List** view. Deleting a label removes it from every task in that project.
+
+## Task resources
+
+Use **Resources** at the bottom of the **Task drawer** to attach manual URL links to a task. Select **Add resource**, enter a valid `http://` or `https://` **URL**, and add an optional **Title** up to 200 characters.
+
+<Callout type="info" title="File uploads live on Pages, not tasks">
+  Task resources store manual URL links only. External Markdown images such as
+  `![](https://...)` render read-only in task descriptions, and tasks do not
+  accept binary file uploads. Use **Pages** when you need local image uploads.
+</Callout>
+
+## Related guides
+
+<Cards>
+  <Card
+    title="Board and list"
+    description="Drag tasks across Kanban columns, search and filter the Board, or use inline popovers in List view."
+    href="/docs/work-surfaces/board-and-list"
+  />
+  <Card
+    title="Calendar and timeline"
+    description="View tasks with start and due dates on the month grid or reschedule bars on the Timeline."
+    href="/docs/work-surfaces/calendar-and-timeline"
+  />
+</Cards>

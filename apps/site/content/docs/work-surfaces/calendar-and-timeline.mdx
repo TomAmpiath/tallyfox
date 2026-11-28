@@ -1,0 +1,70 @@
+---
+title: Calendar and timeline
+description: Review scheduled tasks on the month-grid Calendar and reschedule or resize task dates directly on the Timeline.
+---
+
+**Calendar** and **Timeline** show active tasks in a project that have a start date, a due date, or both. Switch to either work surface from the view tabs in the top-right project header. Archived tasks do not appear on either view.
+
+## Calendar
+
+The **Calendar** displays a read-only month grid of scheduled tasks.
+
+- **Navigation.** Use **Previous month**, **Today**, and **Next month** in the toolbar to move between months.
+- **First day of the week.** Columns start on Sunday, Monday, or Saturday based on your preference in **Settings**.
+- **Task bars.** Every active task with a start date, a due date, or both renders as a column-colored bar. A task with only one date appears as a one-day bar. A task with both dates spans inclusively from its start date through its due date across week rows.
+- **Overflow.** Each week shows up to three stacked bars on screens 640 px or wider, and up to two stacked bars on smaller screens. Extra tasks on a day collapse into a `+N more` button that opens a per-day popover.
+
+**Calendar** is read-only. You cannot drag bars on the month grid. Select any task bar to open the **Task drawer** and edit its dates or other details.
+
+## Timeline
+
+The **Timeline** displays scheduled tasks as column-colored bars on a Gantt-style chart with a fixed horizontal scale of **40 px per day**.
+
+- **Axis and navigation.** Month and day headers stay sticky while you scroll. Weekends are shaded, Today is highlighted, and selecting **Today** scrolls horizontally to center on the current date.
+- **Visible window.** The chart covers at least 28 days, from 13 days before Today through 14 days after Today, and expands automatically to include the earliest and latest scheduled tasks in the project.
+- **Row order.** Tasks sort by start date first, then by end date, and then by column position.
+
+<Callout type="warn" title="Undated tasks do not appear on the Timeline">
+  Tasks without a start date or a due date never render on **Timeline** or
+  **Calendar**. When undated active tasks exist in the project, **Timeline**
+  displays a notice showing how many tasks are hidden and provides a **View on
+  the board** link so you can add dates.
+</Callout>
+
+## Edit dates on the Timeline
+
+**Timeline** edits dates only. It never changes a task's title, description, labels, column, or column order.
+
+<Tabs items={["Reschedule", "Resize", "Inspect"]}>
+  <Tab value="Reschedule">
+    Drag the body of a task bar left or right to shift its existing dates by
+    whole days while keeping the same duration.
+  </Tab>
+  <Tab value="Resize">
+    Drag the left edge handle to change the start date, or drag the right edge
+    handle to change the due date. Resizing clamps to a minimum one-day bar so
+    the start date cannot pass the due date. On a single-dated task, dragging
+    the missing edge sets the second date anchored to the existing date.
+  </Tab>
+  <Tab value="Inspect">
+    Select a bar with less than 4 px of pointer movement to open the **Task
+    drawer** and edit any field on the task.
+  </Tab>
+</Tabs>
+
+If a reschedule or resize write fails, Nanoboard reverts the bar to its previous dates and displays an error toast.
+
+## Related guides
+
+<Cards>
+  <Card
+    title="Tasks and labels"
+    description="Learn how start dates, due dates, and the Task drawer work."
+    href="/docs/work-surfaces/tasks-and-labels"
+  />
+  <Card
+    title="Board and list"
+    description="Manage undated tasks alongside scheduled tasks on the Kanban Board or List view."
+    href="/docs/work-surfaces/board-and-list"
+  />
+</Cards>

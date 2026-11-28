@@ -1,0 +1,108 @@
+---
+title: Projects and columns
+description: Create, edit, and delete projects, configure project keys, and understand Nanoboard's five built-in columns.
+---
+
+A **project** is the top-level container in Nanoboard. Each project owns its columns, tasks, labels, task resources, pages, and at most one whiteboard.
+
+Projects appear in the **Projects** list in the sidebar with a completion progress donut, and as cards on the **Home** screen.
+
+## Create a project
+
+<Steps>
+  <Step>
+    ### Open the New project dialog
+
+    In the sidebar, select the **+** button next to **Projects**.
+
+  </Step>
+  <Step>
+    ### Pick an icon and name the project
+
+    Select the icon button to choose from 61 built-in icons, defaulting to `Layout`. Type a **Project name** between 1 and 100 characters.
+
+  </Step>
+  <Step>
+    ### Review the project key
+
+    Nanoboard suggests an uppercase **Key** from the project name. Edit the key if you prefer a different prefix for task keys.
+
+  </Step>
+  <Step>
+    ### Save the project
+
+    Select **Create**. Nanoboard creates the project with five default columns and opens its Kanban board.
+
+  </Step>
+</Steps>
+
+## Project keys
+
+Every project has a **project key**, stored internally as `slug`. Nanoboard combines the project key with each task's sequential number to derive task keys such as `WR-1` or `MA-4`.
+
+A valid project key follows three rules:
+
+- It contains 1 to 5 uppercase ASCII letters and digits.
+- It starts with a letter.
+- It is globally unique across all projects without regard to letter case.
+
+When you type a project name, Nanoboard suggests a key using the initials of multi-word names or the leading letters of a single word. If a name starts with a digit or contains no letters, the suggestion falls back to `PROJ`. While the **Key** field remains untouched, Nanoboard adds a numeric suffix such as `WR2` to avoid a collision with an existing project. If you edit the key manually and pick one that already exists, saving returns an error.
+
+You can change a project key later in **Edit project**. Because task keys are derived on read rather than stored, every task key in that project updates immediately.
+
+## Edit and delete projects
+
+Select the **...** button on a project row in the sidebar to open its project menu:
+
+- **View project.** Opens the project's active view.
+- **Edit project.** Updates the project's **Name**, **Slug**, icon, and optional **Description**.
+- **Export tasks** and **Import tasks.** Exports or imports tasks for that project as JSON.
+- **Archives.** Opens the project's archived tasks list.
+- **Delete project.** Permanently removes the project after confirmation.
+
+<Callout type="warn" title="Deleting a project removes all nested data">
+  Deleting a project runs an atomic transaction that permanently removes the
+  project, its columns, tasks, labels, label assignments, task resources, pages,
+  page contents, page assets, whiteboard, whiteboard preview, and saved
+  per-project board filters. This cannot be undone.
+</Callout>
+
+## Built-in columns
+
+Every new project receives five **columns** in fixed order. Each column has a stable `slug`, a display name, a zero-based `position`, and an `isFinal` flag.
+
+| Column          | Slug          | Position | `isFinal` |
+| --------------- | ------------- | -------- | --------- |
+| **Backlog**     | `backlog`     | `0`      | `false`   |
+| **To Do**       | `to-do`       | `1`      | `false`   |
+| **In Progress** | `in-progress` | `2`      | `false`   |
+| **In Review**   | `in-review`   | `3`      | `false`   |
+| **Completed**   | `done`        | `4`      | `true`    |
+
+Each task stores a `status` field that stays synchronized with its parent column's `slug`.
+
+The `isFinal: true` flag on **Completed** controls three behaviors across the app:
+
+- Tasks in **Completed** count toward the project's completion percentage on **Home** and in the sidebar progress donut.
+- Cards in **Completed** render with muted styling on the **Board** and hide priority badges, labels, due dates, and overdue warnings.
+- Only tasks in **Completed** can be archived.
+
+<Callout type="info" title="Columns are fixed">
+  Nanoboard ships with these five default columns for every project. Creating,
+  renaming, reordering, or deleting columns is not available in the interface.
+</Callout>
+
+## Related guides
+
+<Cards>
+  <Card
+    title="Tasks and labels"
+    description="Create tasks, write Markdown descriptions, organize per-project labels, and attach URL resources."
+    href="/docs/work-surfaces/tasks-and-labels"
+  />
+  <Card
+    title="Board and list"
+    description="Move cards across columns on the Kanban Board or edit fields inline in List view."
+    href="/docs/work-surfaces/board-and-list"
+  />
+</Cards>
