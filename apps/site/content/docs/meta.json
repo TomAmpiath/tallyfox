@@ -1,4 +1,10 @@
 {
   "title": "Documentation",
-  "pages": ["---Get Started---", "index", "...getting-started"]
+  "pages": [
+    "---Get Started---",
+    "index",
+    "...getting-started",
+    "---Data & Privacy---",
+    "...data-and-privacy"
+  ]
 }
