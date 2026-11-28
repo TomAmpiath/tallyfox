@@ -28,37 +28,38 @@ Plain backups serialize as minified JSON (`JSON.stringify`) with five top-level 
 | `exportedAt` | `string`             | ISO-8601 UTC timestamp of export.                                       |
 | `tables`     | `object`             | Map of all 12 table arrays in schema order.                             |
 
+{/* prettier-ignore */}
 ```json
 {
-  "format": "nanoboard-backup",
-  "version": 1,
-  "appVersion": "0.0.0",
-  "exportedAt": "2026-11-28T09:00:00.000Z",
-  "tables": {
-    "projects": [],
-    "columns": [],
-    "tasks": [],
-    "labels": [],
-    "taskLabels": [],
-    "taskResources": [],
-    "stickies": [],
-    "whiteboards": [],
-    "whiteboardPreviews": [],
-    "pages": [],
-    "pageContents": [],
-    "pageAssets": [
-      {
-        "id": "clx9a0b1c000001",
-        "pageId": "clx9a0b1c000002",
-        "projectId": "clx9a0b1c000003",
-        "name": "diagram.webp",
-        "mimeType": "image/webp",
-        "size": 12345,
-        "createdAt": 1700000000000,
-        "dataUrl": "data:image/webp;base64,..."
-      }
-    ]
-  }
+	"format": "nanoboard-backup",
+	"version": 1,
+	"appVersion": "0.0.0",
+	"exportedAt": "2026-11-28T09:00:00.000Z",
+	"tables": {
+		"projects": [],
+		"columns": [],
+		"tasks": [],
+		"labels": [],
+		"taskLabels": [],
+		"taskResources": [],
+		"stickies": [],
+		"whiteboards": [],
+		"whiteboardPreviews": [],
+		"pages": [],
+		"pageContents": [],
+		"pageAssets": [
+			{
+				"id": "clx9a0b1c000001",
+				"pageId": "clx9a0b1c000002",
+				"projectId": "clx9a0b1c000003",
+				"name": "diagram.webp",
+				"mimeType": "image/webp",
+				"size": 12345,
+				"createdAt": 1700000000000,
+				"dataUrl": "data:image/webp;base64,..."
+			}
+		]
+	}
 }
 ```
 
@@ -88,30 +89,31 @@ Before writing to IndexedDB, restore validates every row structurally:
 - `tasks[].priority` must be one of `no-priority`, `low`, `medium`, `high`, or `urgent`.
 - `stickies[].backgroundColor` must be one of `gray`, `peach`, `pink`, `orange`, `green`, `light-blue`, `dark-blue`, or `purple`.
 - `pageAssets[].mimeType` must be one of `image/jpeg`, `image/png`, `image/webp`, or `image/gif`, and `dataUrl` must contain valid base64 matching `mimeType`.
-- `createdAt`, `updatedAt`, and optional `archivedAt` are finite epoch-millisecond numbers. `startDate` and `dueDate` are `YYYY-MM-DD` strings when present.
+- `createdAt`, `updatedAt`, and optional `archivedAt` must be finite epoch-millisecond numbers. Nanoboard writes `startDate` and `dueDate` as `YYYY-MM-DD` strings, and restore validation checks that those fields are strings when present.
 - Missing tables in older backups default to `[]`. Unknown table names are ignored. If a known table exists but is not an array, parsing fails.
 
 ### Encrypted backup (version 2)
 
 Encrypted backups write minified JSON with a plaintext header and an AES-256-GCM ciphertext payload. The encrypted `payload` seals `JSON.stringify(tables)` from version 1.
 
+{/* prettier-ignore */}
 ```json
 {
-  "format": "nanoboard-backup",
-  "version": 2,
-  "appVersion": "0.0.0",
-  "exportedAt": "2026-11-28T09:00:00.000Z",
-  "encryption": {
-    "algorithm": "AES-256-GCM",
-    "kdf": {
-      "name": "PBKDF2",
-      "hash": "SHA-256",
-      "iterations": 600000,
-      "salt": "<base64 16 bytes>"
-    },
-    "iv": "<base64 12 bytes>"
-  },
-  "payload": "<base64 ciphertext + 16-byte GCM tag>"
+	"format": "nanoboard-backup",
+	"version": 2,
+	"appVersion": "0.0.0",
+	"exportedAt": "2026-11-28T09:00:00.000Z",
+	"encryption": {
+		"algorithm": "AES-256-GCM",
+		"kdf": {
+			"name": "PBKDF2",
+			"hash": "SHA-256",
+			"iterations": 600000,
+			"salt": "<base64 16 bytes>"
+		},
+		"iv": "<base64 12 bytes>"
+	},
+	"payload": "<base64 ciphertext + 16-byte GCM tag>"
 }
 ```
 
@@ -148,36 +150,37 @@ Task transfer is a portable JSON interchange format for tasks in a single projec
 
 Plain task transfer exports pretty-printed JSON with two-space indentation:
 
+{/* prettier-ignore */}
 ```json
 {
-  "project": {
-    "name": "Website relaunch",
-    "slug": "WR",
-    "description": "Marketing site rebuild",
-    "exportedAt": "2026-11-28T09:00:00.000Z"
-  },
-  "tasks": [
-    {
-      "title": "Build pricing section",
-      "description": "<p>HTML-rendered description</p>",
-      "status": "in-progress",
-      "priority": "high",
-      "startDate": "2026-11-26T00:00:00.000Z",
-      "dueDate": "2026-11-28T00:00:00.000Z",
-      "userId": null,
-      "archivedAt": null,
-      "labels": [
-        {
-          "name": "feature",
-          "color": "green"
-        }
-      ]
-    }
-  ]
+	"project": {
+		"name": "Website relaunch",
+		"slug": "WR",
+		"description": "Marketing site rebuild",
+		"exportedAt": "2026-11-28T09:00:00.000Z"
+	},
+	"tasks": [
+		{
+			"title": "Build pricing section",
+			"description": "<p>HTML-rendered description</p>",
+			"status": "in-progress",
+			"priority": "high",
+			"startDate": "2026-11-26T00:00:00.000Z",
+			"dueDate": "2026-11-28T00:00:00.000Z",
+			"userId": null,
+			"archivedAt": null,
+			"labels": [
+				{
+					"name": "feature",
+					"color": "green"
+				}
+			]
+		}
+	]
 }
 ```
 
-Export rules:
+Task transfer export applies four rules when writing the file:
 
 - **Included tasks.** Exports both active and archived tasks for the project.
 - **Deterministic task order.** Tasks sort by parent column `position` ascending, then task `position` ascending, then task `number` ascending.
@@ -208,21 +211,22 @@ An empty `tasks` array is rejected before planning. During planning, Nanoboard n
 
 When encrypted with a passphrase, the exact `{ project, tasks }` object is sealed inside the shared envelope as minified JSON:
 
+{/* prettier-ignore */}
 ```json
 {
-  "format": "nanoboard-task-transfer",
-  "version": 1,
-  "encryption": {
-    "algorithm": "AES-256-GCM",
-    "kdf": {
-      "name": "PBKDF2",
-      "hash": "SHA-256",
-      "iterations": 600000,
-      "salt": "<base64 16 bytes>"
-    },
-    "iv": "<base64 12 bytes>"
-  },
-  "payload": "<base64 ciphertext + 16-byte GCM tag>"
+	"format": "nanoboard-task-transfer",
+	"version": 1,
+	"encryption": {
+		"algorithm": "AES-256-GCM",
+		"kdf": {
+			"name": "PBKDF2",
+			"hash": "SHA-256",
+			"iterations": 600000,
+			"salt": "<base64 16 bytes>"
+		},
+		"iv": "<base64 12 bytes>"
+	},
+	"payload": "<base64 ciphertext + 16-byte GCM tag>"
 }
 ```
 
