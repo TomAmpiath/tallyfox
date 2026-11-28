@@ -79,7 +79,7 @@ Every new project receives five **columns** in fixed order. Each column has a st
 | **In Review**   | `in-review`   | `3`      | `false`   |
 | **Completed**   | `done`        | `4`      | `true`    |
 
-Each task stores a `status` field that stays synchronized with its parent column's `slug`.
+Each task's `status` value mirrors its parent column's `slug` and updates automatically when the task moves to another column.
 
 The `isFinal: true` flag on **Completed** controls three behaviors across the app:
 

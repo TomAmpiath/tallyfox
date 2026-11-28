@@ -23,7 +23,7 @@ A whole-workspace backup snapshots all 12 IndexedDB tables into one JSON file. I
   <Step>
     ### Download the backup file
 
-    Select **Export backup** (or **Save unencrypted**). Tallyfox downloads a minified JSON file named `tallyfox-backup-YYYY-MM-DDTHH-MM.json` in your local time and updates the last backup timestamp on the sidebar card.
+    Select **Export backup**, or select **Save unencrypted** if you chose plain JSON. Tallyfox downloads a minified JSON file named `tallyfox-backup-YYYY-MM-DDTHH-MM.json` in your local time and updates the last backup timestamp on the sidebar card.
 
   </Step>
 </Steps>
@@ -92,14 +92,14 @@ Modifying any authenticated header field invalidates the GCM tag and fails decry
   <Step>
     ### Apply the restore
 
-    Select **Restore everything**. Tallyfox validates every row before writing, clears and repopulates all 12 tables in one atomic Dexie transaction, decodes `pageAssets` back to binary blobs, clears cached board filters and whiteboard state, and reloads the app. If any write fails, the transaction rolls back and leaves your current database intact.
+    Select **Restore everything**. Tallyfox validates every row and decodes `pageAssets` back into binary blobs before writing. It clears and repopulates all 12 tables in one atomic Dexie transaction. After the write succeeds, Tallyfox clears cached board filters and whiteboard state, then reloads the app. If any write fails, the transaction rolls back and leaves your current database intact.
 
   </Step>
 </Steps>
 
 ## Version compatibility
 
-Restore accepts `tallyfox-backup` version `1` (plain) and version `2` (encrypted). If a file declares a version newer than `2`, Tallyfox rejects it before prompting for a passphrase and tells you to update the app first.
+Restore accepts plain `tallyfox-backup` version `1` files and encrypted version `2` files. If a file declares a version newer than `2`, Tallyfox rejects it before prompting for a passphrase and tells you to update the app first.
 
 When you restore an older backup that omits newer tables, Tallyfox treats missing tables as empty arrays and ignores unknown table names. For the full JSON schema, row validation rules, and envelope fields, see [Data formats](/docs/reference/data-formats).
 
