@@ -24,6 +24,15 @@ export interface DocsViewProps {
   children?: ReactNode;
 }
 
+function SidebarSectionHeader({ item }: { item: PageTree.Separator }) {
+  return (
+    <p className="mt-4 mb-1.5 inline-flex items-center gap-2 px-2.5 text-xs font-medium text-foreground first:mt-1 empty:mb-0 [&_svg]:size-3.5 [&_svg]:shrink-0">
+      {item.icon}
+      {item.name}
+    </p>
+  );
+}
+
 export function DocsView({
   pathname,
   params,
@@ -37,7 +46,15 @@ export function DocsView({
 }: DocsViewProps) {
   return (
     <Provider pathname={pathname} params={params}>
-      <DocsLayout {...baseOptions()} tree={tree}>
+      <DocsLayout
+        {...baseOptions()}
+        tree={tree}
+        sidebar={{
+          components: {
+            Separator: SidebarSectionHeader,
+          },
+        }}
+      >
         <DocsPage toc={toc} full={full}>
           <DocsTitle>{title}</DocsTitle>
           {description && <DocsDescription>{description}</DocsDescription>}

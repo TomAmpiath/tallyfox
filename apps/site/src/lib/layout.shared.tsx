@@ -1,6 +1,7 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
 import { BrandMark } from "@/components/brand-mark";
 import { siteConfig } from "@/lib/site";
+import { AppWindow, SquareBookmark } from "lucide-react";
 
 function DocsLogo() {
   return (
@@ -20,8 +21,17 @@ export function baseOptions(): BaseLayoutProps {
       url: "/",
     },
     links: [
-      { text: "Docs", url: "/docs" },
-      { text: "Open App", url: siteConfig.appUrl, external: true },
+      {
+        text: "Introduction",
+        url: "/docs",
+        icon: <SquareBookmark />,
+      },
+      {
+        text: "Open App",
+        url: siteConfig.appUrl,
+        external: true,
+        icon: <AppWindow />,
+      },
     ],
     githubUrl: siteConfig.githubUrl,
   };
