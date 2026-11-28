@@ -30,7 +30,7 @@ The drawer header provides four task actions:
 
 - **Copy link to task.** Copies the current task URL to your clipboard.
 - **Duplicate task.** Creates a new task in the same column with the next sequential task number. Duplicating copies the title, description, priority, start date, and due date. This action is disabled on archived tasks.
-- **Archive task** or **Restore task.** Archives an active task in **Completed**, or restores an archived task back to its column.
+- **Archive task** or **Restore task.** Archives an active task in **Completed**, or restores an archived task back to its column. See [Archives](/docs/work-surfaces/archives) for sweep and restore rules.
 - **Delete task.** Permanently deletes the task, its label assignments, and its task resources after confirmation.
 
 Below the title, the metadata bar edits the task's column, priority, **Start** date, **Due date**, and **Labels**. Active tasks outside **Completed** highlight overdue and due-soon dates.
@@ -43,15 +43,15 @@ Task descriptions use a rich-text editor backed by GitHub Flavored Markdown. Cha
 
 Type <Keycap>/</Keycap> on a line to open the slash menu:
 
-| Block type       | Description                            |
-| ---------------- | -------------------------------------- |
-| **Text**         | Plain paragraph                        |
-| **Heading 2**    | Section heading                        |
-| **Bullet list**  | Bulleted list                          |
-| **Task list**    | Interactive checkboxes (`- [ ]`)       |
-| **Ordered list** | Numbered list                          |
-| **Blockquote**   | Quoted text                            |
-| **Code block**   | Monospace code block                   |
+| Block type       | Description                      |
+| ---------------- | -------------------------------- |
+| **Text**         | Plain paragraph                  |
+| **Heading 2**    | Section heading                  |
+| **Bullet list**  | Bulleted list                    |
+| **Task list**    | Interactive checkboxes (`- [ ]`) |
+| **Ordered list** | Numbered list                    |
+| **Blockquote**   | Quoted text                      |
+| **Code block**   | Monospace code block             |
 
 Select text inside a description to open the inline formatting menu for **Bold**, **Italic**, **Underline**, **Strikethrough**, **Inline code**, and **Link**. Headings H1 through H3 also work when typed with Markdown `#` prefixes.
 
@@ -84,7 +84,8 @@ Use **Resources** at the bottom of the **Task drawer** to attach manual URL link
 <Callout type="info" title="File uploads live on Pages, not tasks">
   Task resources store manual URL links only. External Markdown images such as
   `![](https://...)` render read-only in task descriptions, and tasks do not
-  accept binary file uploads. Use **Pages** when you need local image uploads.
+  accept binary file uploads. Use [Pages](/docs/notes-and-canvas/pages) when you
+  need local image uploads.
 </Callout>
 
 ## Related guides
