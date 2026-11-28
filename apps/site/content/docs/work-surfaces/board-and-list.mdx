@@ -1,0 +1,103 @@
+---
+title: Board and list
+description: Work with active tasks on the drag-and-drop Kanban Board or in the collapsible column-grouped List view.
+---
+
+**Board** and **List** display the active tasks of a project. Switch between them using the view tabs in the top-right project header. Archived tasks do not appear on either work surface.
+
+## Compare Board and List
+
+| Capability          | Board                                                 | List                                                     |
+| ------------------- | ----------------------------------------------------- | -------------------------------------------------------- |
+| Layout              | Five horizontal Kanban columns                        | Collapsible vertical groups by column                    |
+| Drag and drop       | Reorder inside columns and move between columns       | Not available                                            |
+| Search and filter   | Title search (<Keycap>/</Keycap>) and filter menu (<Keycap>f</Keycap>) | Not available                                            |
+| Inline quick edits  | Open the Task drawer                                  | Inline popovers for priority, labels, and due date       |
+| Create task         | **+** button in each column header                    | **+** button in each column header                       |
+
+## Board
+
+The **Board** displays all five built-in columns side by side in a horizontally scrollable container.
+
+Each active card outside **Completed** shows:
+
+- The derived task key, such as `WR-1`.
+- The task title, clamped to three lines.
+- Attached project labels.
+- The priority badge.
+- The due date, styled in red when overdue and amber when due soon.
+- Checklist progress (`done/total`) when the description contains a task list.
+
+Cards in **Completed** use muted styling and hide priority badges, labels, due dates, and overdue warnings so unfinished work stands out.
+
+### Drag and drop
+
+Drag cards to reorder them inside a column or move them into a different column. Moving a card to another column updates both its column and its `status` slug atomically.
+
+Drag and drop supports three input methods:
+
+- **Mouse.** Moves activate after dragging 8 px.
+- **Touch.** Press and hold for 250 ms, then drag.
+- **Keyboard.** Focus a card and use standard keyboard drag controls to lift, move, and drop it.
+
+If search or filters hide some cards in a column, dropping a card still calculates its saved order against the full column order so hidden tasks keep their relative positions.
+
+## Search and filter on the Board
+
+Use the Board toolbar to narrow visible cards without modifying any task data.
+
+- **Search.** Select the search input or press <Keycap>/</Keycap> outside text fields, dialogs, and menus. Search runs a case-insensitive substring match against task titles.
+- **Filter.** Select the filter button or press <Keycap>f</Keycap> outside text fields, dialogs, and menus.
+
+The filter menu supports four subjects:
+
+| Subject      | Options                                                                 |
+| ------------ | ----------------------------------------------------------------------- |
+| **Status**   | Any of the five project columns                                         |
+| **Priority** | **No priority**, **Low**, **Medium**, **High**, or **Urgent**           |
+| **Labels**   | Any label defined in the current project                                |
+| **Due date** | **Due this week**, **Due next week**, or **No due date**                |
+
+Week boundaries for **Due this week** and **Due next week** follow your **First day of the week** setting in **Settings**.
+
+Filters follow three combination rules:
+
+1. Multiple values inside the same subject combine with OR.
+2. Different subjects combine with AND, and also combine with AND against active title search.
+3. Every subject supports **Is** and **Is not** negation across its selected values.
+
+Active search terms and filters appear as removable chips below the toolbar alongside a **Clear all** button. While filtering is active, the toolbar shows how many tasks match out of the project total. Board filters persist per project in `localStorage`.
+
+<Callout type="info" title="Search and filter are Board-only">
+  The search input, filter menu, and <Keycap>/</Keycap> and <Keycap>f</Keycap>{" "}
+  shortcuts exist on **Board** only. **List** does not include search,
+  filtering, or drag-and-drop reordering.
+</Callout>
+
+## List
+
+The **List** work surface organizes active tasks into collapsible vertical groups, one per column, ordered by each task's column position. All groups start expanded.
+
+Select a column header to collapse or expand its group. Select the **+** button in any column header to open **New Task** preselected for that column.
+
+Each row gives you compact controls to update common fields inline without opening the Task drawer:
+
+- **Priority popover.** Select the priority icon on the left to switch priority immediately.
+- **Task key, title, and checklist progress.** Select the row to open the **Task drawer**.
+- **Labels popover.** Shows up to two label chips and a `+N` count when more labels are attached. Select the label area to attach, detach, create, rename, or delete labels.
+- **Due date popover.** Displays a relative due date and opens a date picker when selected.
+
+## Related guides
+
+<Cards>
+  <Card
+    title="Calendar and timeline"
+    description="See scheduled tasks on a month grid or drag bars to edit dates on the Timeline."
+    href="/docs/work-surfaces/calendar-and-timeline"
+  />
+  <Card
+    title="Archives"
+    description="Sweep completed tasks off your active Board and List views without losing history."
+    href="/docs/work-surfaces/archives"
+  />
+</Cards>
