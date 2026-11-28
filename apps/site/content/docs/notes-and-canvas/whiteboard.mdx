@@ -1,0 +1,65 @@
+---
+title: Whiteboard & Gallery
+description: Sketch diagrams on one Excalidraw canvas per project with automatic local saves and browse active boards in the Whiteboard gallery.
+---
+
+Each project has one freeform **Whiteboard** powered by Excalidraw. Open **Whiteboard** from a project's breadcrumb menu to draw diagrams, wireframes, or flows, and use the global **Whiteboard** link in the sidebar to browse every active canvas.
+
+## One whiteboard per project
+
+Nanoboard stores at most one whiteboard per project in the `whiteboards` table. The row is created lazily on your first save, so projects with an unused canvas add no whiteboard data to IndexedDB.
+
+The canvas stays synced with your Nanoboard preferences:
+
+- **Theme.** Excalidraw switches between light and dark mode automatically when you change Nanoboard's theme.
+- **Language.** Canvas menus and labels follow your Nanoboard language setting (`en-US` or `fr-FR`).
+- **Fullscreen.** Select **Enter fullscreen** in the top-right corner of the canvas to expand only the whiteboard container. Select **Exit fullscreen** to return to the project layout.
+- **Excalidraw main menu.** Use the menu in the top-left corner of the canvas to **Load scene**, **Export**, **Save as image**, **Search**, open **Help**, **Clear canvas**, or **Change canvas background**.
+
+## Automatic saving and the scene triple
+
+Edits auto-save after a 500 ms pause. Pending changes also flush immediately when you leave the view, switch to another browser tab, or close the page.
+
+Every save writes the **scene triple** atomically into a single `whiteboards` row:
+
+- **Elements.** Only live, non-deleted canvas elements are persisted.
+- **App state.** Only durable canvas preferences are kept, including tool defaults, zoom, scroll position, grid state, canvas background, and export settings. Transient cursor and selection state is excluded.
+- **Files.** Embedded image data is pruned to the `fileId` entries still referenced by live elements.
+
+Writing all three parts in one row guarantees that saved elements never reference missing image files.
+
+## Whiteboard gallery
+
+Select **Whiteboard** at the top of the sidebar to open the global **Whiteboard gallery** (`/whiteboard`). The gallery lists every project whose saved whiteboard contains at least one non-deleted element, sorted by most recently modified first.
+
+Select any card in the gallery to open that project's whiteboard directly.
+
+The gallery reads only the lightweight `whiteboardPreviews` table, which stores each project's ID, thumbnail `dataUrl`, and `updatedAt` timestamp. It never reads multi-megabyte `whiteboards` rows and never loads the Excalidraw JavaScript bundle.
+
+Preview rows stay in sync with your canvases automatically:
+
+- Saving a whiteboard with at least one live element creates or updates that project's preview thumbnail.
+- Emptying a whiteboard or deleting every element removes its preview row, so the project leaves the gallery.
+- Deleting a project removes both its `whiteboards` row and its `whiteboardPreviews` row in the same transaction.
+
+<Callout type="info" title="Open a whiteboard once before going offline">
+  Because the Excalidraw bundle is larger than Nanoboard's 400 kB install-time
+  cache limit, your browser downloads and caches it on your first online visit
+  to a whiteboard. Open any project whiteboard once while online if you plan to
+  draw offline later.
+</Callout>
+
+## Next steps
+
+<Cards>
+  <Card
+    title="Pages"
+    description="Write per-project rich-text documents with local binary images and Markdown export."
+    href="/docs/notes-and-canvas/pages"
+  />
+  <Card
+    title="Stickies"
+    description="Capture global scratch notes from the Stickies page or the floating action bar."
+    href="/docs/notes-and-canvas/stickies"
+  />
+</Cards>
