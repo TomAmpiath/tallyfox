@@ -54,33 +54,33 @@ Nanoboard separates task work surfaces from project documents and global views.
   <Tab value="Work surfaces">
     Four views read and edit the same project tasks:
 
-    - **Board.** Horizontal Kanban columns with drag-and-drop reordering, title search via <Keycap>/</Keycap>, and multi-subject filtering via <Keycap>f</Keycap>.
-    - **List.** Collapsible sections grouped by column with inline popovers for priority, labels, and due date.
-    - **Calendar.** Read-only month grid of active tasks that have a start date, a due date, or both.
-    - **Timeline.** Gantt-style chart on a fixed 40 px per day axis. Drag bars to reschedule or resize dates directly. Tasks without dates do not appear on the Timeline.
+    - **[Board](/docs/work-surfaces/board-and-list).** Horizontal Kanban columns with drag-and-drop reordering, title search via <Keycap>/</Keycap>, and multi-subject filtering via <Keycap>f</Keycap>.
+    - **[List](/docs/work-surfaces/board-and-list).** Collapsible sections grouped by column with inline popovers for priority, labels, and due date.
+    - **[Calendar](/docs/work-surfaces/calendar-and-timeline).** Read-only month grid of active tasks that have a start date, a due date, or both.
+    - **[Timeline](/docs/work-surfaces/calendar-and-timeline).** Gantt-style chart on a fixed 40 px per day axis. Drag bars to reschedule or resize dates directly. Tasks without dates do not appear on the Timeline.
 
   </Tab>
   <Tab value="Project spaces">
     Three additional spaces live inside each project's breadcrumb menu:
 
-    - **Pages.** Per-project rich-text documents backed by TipTap, with local binary image assets, outlines, favorites, locking, and Markdown export.
-    - **Whiteboard.** One Excalidraw canvas per project that saves its elements, sanitized canvas state, and referenced image files automatically.
-    - **Archives.** Reverse-chronological list of soft-archived tasks for that project, with in-place restore and permanent delete.
+    - **[Pages](/docs/notes-and-canvas/pages).** Per-project rich-text documents backed by TipTap, with local binary image assets, outlines, favorites, locking, and Markdown export.
+    - **[Whiteboard](/docs/notes-and-canvas/whiteboard).** One Excalidraw canvas per project that saves its elements, sanitized canvas state, and referenced image files automatically.
+    - **[Archives](/docs/work-surfaces/archives).** Reverse-chronological list of soft-archived tasks for that project, with in-place restore and permanent delete.
 
   </Tab>
   <Tab value="Global spaces">
     Three views span the whole browser database from the top of the sidebar:
 
     - **Home.** Daily greeting, seven-day week strip of due tasks across all projects, and a grid of project progress cards.
-    - **Stickies.** Global, project-independent scratch notes available on the **Stickies** page and from the floating action bar.
-    - **Whiteboard gallery.** Index of every project whose whiteboard has at least one element. It loads lightweight preview thumbnails without loading Excalidraw.
+    - **[Stickies](/docs/notes-and-canvas/stickies).** Global, project-independent scratch notes available on the **Stickies** page and from the floating action bar.
+    - **[Whiteboard gallery](/docs/notes-and-canvas/whiteboard).** Index of every project whose whiteboard has at least one element. It loads lightweight preview thumbnails without loading Excalidraw.
 
   </Tab>
 </Tabs>
 
 ## Browser-local storage
 
-Nanoboard has no backend, no user accounts, and no network sync. All persistent records live in one IndexedDB database named `nanoboard` managed through Dexie across 12 tables: `projects`, `columns`, `tasks`, `labels`, `taskLabels`, `taskResources`, `stickies`, `whiteboards`, `whiteboardPreviews`, `pages`, `pageContents`, and `pageAssets`.
+Nanoboard has no backend, no user accounts, and no network sync. All persistent records live in one IndexedDB database named `nanoboard` managed through Dexie across 12 tables: `projects`, `columns`, `tasks`, `labels`, `taskLabels`, `taskResources`, `stickies`, `whiteboards`, `whiteboardPreviews`, `pages`, `pageContents`, and `pageAssets`. See [Local storage](/docs/data-and-privacy/local-storage) for storage warnings and browser retention rules.
 
 Small preferences such as theme, language, first day of the week, last backup timestamp, and per-project board filters live in `localStorage`.
 
@@ -92,12 +92,24 @@ Small preferences such as theme, language, first day of the week, last backup ti
     initial seeded rows.
   </Accordion>
   <Accordion title="How do I move data to another browser or device?">
-    Nanoboard does not sync across devices. Export a whole-workspace JSON backup
-    from **Settings** or the sidebar **Local data** card, transfer the file to
-    your other browser, and restore it there.
+    Nanoboard does not sync across devices. Export a [whole-workspace JSON
+    backup](/docs/data-and-privacy/backups-and-encryption) from **Settings** or
+    the sidebar **Local data** card, transfer the file to your other browser,
+    and restore it there.
   </Accordion>
 </Accordions>
 
-## Next step
+## Next steps
 
-Try creating a project and adding your first task in the [Quickstart](/docs/getting-started/quickstart).
+<Cards>
+  <Card
+    title="Projects and columns"
+    description="Create projects, configure project keys, and review the five fixed columns."
+    href="/docs/work-surfaces/projects-and-columns"
+  />
+  <Card
+    title="Local storage"
+    description="Review all 12 IndexedDB tables, storage warning thresholds, and browser isolation rules."
+    href="/docs/data-and-privacy/local-storage"
+  />
+</Cards>

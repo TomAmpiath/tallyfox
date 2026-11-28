@@ -9,22 +9,22 @@ Nanoboard stores all data inside your browser. There is no server, no user accou
 
 All persistent records live in one IndexedDB database named `nanoboard`, managed through Dexie at schema version `8`. The database has 12 tables:
 
-| Table                | What it stores                                                             |
-| -------------------- | -------------------------------------------------------------------------- |
-| `projects`           | Project names, project keys, icons, descriptions, and task counters        |
-| `columns`            | The five default columns for each project                                  |
-| `tasks`              | Active and archived tasks, Markdown descriptions, priorities, and dates    |
-| `labels`             | Per-project colored labels                                                 |
-| `taskLabels`         | Links connecting tasks and labels                                          |
-| `taskResources`      | Manual URL links attached to tasks                                         |
-| `stickies`           | Global, project-independent scratch notes                                  |
-| `whiteboards`        | Full Excalidraw scenes (`elements`, sanitized `appState`, and `files`)     |
-| `whiteboardPreviews` | Thumbnail previews shown in the Whiteboard gallery                         |
-| `pages`              | Page metadata, favorites, lock state, and archive timestamps               |
-| `pageContents`       | TipTap document AST (`contentJson`) and plain text (`contentText`)         |
-| `pageAssets`         | Local binary image blobs uploaded to pages                                 |
+| Table                | What it stores                                                          |
+| -------------------- | ----------------------------------------------------------------------- |
+| `projects`           | Project names, project keys, icons, descriptions, and task counters     |
+| `columns`            | The five default columns for each project                               |
+| `tasks`              | Active and archived tasks, Markdown descriptions, priorities, and dates |
+| `labels`             | Per-project colored labels                                              |
+| `taskLabels`         | Links connecting tasks and labels                                       |
+| `taskResources`      | Manual URL links attached to tasks                                      |
+| `stickies`           | Global, project-independent scratch notes                               |
+| `whiteboards`        | Full Excalidraw scenes (`elements`, sanitized `appState`, and `files`)  |
+| `whiteboardPreviews` | Thumbnail previews shown in the Whiteboard gallery                      |
+| `pages`              | Page metadata, favorites, lock state, and archive timestamps            |
+| `pageContents`       | TipTap document AST (`contentJson`) and plain text (`contentText`)      |
+| `pageAssets`         | Local binary image blobs uploaded to pages                              |
 
-Small interface preferences live in `localStorage` instead of IndexedDB. These include theme (`nanoboard-theme`), language (`nanoboard-locale`), first day of the week (`nanoboard:week-starts-on`), last backup timestamp (`nanoboard-backup-status`), per-project board filters, and Pages layout preferences.
+Small interface preferences live in `localStorage` instead of IndexedDB. Stored preferences include theme (`nanoboard-theme`), language (`nanoboard-locale`), first day of the week (`nanoboard:week-starts-on`), last backup timestamp (`nanoboard-backup-status`), per-project board filters, and Pages layout preferences.
 
 ## How the sidebar storage status card works
 
@@ -37,13 +37,13 @@ Nanoboard reads storage usage from `navigator.storage.estimate()`:
 
 When local data crosses a risk threshold, the card switches to an amber warning state and changes its label to **Back up local data**:
 
-| Warning trigger       | Threshold                                                                    |
-| --------------------- | ---------------------------------------------------------------------------- |
-| **Quota pressure**    | Reported storage reaches 75 percent or more of the browser's reported quota  |
-| **Unbacked-up size**  | Stored data reaches 1 MB (`1,048,576` bytes) or more with no backup yet      |
-| **Stale backup**      | At least 14 days have passed since your last whole-workspace backup          |
+| Warning trigger      | Threshold                                                                   |
+| -------------------- | --------------------------------------------------------------------------- |
+| **Quota pressure**   | Reported storage reaches 75 percent or more of the browser's reported quota |
+| **Unbacked-up size** | Stored data reaches 1 MB (`1,048,576` bytes) or more with no backup yet     |
+| **Stale backup**     | At least 14 days have passed since your last whole-workspace backup         |
 
-Fresh and demo databases stay below 1 MB, so new setups do not trigger a warning immediately. Only whole-workspace backup downloads update the last backup timestamp. Exporting tasks for a single project does not reset this timer.
+Fresh and demo databases stay below 1 MB, so new setups do not trigger a warning immediately. Only [whole-workspace backup](/docs/data-and-privacy/backups-and-encryption) downloads update the last backup timestamp. Exporting tasks for a single project with [task transfer](/docs/data-and-privacy/task-transfer) does not reset this timer.
 
 ## Browser isolation and data loss risks
 

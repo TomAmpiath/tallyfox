@@ -3,7 +3,7 @@ title: Backups and encryption
 description: Export whole-workspace JSON snapshots, protect backups with AES-256-GCM passphrase encryption, and restore data safely.
 ---
 
-A whole-workspace backup snapshots all 12 IndexedDB tables into one JSON file. It includes every project, column, task, label, task link, page, local page image asset, whiteboard, and sticky note. Use whole-workspace backups to keep offline copies or move your data to another browser or device.
+A whole-workspace backup snapshots all 12 IndexedDB tables into one JSON file. It includes every project, column, task, label, task resource, page, local page image asset, whiteboard, and sticky note. Use whole-workspace backups to keep offline copies or move your data to another browser or device.
 
 ## Export a whole-workspace backup
 
@@ -34,13 +34,13 @@ Passphrase encryption requires the browser WebCrypto API (`crypto.subtle`), whic
 
 Plain backups use format `nanoboard-backup` version `1` and store all 12 tables verbatim, with binary `pageAssets` encoded as base64 data URLs. Encrypted backups use format `nanoboard-backup` version `2` and encrypt the exact `tables` payload inside an authenticated JSON envelope.
 
-| Property                         | Value                                                                                                         |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **Cipher**                       | `AES-256-GCM` with a 256-bit key and a 16-byte authentication tag                                             |
-| **Key derivation**               | `PBKDF2` with `HMAC-SHA-256` and `600,000` iterations on export (restore accepts `100,000` to `6,000,000`)    |
-| **Per-file salt and IV**         | Random 16-byte salt and random 12-byte IV per file, stored as base64 in the envelope header                   |
-| **Additional Authenticated Data** | Plaintext header (`format`, `version`, and optional `appVersion` and `exportedAt`) bound in fixed key order  |
-| **Passphrase rules**             | Minimum 12 characters, used verbatim including leading and trailing spaces                                    |
+| Property                          | Value                                                                                                       |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Cipher**                        | `AES-256-GCM` with a 256-bit key and a 16-byte authentication tag                                           |
+| **Key derivation**                | `PBKDF2` with `HMAC-SHA-256` and `600,000` iterations on export (restore accepts `100,000` to `6,000,000`)  |
+| **Per-file salt and IV**          | Random 16-byte salt and random 12-byte IV per file, stored as base64 in the envelope header                 |
+| **Additional Authenticated Data** | Plaintext header (`format`, `version`, and optional `appVersion` and `exportedAt`) bound in fixed key order |
+| **Passphrase rules**              | Minimum 12 characters, used verbatim including leading and trailing spaces                                  |
 
 Modifying any authenticated header field invalidates the GCM tag and fails decryption. Nanoboard never saves, logs, or embeds your passphrase in a filename, and clears it from memory as soon as the dialog closes.
 
@@ -101,7 +101,7 @@ Modifying any authenticated header field invalidates the GCM tag and fails decry
 
 Restore accepts `nanoboard-backup` version `1` (plain) and version `2` (encrypted). If a file declares a version newer than `2`, Nanoboard rejects it before prompting for a passphrase and tells you to update the app first.
 
-When you restore an older backup that omits newer tables, Nanoboard treats missing tables as empty arrays and ignores unknown table names.
+When you restore an older backup that omits newer tables, Nanoboard treats missing tables as empty arrays and ignores unknown table names. For the full JSON schema, row validation rules, and envelope fields, see [Data formats](/docs/reference/data-formats).
 
 ## Next steps
 
@@ -112,8 +112,8 @@ When you restore an older backup that omits newer tables, Nanoboard treats missi
     href="/docs/data-and-privacy/task-transfer"
   />
   <Card
-    title="Local storage"
-    description="Review the 12 IndexedDB tables, storage status thresholds, and browser eviction risks."
-    href="/docs/data-and-privacy/local-storage"
+    title="Data formats"
+    description="Inspect exact JSON schemas, validation rules, and encryption envelopes for backups and task transfers."
+    href="/docs/reference/data-formats"
   />
 </Cards>

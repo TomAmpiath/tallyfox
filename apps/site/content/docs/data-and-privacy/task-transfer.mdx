@@ -9,13 +9,13 @@ Task transfer exports or imports tasks for a single project using Nanoboard's po
 
 Do not use task transfer as a full backup. It transfers only tasks and their labels for one project, and importing appends new tasks instead of replacing your database.
 
-| Aspect              | Whole-workspace backup                                                     | Task transfer                                                                  |
-| ------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| **Scope**           | All 12 tables across every project and global stickies                     | Tasks and labels for one project                                               |
-| **Import behavior** | Replaces all local data after a preview                                    | Appends new tasks without overwriting existing rows                            |
-| **Included**        | Projects, columns, tasks, labels, task links, pages, assets, whiteboards, and stickies | Project header metadata, active and archived tasks, and task labels            |
-| **Excluded**        | Browser `localStorage` preferences                                         | Column definitions, task resources, pages, whiteboards, and stickies           |
-| **Filename**        | `nanoboard-backup-YYYY-MM-DDTHH-MM.json`                                   | `<project-slug>-tasks-export.json`                                             |
+| Aspect              | Whole-workspace backup                                                                     | Task transfer                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| **Scope**           | All 12 tables across every project and global stickies                                     | Tasks and labels for one project                                     |
+| **Import behavior** | Replaces all local data after a preview                                                    | Appends new tasks without overwriting existing rows                  |
+| **Included**        | Projects, columns, tasks, labels, task resources, pages, assets, whiteboards, and stickies | Project header metadata, active and archived tasks, and task labels  |
+| **Excluded**        | Browser `localStorage` preferences                                                         | Column definitions, task resources, pages, whiteboards, and stickies |
+| **Filename**        | `nanoboard-backup-YYYY-MM-DDTHH-MM.json`                                                   | `<project-slug>-tasks-export.json`                                   |
 
 To save everything in your browser database, use [Backups and encryption](/docs/data-and-privacy/backups-and-encryption).
 
@@ -143,21 +143,21 @@ Nanoboard accepts three plain JSON layouts on import:
 
 Nanoboard normalizes incoming task fields during import planning and records a warning whenever it adjusts or drops a value:
 
-| Field                     | Normalization rule                                                                                                                                    |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`                   | Missing, blank, or non-string titles become `Untitled task` with a warning. Titles longer than 256 characters are truncated with a warning.           |
-| `description`             | HTML-like text converts to Markdown. Plain text and Markdown strings are normalized directly.                                                         |
-| `status`                  | Resolved by exact column `slug`, then case-insensitive `slug`, then case-insensitive column name. Unmatched values fall back to the first column with a warning. |
-| `priority`                | Accepts `no-priority`, `low`, `medium`, `high`, or `urgent`. Unknown values map to `no-priority` with a warning.                                      |
-| `startDate` and `dueDate` | Accepts `YYYY-MM-DD` or ISO datetime strings. Invalid dates are ignored with a warning. If `startDate` is after `dueDate`, `startDate` is dropped with a warning. |
-| `archivedAt`              | Valid ISO timestamps are saved directly on the task so archived state round-trips even outside a final column. Invalid values are ignored with a warning. |
+| Field                     | Normalization rule                                                                                                                                                                                                                      |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`                   | Missing, blank, or non-string titles become `Untitled task` with a warning. Titles longer than 256 characters are truncated with a warning.                                                                                             |
+| `description`             | HTML-like text converts to Markdown. Plain text and Markdown strings are normalized directly.                                                                                                                                           |
+| `status`                  | Resolved by exact column `slug`, then case-insensitive `slug`, then case-insensitive column name. Unmatched values fall back to the first column with a warning.                                                                        |
+| `priority`                | Accepts `no-priority`, `low`, `medium`, `high`, or `urgent`. Unknown values map to `no-priority` with a warning.                                                                                                                        |
+| `startDate` and `dueDate` | Accepts `YYYY-MM-DD` or ISO datetime strings. Invalid dates are ignored with a warning. If `startDate` is after `dueDate`, `startDate` is dropped with a warning.                                                                       |
+| `archivedAt`              | Valid ISO timestamps are saved directly on the task so archived state round-trips even outside a final column. Invalid values are ignored with a warning.                                                                               |
 | `labels`                  | Matched case-insensitively by name to existing project labels, keeping the existing color. Missing labels are created automatically. Names over 60 characters are truncated, and unsupported colors fall back to `gray` with a warning. |
 
 ## Encrypted task transfer files
 
 Encrypted exports seal the `{ project, tasks }` object inside `format: "nanoboard-task-transfer"` version `1` using `AES-256-GCM`, `PBKDF2-HMAC-SHA-256` (`600,000` iterations), a random 16-byte salt, a random 12-byte IV, and the header `{"format":"nanoboard-task-transfer","version":1}` as Additional Authenticated Data.
 
-Importer version checks accept only version `1` for encrypted envelopes and reject newer versions with a prompt to update Nanoboard. Passphrases cannot be recovered if lost, and a wrong passphrase returns the same error as a damaged file.
+Importer version checks accept only version `1` for encrypted envelopes and reject newer versions with a prompt to update Nanoboard. Passphrases cannot be recovered if lost, and a wrong passphrase returns the same error as a damaged file. See [Data formats](/docs/reference/data-formats) for the complete task-transfer JSON schema and envelope fields.
 
 ## Next steps
 
@@ -168,8 +168,8 @@ Importer version checks accept only version `1` for encrypted envelopes and reje
     href="/docs/data-and-privacy/backups-and-encryption"
   />
   <Card
-    title="Core concepts"
-    description="Review Nanoboard's fixed columns, derived task keys, and project model."
-    href="/docs/getting-started/core-concepts"
+    title="Data formats"
+    description="Inspect exact JSON schemas, normalization rules, and encrypted envelope fields."
+    href="/docs/reference/data-formats"
   />
 </Cards>

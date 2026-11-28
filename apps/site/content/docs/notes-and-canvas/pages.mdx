@@ -67,8 +67,11 @@ You can insert images by uploading a local file or by pasting an external `http`
   lightweight metadata, `pageContents` stores the TipTap JSON document and plain
   text, and `pageAssets` stores binary image blobs referenced by `assetId`.
   Opening the page list or breadcrumb switcher never loads full document bodies
-  or image binaries.
+  or image binaries. All three tables are included in [whole-workspace
+  backups](/docs/data-and-privacy/backups-and-encryption).
 </Callout>
+
+Because the Pages editor chunk exceeds the 400 kB install-time cache limit, open one page while online before working offline. See [Offline and PWA](/docs/data-and-privacy/offline-pwa) for caching details, and [Preferences and shortcuts](/docs/reference/preferences-and-shortcuts) for all editor keyboard shortcuts.
 
 ## Favorites, lock mode, and archiving
 
@@ -97,7 +100,7 @@ Open **Page options** in any page to export its content as GitHub Flavored Markd
 
 <Cards>
   <Card
-    title="Whiteboard & Gallery"
+    title="Whiteboard and gallery"
     description="Sketch diagrams on one Excalidraw canvas per project and browse active boards."
     href="/docs/notes-and-canvas/whiteboard"
   />
