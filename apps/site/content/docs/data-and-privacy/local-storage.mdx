@@ -1,0 +1,76 @@
+---
+title: Local storage
+description: How Nanoboard stores data in browser IndexedDB, how the storage status card warns you, and how browser storage limits work.
+---
+
+Nanoboard stores all data inside your browser. There is no server, no user account, no telemetry, and no background sync.
+
+## Where your data lives
+
+All persistent records live in one IndexedDB database named `nanoboard`, managed through Dexie at schema version `8`. The database has 12 tables:
+
+| Table                | What it stores                                                             |
+| -------------------- | -------------------------------------------------------------------------- |
+| `projects`           | Project names, project keys, icons, descriptions, and task counters        |
+| `columns`            | The five default columns for each project                                  |
+| `tasks`              | Active and archived tasks, Markdown descriptions, priorities, and dates    |
+| `labels`             | Per-project colored labels                                                 |
+| `taskLabels`         | Links connecting tasks and labels                                          |
+| `taskResources`      | Manual URL links attached to tasks                                         |
+| `stickies`           | Global, project-independent scratch notes                                  |
+| `whiteboards`        | Full Excalidraw scenes (`elements`, sanitized `appState`, and `files`)     |
+| `whiteboardPreviews` | Thumbnail previews shown in the Whiteboard gallery                         |
+| `pages`              | Page metadata, favorites, lock state, and archive timestamps               |
+| `pageContents`       | TipTap document AST (`contentJson`) and plain text (`contentText`)         |
+| `pageAssets`         | Local binary image blobs uploaded to pages                                 |
+
+Small interface preferences live in `localStorage` instead of IndexedDB. These include theme (`nanoboard-theme`), language (`nanoboard-locale`), first day of the week (`nanoboard:week-starts-on`), last backup timestamp (`nanoboard-backup-status`), per-project board filters, and Pages layout preferences.
+
+## How the sidebar storage status card works
+
+At the bottom of the sidebar, the **Local data** card shows your estimated storage size and how long ago you downloaded a whole-workspace backup. Before your first backup, it reads **Not backed up yet**. Select the card at any time to open the **Export backup** dialog.
+
+Nanoboard reads storage usage from `navigator.storage.estimate()`:
+
+- On Chromium browsers, Nanoboard reads `usageDetails.indexedDB` so the displayed size reflects the database alone without Progressive Web App caches.
+- On Safari and Firefox, Nanoboard falls back to total origin usage and prefixes the value with `~` (for example, `~4.2 MB`) to show that the figure is approximate.
+
+When local data crosses a risk threshold, the card switches to an amber warning state and changes its label to **Back up local data**:
+
+| Warning trigger       | Threshold                                                                    |
+| --------------------- | ---------------------------------------------------------------------------- |
+| **Quota pressure**    | Reported storage reaches 75 percent or more of the browser's reported quota  |
+| **Unbacked-up size**  | Stored data reaches 1 MB (`1,048,576` bytes) or more with no backup yet      |
+| **Stale backup**      | At least 14 days have passed since your last whole-workspace backup          |
+
+Fresh and demo databases stay below 1 MB, so new setups do not trigger a warning immediately. Only whole-workspace backup downloads update the last backup timestamp. Exporting tasks for a single project does not reset this timer.
+
+## Browser isolation and data loss risks
+
+<Callout type="warn" title="Your browser profile is the only copy">
+  IndexedDB storage is isolated per browser, per user profile, and per site
+  origin (protocol, domain, and port). Opening Nanoboard in another browser,
+  profile, or domain starts with a separate empty database.
+</Callout>
+
+Your browser can delete local data permanently in four common situations:
+
+- **Clearing site data or cookies.** Deleting site storage for the Nanoboard origin wipes the IndexedDB database immediately.
+- **Private or incognito windows.** Browsers discard IndexedDB data when the private session ends.
+- **Low disk space eviction.** Under storage pressure, browsers may evict origin data without asking.
+- **Changing browsers or devices.** Projects do not follow you to another browser installation or computer unless you export and restore a backup file.
+
+## Next steps
+
+<Cards>
+  <Card
+    title="Backups and encryption"
+    description="Export all 12 tables as a plain or passphrase-encrypted JSON backup and restore data safely."
+    href="/docs/data-and-privacy/backups-and-encryption"
+  />
+  <Card
+    title="Offline and PWA"
+    description="Install Nanoboard as a Progressive Web App and prepare heavy views for offline use."
+    href="/docs/data-and-privacy/offline-pwa"
+  />
+</Cards>
