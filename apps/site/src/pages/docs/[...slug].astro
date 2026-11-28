@@ -20,6 +20,7 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { page } = Astro.props;
 const { body: Content, toc } = await page.data.load();
+const editUrl = `${siteConfig.githubUrl}/edit/main/apps/site/content/docs/${page.path}`;
 ---
 
 <BaseLayout
@@ -35,6 +36,7 @@ const { body: Content, toc } = await page.data.load();
     description={page.data.description}
     toc={toc}
     full={page.data.full}
+    editUrl={editUrl}
   >
     <Content />
   </DocsView>
