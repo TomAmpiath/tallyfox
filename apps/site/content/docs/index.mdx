@@ -1,14 +1,46 @@
 ---
 title: Introduction
-description: Get started with Nanoboard, a minimalist local-first space for your tasks.
+description: Nanoboard is a local-first task manager stored in your browser with no server or user account.
 ---
 
-## What is Nanoboard?
+Nanoboard is a local-first task manager that runs entirely in your browser. It puts a Kanban board, list view, calendar, timeline, rich-text pages, an Excalidraw whiteboard, and sticky notes in one app.
 
-Nanoboard is a minimalist, local-first space for organizing your tasks — combining a Kanban board, list view, calendar, timeline, Excalidraw whiteboard, rich-text pages, and sticky notes.
+## Local-first by design
 
-Everything lives in your browser's IndexedDB. There is no server, no account to create, and it works offline as an installable PWA.
+All project data lives in an IndexedDB database named `nanoboard` inside your browser. There is no server, no account to create, and no background cloud sync.
 
-## Next steps
+Nanoboard installs as a Progressive Web App and works offline. You can export your entire database as a plain or passphrase-encrypted JSON backup whenever you want a copy or need to move to another device.
 
-This documentation scaffold is powered by `@fumadocs/astro` and builds to static HTML with client-side search. Add more `.mdx` files under `apps/site/content/docs/` as you expand the docs.
+<Callout type="info" title="Your browser is the database">
+  Data stays inside the current browser profile and site origin. Clearing site
+  data, using a private window, or letting the browser evict storage removes
+  local projects unless you exported a backup first.
+</Callout>
+
+## What Nanoboard includes
+
+Nanoboard combines task tracking, writing, and visual planning in six parts:
+
+- **Task views.** View the same project tasks as a Board, a grouped List, a month-grid Calendar, or a Gantt-style Timeline.
+- **Pages.** Write per-project rich-text documents with headings, checklists, tables, syntax-highlighted code blocks, callouts, and local images.
+- **Whiteboard.** Draw diagrams on one Excalidraw canvas per project, and browse active canvases in the Whiteboard gallery.
+- **Stickies.** Keep global scratch notes outside any single project from the Stickies page or the floating action bar.
+- **Archives.** Move completed tasks out of active views without deleting history, and restore them in place when needed.
+- **Backups and task transfer.** Export all 12 database tables as a whole-workspace backup, or move tasks per project in a portable JSON format.
+
+## Get started
+
+Follow these two guides to learn the interface and data model:
+
+<Cards>
+  <Card
+    title="Quickstart"
+    description="Explore the seeded demo workspace, read the Home screen, and create your first project."
+    href="/docs/getting-started/quickstart"
+  />
+  <Card
+    title="Core concepts"
+    description="Learn how projects, project keys, fixed columns, task keys, work surfaces, and local storage work."
+    href="/docs/getting-started/core-concepts"
+  />
+</Cards>
