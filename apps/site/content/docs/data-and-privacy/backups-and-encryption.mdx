@@ -23,7 +23,7 @@ A whole-workspace backup snapshots all 12 IndexedDB tables into one JSON file. I
   <Step>
     ### Download the backup file
 
-    Select **Export backup** (or **Save unencrypted**). Nanoboard downloads a minified JSON file named `nanoboard-backup-YYYY-MM-DDTHH-MM.json` in your local time and updates the last backup timestamp on the sidebar card.
+    Select **Export backup**, or select **Save unencrypted** if you chose plain JSON. Nanoboard downloads a minified JSON file named `nanoboard-backup-YYYY-MM-DDTHH-MM.json` in your local time and updates the last backup timestamp on the sidebar card.
 
   </Step>
 </Steps>
@@ -92,14 +92,14 @@ Modifying any authenticated header field invalidates the GCM tag and fails decry
   <Step>
     ### Apply the restore
 
-    Select **Restore everything**. Nanoboard validates every row before writing, clears and repopulates all 12 tables in one atomic Dexie transaction, decodes `pageAssets` back to binary blobs, clears cached board filters and whiteboard state, and reloads the app. If any write fails, the transaction rolls back and leaves your current database intact.
+    Select **Restore everything**. Nanoboard validates every row and decodes `pageAssets` back into binary blobs before writing. It clears and repopulates all 12 tables in one atomic Dexie transaction. After the write succeeds, Nanoboard clears cached board filters and whiteboard state, then reloads the app. If any write fails, the transaction rolls back and leaves your current database intact.
 
   </Step>
 </Steps>
 
 ## Version compatibility
 
-Restore accepts `nanoboard-backup` version `1` (plain) and version `2` (encrypted). If a file declares a version newer than `2`, Nanoboard rejects it before prompting for a passphrase and tells you to update the app first.
+Restore accepts plain `nanoboard-backup` version `1` files and encrypted version `2` files. If a file declares a version newer than `2`, Nanoboard rejects it before prompting for a passphrase and tells you to update the app first.
 
 When you restore an older backup that omits newer tables, Nanoboard treats missing tables as empty arrays and ignores unknown table names. For the full JSON schema, row validation rules, and envelope fields, see [Data formats](/docs/reference/data-formats).
 
