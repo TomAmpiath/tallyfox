@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
+import { DomainMigrationBanner } from "@/components/common/domain-migration-banner";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 
@@ -58,6 +59,7 @@ function Layout({ children, className }: LayoutProps) {
             className,
           )}
         >
+          <DomainMigrationBanner />
           {children}
         </SidebarInset>
       </SidebarProvider>
