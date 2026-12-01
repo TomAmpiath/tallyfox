@@ -39,6 +39,13 @@
     }
   },
   "navigation": {
+    "domainMigration": {
+      "checkItOut": "Découvrir",
+      "dismiss": "Masquer cet avis pour cette session",
+      "exportData": "Exporter les données",
+      "message": "Nanoboard a déménagé sur app.nanoboard.fyi.",
+      "regionLabel": "Avis de changement de domaine"
+    },
     "githubLabel": "Dépôt GitHub",
     "home": "Accueil",
     "title": "Navigation",
