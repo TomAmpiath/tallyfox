@@ -1,0 +1,115 @@
+---
+title: Core concepts
+description: Understand Nanoboard's projects, project keys, fixed columns, derived task keys, work surfaces, and local storage.
+---
+
+Nanoboard organizes work around projects stored in your browser. Six concepts define how data moves across every view in the app.
+
+## Projects and project keys
+
+A **project** is the top-level unit of organization. Each project owns its columns, tasks, labels, pages, and at most one whiteboard.
+
+Every project has a **project key**, stored internally as `slug`. A project key follows three rules:
+
+- It contains 1 to 5 uppercase ASCII letters and digits.
+- It starts with a letter.
+- It is globally unique across projects without regard to letter case.
+
+Nanoboard suggests a key from the name when you create a project. You can change the key later in **Edit project**. Changing a project key updates all task keys in that project immediately. Deleting a project removes the project and all of its columns, tasks, labels, task resources, pages, page assets, and whiteboard in one atomic transaction.
+
+## Columns
+
+Every project starts with five built-in **columns** in fixed order. Each column has a stable `slug`, a display name, and an `isFinal` flag that marks finished work.
+
+| Column          | Slug          | `isFinal` |
+| --------------- | ------------- | --------- |
+| **Backlog**     | `backlog`     | `false`   |
+| **To Do**       | `to-do`       | `false`   |
+| **In Progress** | `in-progress` | `false`   |
+| **In Review**   | `in-review`   | `false`   |
+| **Completed**   | `done`        | `true`    |
+
+Tasks in **Completed** count toward project completion percentage, appear muted on the Board without overdue warnings, and can be archived.
+
+<Callout type="info" title="Five built-in columns">
+  Nanoboard ships with these five default columns for every project. Creating,
+  renaming, reordering, or deleting columns is not available in the interface.
+</Callout>
+
+## Tasks and derived task keys
+
+A **task** belongs to one project and sits in one column. Each task holds a title of 3 to 256 characters, a Markdown description, and one of five priority levels: **No priority**, **Low**, **Medium**, **High**, or **Urgent**. A task can also have start and due dates, per-project colored **labels**, and manual URL **task resources**. When both dates are set, the start date cannot be later than the due date.
+
+Each task gets a sequential number within its project starting at `1`. Nanoboard derives the human **task key** by joining the project key and the task number, such as `WR-1` or `MA-4`. Task keys are computed at read time and never stored separately. Deleting a task does not rewind the project's number counter.
+
+Each task's `status` value mirrors its parent column's `slug` and updates automatically when the task changes columns.
+
+To clear finished work without losing history, **archive** tasks from **Completed**. Only tasks in a final column can be archived. Archived tasks disappear from all work surfaces, counts, and completion stats. You can **restore** an archived task in place with its original column, position, and task key intact.
+
+## Work surfaces and other spaces
+
+Nanoboard separates task work surfaces from project documents and global views.
+
+<Tabs items={["Work surfaces", "Project spaces", "Global spaces"]}>
+  <Tab value="Work surfaces">
+    Four views read and edit the same project tasks:
+
+    - **[Board](/docs/work-surfaces/board-and-list).** Horizontal Kanban columns with drag-and-drop reordering, title search via <Keycap>/</Keycap>, and multi-subject filtering via <Keycap>f</Keycap>.
+    - **[List](/docs/work-surfaces/board-and-list).** Collapsible sections grouped by column with inline popovers for priority, labels, and due date.
+    - **[Calendar](/docs/work-surfaces/calendar-and-timeline).** Read-only month grid of active tasks that have a start date, a due date, or both.
+    - **[Timeline](/docs/work-surfaces/calendar-and-timeline).** Gantt-style chart on a fixed 40 px per day axis. Drag bars to reschedule or resize dates directly. Tasks without dates do not appear on the Timeline.
+
+  </Tab>
+  <Tab value="Project spaces">
+    Three additional spaces live inside each project's breadcrumb menu:
+
+    - **[Pages](/docs/notes-and-canvas/pages).** Per-project rich-text documents backed by TipTap, with local binary image assets, outlines, favorites, locking, and Markdown export.
+    - **[Whiteboard](/docs/notes-and-canvas/whiteboard).** One Excalidraw canvas per project that saves its elements, sanitized canvas state, and referenced image files automatically.
+    - **[Archives](/docs/work-surfaces/archives).** Reverse-chronological list of soft-archived tasks for that project, with in-place restore and permanent delete.
+
+  </Tab>
+  <Tab value="Global spaces">
+    Three views span the whole browser database from the top of the sidebar:
+
+    - **Home.** Daily greeting, seven-day week strip of due tasks across all projects, and a grid of project progress cards.
+    - **[Stickies](/docs/notes-and-canvas/stickies).** Global, project-independent scratch notes available on the **Stickies** page and from the floating action bar.
+    - **[Whiteboard gallery](/docs/notes-and-canvas/whiteboard).** Index of every project whose whiteboard has at least one element. It loads lightweight preview thumbnails without loading Excalidraw.
+
+  </Tab>
+</Tabs>
+
+## Browser-local storage
+
+Nanoboard has no backend, no user accounts, and no network sync. All persistent records live in one IndexedDB database named `nanoboard` managed through Dexie across 12 tables: `projects`, `columns`, `tasks`, `labels`, `taskLabels`, `taskResources`, `stickies`, `whiteboards`, `whiteboardPreviews`, `pages`, `pageContents`, and `pageAssets`. See [Local storage](/docs/data-and-privacy/local-storage) for storage warnings and browser retention rules.
+
+Small preferences such as theme, language, first day of the week, last backup timestamp, and per-project board filters live in `localStorage`.
+
+<Accordions type="single">
+  <Accordion title="Does Nanoboard have a workspace or account entity?">
+    No. Nanoboard stores every project directly in one local IndexedDB database
+    per browser profile and site origin. The term whole-workspace backup refers
+    to exporting all 12 tables together, and demo workspace refers to the
+    initial seeded rows.
+  </Accordion>
+  <Accordion title="How do I move data to another browser or device?">
+    Nanoboard does not sync across devices. Export a [whole-workspace JSON
+    backup](/docs/data-and-privacy/backups-and-encryption) from **Settings** or
+    the sidebar **Local data** card, transfer the file to your other browser,
+    and restore it there.
+  </Accordion>
+</Accordions>
+
+## Next steps
+
+<Cards>
+  <Card
+    title="Projects and columns"
+    description="Create projects, configure project keys, and review the five fixed columns."
+    href="/docs/work-surfaces/projects-and-columns"
+  />
+  <Card
+    title="Local storage"
+    description="Review all 12 IndexedDB tables, storage warning thresholds, and browser isolation rules."
+    href="/docs/data-and-privacy/local-storage"
+  />
+</Cards>

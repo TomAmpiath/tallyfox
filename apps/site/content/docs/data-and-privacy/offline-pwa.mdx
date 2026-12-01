@@ -1,0 +1,94 @@
+---
+title: Offline and PWA
+description: Install Nanoboard as a Progressive Web App, understand what caches immediately versus on first visit, and see how updates apply.
+---
+
+Nanoboard installs as a Progressive Web App (PWA) with a service worker. After the first load, core task views and all interface languages work offline, and every change saves directly to local IndexedDB.
+
+## Install Nanoboard as an app
+
+Installing opens Nanoboard in a standalone window without browser tabs or an address bar.
+
+<Tabs items={["Desktop and Android", "iOS Safari"]}>
+  <Tab value="Desktop and Android">
+    <Steps>
+      <Step>
+        ### Open Preferences
+
+        Select **Settings** in the sidebar footer and stay on the **Preferences** tab.
+
+      </Step>
+      <Step>
+        ### Install the app
+
+        Under **Install app**, select **Install** and confirm your browser's prompt. Once installed, the button reads **Installed**.
+
+      </Step>
+    </Steps>
+
+    If your browser does not show the install prompt inside **Settings**, use the install option in your browser menu instead.
+
+  </Tab>
+  <Tab value="iOS Safari">
+    <Steps>
+      <Step>
+        ### Open Nanoboard in Safari
+
+        Navigate to Nanoboard in Safari on iOS or iPadOS.
+
+      </Step>
+      <Step>
+        ### Add to Home Screen
+
+        Tap the **Share** button in the Safari toolbar, select **Add to Home Screen**, and confirm.
+
+      </Step>
+    </Steps>
+
+  </Tab>
+</Tabs>
+
+Service workers and PWA installation require a secure context (HTTPS or `http://localhost`). Instances served over plain HTTP on a local network cannot register the service worker. See [Self-hosting](/docs/reference/self-hosting) for HTTPS and cache header configuration.
+
+## What works offline immediately versus on first visit
+
+Nanoboard's service worker separates cached files into two tiers using a 400 kB per-file precache ceiling (`maximumFileSizeToCacheInBytes`). Users who never open heavy editors do not download multi-megabyte assets during install.
+
+| Cache tier                  | Size rule and strategy                                                               | Included assets                                                                                                                               | When offline works                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| **Install-time precache**   | Static files up to 400 kB (`js`, `css`, `html`, `woff`, `woff2`, and app icons)      | App shell, Home, Board, List, Calendar, Timeline, Archives, Stickies, Whiteboard gallery, fonts, and all locale bundles (`en-US` and `fr-FR`) | Immediately after the first page load, including language switching |
+| **On-demand runtime cache** | Lazy `/assets/` chunks larger than 400 kB, cached with `CacheFirst` in `lazy-chunks` | Excalidraw whiteboard chunks (about 4 MB total) and the lazy Pages editor and emoji data chunks                                               | After you open that view once while online                          |
+
+<Callout
+  type="warn"
+  title="Open Whiteboard and Pages once before going offline"
+>
+  Because the [Whiteboard](/docs/notes-and-canvas/whiteboard) and
+  [Pages](/docs/notes-and-canvas/pages) editor exceed the 400 kB precache limit,
+  they download on first use. Open one whiteboard and one page while online
+  before a flight or offline session so the service worker stores both chunks in
+  its runtime cache.
+</Callout>
+
+## How automatic updates work
+
+Nanoboard registers its service worker with `autoUpdate` and serves `/sw.js` with `Cache-Control: no-cache`.
+
+When a new version deploys and you visit Nanoboard online, the service worker checks for changes in the background, downloads only changed precache entries, activates automatically, and removes outdated caches (`cleanupOutdatedCaches`).
+
+Service worker updates replace only cached application files. Your IndexedDB database and `localStorage` preferences stay untouched.
+
+## Next steps
+
+<Cards>
+  <Card
+    title="Local storage"
+    description="See where Nanoboard stores data in your browser and how the storage status card works."
+    href="/docs/data-and-privacy/local-storage"
+  />
+  <Card
+    title="Backups and encryption"
+    description="Keep offline JSON backups of all 12 tables before switching devices or clearing browser storage."
+    href="/docs/data-and-privacy/backups-and-encryption"
+  />
+</Cards>

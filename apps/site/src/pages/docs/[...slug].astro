@@ -1,0 +1,43 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { DocsView } from "@/components/docs/docs-page";
+import { source } from "@/lib/source";
+import { siteConfig } from "@/lib/site";
+
+export const prerender = true;
+
+export const getStaticPaths = (() => {
+  return source.getPages().map((page) => ({
+    params: {
+      slug: page.slugs.length > 0 ? page.slugs.join("/") : undefined,
+    },
+    props: { page },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { page } = Astro.props;
+const { body: Content, toc } = await page.data.load();
+const editUrl = `${siteConfig.githubUrl}/edit/main/apps/site/content/docs/${page.path}`;
+---
+
+<BaseLayout
+  title={`${page.data.title} — ${siteConfig.name} Docs`}
+  description={page.data.description ?? siteConfig.description}
+>
+  <DocsView
+    client:load
+    pathname={Astro.url.pathname}
+    params={Astro.params}
+    tree={source.getPageTree()}
+    title={page.data.title}
+    description={page.data.description}
+    toc={toc}
+    full={page.data.full}
+    editUrl={editUrl}
+  >
+    <Content />
+  </DocsView>
+</BaseLayout>

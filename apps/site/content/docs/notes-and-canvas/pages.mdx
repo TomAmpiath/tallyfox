@@ -1,0 +1,112 @@
+---
+title: Pages
+description: Write per-project rich-text documents with formatting tools, local binary images, outlines, locking, archiving, and Markdown export.
+---
+
+**Pages** are per-project rich-text documents backed by TipTap. Open **Pages** from any project's breadcrumb menu to write specs, meeting notes, or reference guides alongside that project's tasks.
+
+## Organize and search pages
+
+The **Pages** view splits documents into two tabs: **All** for active pages and **Archived** for archived pages.
+
+Use the toolbar controls to find documents inside a project:
+
+- **Search.** Type in **Search pages** to match both page titles and document body text. Nanoboard scans plain-text bodies in `pageContents.contentText` on demand when you enter a query.
+- **Sort.** Order the list by **Date modified**, **Date created**, or **Name** in ascending or descending order.
+- **Filter.** Narrow the list to **Favorites**, or filter by **Created date** using **Today**, **Last 7 days**, **Last 14 days**, or **Last 30 days**.
+
+When a page is open, select the page name in the breadcrumb bar to switch to another page in the same project.
+
+## Write and format content
+
+Each page has an optional Unicode emoji or colored icon, an auto-sizing title, and a block-based rich-text body. Title edits auto-save after 500 ms, and body edits auto-save after 600 ms. Pending changes flush immediately when you leave a field, switch pages, lock or archive the page, or close the tab.
+
+<Tabs items={["Blocks and marks", "Controls and layout", "Navigation panel"]}>
+  <Tab value="Blocks and marks">
+    The Pages editor supports structured blocks and inline formatting:
+
+    - **Structure.** Paragraphs, headings H1 through H6, bulleted lists, numbered lists, nested to-do lists, blockquotes, and horizontal dividers. Press <Keycap>Tab</Keycap> to indent a list item and <Keycap>Shift</Keycap> <Keycap>Tab</Keycap> to outdent it.
+    - **Rich blocks.** Syntax-highlighted code blocks, tables with a floating table toolbar, images with a click-to-zoom lightbox, and callouts with a custom icon and eight theme-adaptive background colors. Press <Keycap>⌘</Keycap> <Keycap>↵</Keycap> on macOS or <Keycap>Ctrl</Keycap> <Keycap>↵</Keycap> on Windows and Linux to insert a paragraph below a callout.
+    - **Inline formatting.** Bold, italic, underline, strikethrough, inline code, links with a link popover, left, center, or right text alignment, eight text colors, eight highlight colors, and inline emoji autocomplete triggered by <Keycap>:</Keycap>.
+    - **Reordering.** Drag any block by its left drag handle to move it up or down the page.
+
+  </Tab>
+  <Tab value="Controls and layout">
+    Four controls manage formatting and reading width:
+
+    - **Slash menu.** Type <Keycap>/</Keycap> on a line to insert blocks, emoji, text colors, or background colors.
+    - **Bubble menu.** Select text to format marks, alignment, links, and colors inline.
+    - **Sticky toolbar.** Open **Page options** and toggle **Sticky toolbar** to pin formatting controls at the top of the desktop editor.
+    - **Full width.** Open **Page options** and toggle **Full width** to widen the editor from 720 px to 1152 px.
+
+  </Tab>
+  <Tab value="Navigation panel">
+    Open the right-hand **Page navigation panel** to inspect the current document across three tabs:
+
+    - **Outline.** Lists every H1 through H3 heading with smooth scroll jump. H4 through H6 headings are excluded from the outline. When the panel is closed, a floating outline indicator mirrors the headings.
+    - **Info.** Shows live word count, character count, paragraph count, estimated read time, and created and updated timestamps.
+    - **Assets.** Displays thumbnails for all images on the page. Select a thumbnail to scroll to that image, or select **Download** to save a copy.
+
+  </Tab>
+</Tabs>
+
+## Local image assets
+
+You can insert images by uploading a local file or by pasting an external `http` or `https` image URL. Uploaded files stay inside your browser's IndexedDB `pageAssets` table and are never sent to a remote server.
+
+| Rule                      | Shipped behavior                                                                                                                                                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Accepted file types**   | `image/jpeg`, `image/png`, `image/webp`, and `image/gif`. SVG and HTML files are blocked.                                                                                                                                                         |
+| **Maximum file size**     | 10 MB per uploaded image.                                                                                                                                                                                                                         |
+| **Automatic compression** | JPEG, PNG, and WebP images larger than 1920 px on the longest edge are proportionally downscaled and re-encoded to WebP at 0.82 quality, or to JPEG if WebP is unavailable. Nanoboard keeps the original if the compressed result is not smaller. |
+| **Animated GIFs**         | Stored unmodified without re-encoding.                                                                                                                                                                                                            |
+| **Orphan cleanup**        | Removed images are pruned from `pageAssets` on page load and after saving on navigation or tab close.                                                                                                                                             |
+
+<Callout type="info" title="Three storage tables keep page lists fast">
+  Nanoboard splits each page across three IndexedDB tables: `pages` stores
+  lightweight metadata, `pageContents` stores the TipTap JSON document and plain
+  text, and `pageAssets` stores binary image blobs referenced by `assetId`.
+  Opening the page list or breadcrumb switcher never loads full document bodies
+  or image binaries. All three tables are included in [whole-workspace
+  backups](/docs/data-and-privacy/backups-and-encryption).
+</Callout>
+
+Because the Pages editor chunk exceeds the 400 kB install-time cache limit, open one page while online before working offline. See [Offline and PWA](/docs/data-and-privacy/offline-pwa) for caching details, and [Preferences and shortcuts](/docs/reference/preferences-and-shortcuts) for all editor keyboard shortcuts.
+
+## Favorites, lock mode, and archiving
+
+Manage a page's state from the header bar or the row action menu in **Pages**:
+
+- **Add to favorites.** Star a page so you can filter to it from the **Pages** list.
+- **Lock and unlock.** Flush pending edits and make the page read-only until you unlock it.
+- **Make a copy.** Clone the page metadata, body content, and referenced local image assets under new IDs. Copies clear favorite, lock, and archive flags.
+- **Copy link.** Copy the direct URL for the current page.
+- **Archive and restore.** Move a page to the **Archived** tab in read-only mode, or restore it to **All**.
+
+<Callout type="warn" title="Archive a page before deleting it">
+  Only archived pages can be permanently deleted. Deleting an archived page
+  removes its `pages`, `pageContents`, and `pageAssets` rows permanently and
+  cannot be undone.
+</Callout>
+
+## Export to Markdown
+
+Open **Page options** in any page to export its content as GitHub Flavored Markdown:
+
+- **Copy markdown.** Copies Markdown to your clipboard. External image URLs stay intact, and local binary images are omitted.
+- **Export.** Opens the **Export page** modal and downloads a `.md` file named after the page title. Choose **Everything** to embed local `pageAssets` inline as base64 `data:` URLs, or choose **No images** to exclude images.
+
+## Next steps
+
+<Cards>
+  <Card
+    title="Whiteboard and gallery"
+    description="Sketch diagrams on one Excalidraw canvas per project and browse active boards."
+    href="/docs/notes-and-canvas/whiteboard"
+  />
+  <Card
+    title="Stickies"
+    description="Keep global scratch notes outside any single project."
+    href="/docs/notes-and-canvas/stickies"
+  />
+</Cards>

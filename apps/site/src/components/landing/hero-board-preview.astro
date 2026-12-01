@@ -1,0 +1,586 @@
+---
+import {
+  Archive,
+  Calendar,
+  CalendarClock,
+  ChartGantt,
+  CheckCircle2,
+  ChevronRight,
+  ChevronsUpDown,
+  Circle,
+  CircleDot,
+  Folder,
+  HardDrive,
+  HardDriveDownload,
+  House,
+  List,
+  ListFilter,
+  PanelLeft,
+  Plus,
+  Rocket,
+  ScanSearch,
+  Search,
+  Settings,
+  SplinePointer,
+  SquareCheckBig,
+  SquareKanban,
+  StickyNote,
+} from "lucide-react";
+
+type ColumnSlug = "to-do" | "in-progress" | "in-review" | "done";
+type Priority = "urgent" | "high" | "medium" | "low";
+
+interface MockLabel {
+  name: string;
+  color: string;
+}
+
+interface PreviewTask {
+  key: string;
+  title: string;
+  labels?: MockLabel[];
+  priority: Priority;
+  due?: string;
+  dueSoon?: boolean;
+  checklist?: string;
+  featured?: boolean;
+}
+
+interface PreviewColumn {
+  name: string;
+  slug: ColumnSlug;
+  isFinal?: boolean;
+  hideOnMobile?: boolean;
+  tasks: PreviewTask[];
+}
+
+const PRIORITY_TEXT: Record<Priority, string> = {
+  urgent: "Urgent",
+  high: "High",
+  medium: "Medium",
+  low: "Low",
+};
+
+const columns: PreviewColumn[] = [
+  {
+    name: "To Do",
+    slug: "to-do",
+    tasks: [
+      {
+        key: "WR-1",
+        title: "Draft new homepage copy",
+        labels: [
+          { name: "Copy", color: "#3b82f6" },
+          { name: "Landing", color: "#8b5cf6" },
+        ],
+        priority: "medium",
+        due: "May 14",
+      },
+      {
+        key: "WR-2",
+        title: "Collect brand assets",
+        labels: [{ name: "Design", color: "#f59e0b" }],
+        priority: "low",
+        checklist: "2/3",
+      },
+    ],
+  },
+  {
+    name: "In Progress",
+    slug: "in-progress",
+    tasks: [
+      {
+        key: "WR-3",
+        title: "Build launch section",
+        labels: [
+          { name: "Frontend", color: "#3b82f6" },
+          { name: "UI", color: "#10b981" },
+        ],
+        priority: "high",
+        due: "Today",
+        dueSoon: true,
+        featured: true,
+      },
+      {
+        key: "WR-4",
+        title: "Tune dark mode contrast",
+        labels: [{ name: "Theme", color: "#8b5cf6" }],
+        priority: "medium",
+        checklist: "3/4",
+      },
+    ],
+  },
+  {
+    name: "In Review",
+    slug: "in-review",
+    hideOnMobile: true,
+    tasks: [
+      {
+        key: "WR-5",
+        title: "Audit keyboard shortcuts",
+        labels: [{ name: "A11y", color: "#10b981" }],
+        priority: "urgent",
+        due: "May 15",
+      },
+    ],
+  },
+  {
+    name: "Done",
+    slug: "done",
+    isFinal: true,
+    hideOnMobile: true,
+    tasks: [
+      {
+        key: "WR-6",
+        title: "Add JSON task export",
+        priority: "medium",
+      },
+      {
+        key: "WR-7",
+        title: "Seed demo workspace",
+        priority: "low",
+        checklist: "4/4",
+      },
+    ],
+  },
+];
+---
+
+<figure
+  aria-label="Static preview of Nanoboard's Kanban board showing the Website relaunch project across To Do, In Progress, In Review, and Done columns"
+  class="bg-background select-none"
+>
+  <div class="overflow-hidden bg-background">
+    <div class="flex min-w-0">
+      <!-- Real AppSidebar (desktop lg+) -->
+      <aside
+        aria-hidden="true"
+        class="hidden w-[228px] shrink-0 flex-col justify-between border-r border-sidebar-border bg-sidebar p-3 lg:flex"
+      >
+        <div class="space-y-3">
+          <!-- SidebarHeader: BackgroundLogo + Nanoboard -->
+          <div class="flex h-8 items-center gap-2 px-2">
+            <svg viewBox="0 0 24 24" class="size-5 shrink-0" aria-hidden="true">
+              <rect
+                x="0.5"
+                y="0.5"
+                width="23"
+                height="23"
+                rx="4.5"
+                class="fill-card stroke-border"
+                stroke-width="1"></rect>
+              <rect x="4" y="4" width="4" height="16" rx="1.5" fill="#3E77FD"
+              ></rect>
+              <rect x="10" y="4" width="4" height="11" rx="1.5" fill="#3E77FD"
+              ></rect>
+              <rect x="16" y="4" width="4" height="5" rx="1.5" fill="#3E77FD"
+              ></rect>
+              <rect
+                x="16"
+                y="11"
+                width="4"
+                height="4"
+                rx="1.5"
+                opacity="0.45"
+                fill="#3E77FD"></rect>
+            </svg>
+            <span
+              class="font-heading text-[15px] font-semibold tracking-tight text-primary"
+            >
+              Nanoboard
+            </span>
+          </div>
+
+          <!-- NavMain: Home, Stickies, Whiteboard -->
+          <div class="space-y-0.5 text-[13px]">
+            <div
+              class="flex h-8 items-center gap-2.5 rounded-md px-2 text-muted-foreground"
+            >
+              <House className="size-4 shrink-0" />
+              <span>Home</span>
+            </div>
+            <div
+              class="flex h-8 items-center gap-2.5 rounded-md px-2 text-muted-foreground"
+            >
+              <StickyNote className="size-4 shrink-0" />
+              <span>Stickies</span>
+            </div>
+            <div
+              class="flex h-8 items-center gap-2.5 rounded-md px-2 text-muted-foreground"
+            >
+              <SplinePointer className="size-4 shrink-0" />
+              <span>Whiteboard</span>
+            </div>
+          </div>
+
+          <!-- NavProjects -->
+          <div class="space-y-1 pt-1">
+            <div
+              class="flex items-center justify-between px-2 py-1 text-[11px] font-medium text-sidebar-foreground/75"
+            >
+              <span>Projects</span>
+              <Plus className="size-3.5 text-muted-foreground" />
+            </div>
+
+            <!-- Active project row with real ProjectProgress ring -->
+            <div
+              class="flex h-8 items-center gap-2 rounded-md bg-sidebar-accent px-2 text-[13px] font-medium text-sidebar-accent-foreground"
+            >
+              <Rocket className="size-3.5 shrink-0 text-foreground/80" />
+              <span class="min-w-0 flex-1 truncate">Website relaunch</span>
+              <svg viewBox="0 0 16 16" class="size-3.5 shrink-0 text-muted-foreground">
+                <circle
+                  cx="8"
+                  cy="8"
+                  r="6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-opacity="0.2"
+                  stroke-width="2"></circle>
+                <circle
+                  cx="8"
+                  cy="8"
+                  r="6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-dasharray="37.7"
+                  stroke-dashoffset="24"
+                  transform="rotate(-90 8 8)"></circle>
+              </svg>
+            </div>
+
+            <!-- Secondary project row -->
+            <div
+              class="flex h-8 items-center gap-2 rounded-md px-2 text-[13px] text-sidebar-foreground"
+            >
+              <Folder className="size-3.5 shrink-0 text-muted-foreground" />
+              <span class="min-w-0 flex-1 truncate">Mobile app</span>
+              <svg viewBox="0 0 16 16" class="size-3.5 shrink-0 text-muted-foreground">
+                <circle
+                  cx="8"
+                  cy="8"
+                  r="6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-opacity="0.2"
+                  stroke-width="2"></circle>
+                <circle
+                  cx="8"
+                  cy="8"
+                  r="6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-dasharray="37.7"
+                  stroke-dashoffset="12"
+                  transform="rotate(-90 8 8)"></circle>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- SidebarFooter: real SidebarStorageStatus + Settings -->
+        <div class="space-y-2 pt-4">
+          <div
+            class="flex flex-col gap-1 rounded-lg border border-sidebar-border/80 bg-sidebar-accent/40 px-2.5 py-2"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span
+                class="flex min-w-0 items-center gap-1.5 text-[11.5px] font-medium text-sidebar-foreground"
+              >
+                <HardDrive className="size-3.5 shrink-0 text-muted-foreground" />
+                <span class="truncate">Local storage</span>
+              </span>
+              <span class="shrink-0 text-[10.5px] tabular-nums text-muted-foreground">
+                1.8 MB
+              </span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="truncate text-[10.5px] text-muted-foreground">
+                Backed up 2h ago
+              </span>
+              <HardDriveDownload className="size-3 shrink-0 text-muted-foreground/80" />
+            </div>
+          </div>
+
+          <div
+            class="flex h-8 items-center gap-2 rounded-md px-2 text-[13px] text-muted-foreground"
+          >
+            <Settings className="size-3.5 shrink-0" />
+            <span>Settings</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main ProjectLayout + KanbanBoard surface -->
+      <div class="min-w-0 flex-1 bg-background">
+        <!-- Real ProjectLayout Header -->
+        <div
+          aria-hidden="true"
+          class="flex h-12 items-center justify-between gap-2 border-b border-border/80 px-3 sm:px-4"
+        >
+          <div class="flex min-w-0 items-center gap-1.5 text-xs">
+            <span
+              class="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground"
+            >
+              <PanelLeft className="size-4" />
+            </span>
+            <span class="h-4 w-px bg-border/80"></span>
+            <span
+              class="hidden truncate text-xs font-semibold text-card-foreground sm:inline"
+            >
+              Website relaunch
+            </span>
+            <ChevronRight
+              className="hidden size-3.5 shrink-0 text-muted-foreground/60 sm:inline"
+            />
+            <span
+              class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-sm font-medium text-foreground"
+            >
+              Backlog
+              <ChevronsUpDown className="size-3 text-foreground/70" />
+            </span>
+          </div>
+
+          <!-- Real icon-only 4-surface view switcher -->
+          <div class="flex shrink-0 items-center gap-1">
+            <span
+              class="flex h-7 items-center justify-center rounded-lg bg-brand-100 px-2.5 text-sidebar-accent-foreground dark:bg-brand-900"
+            >
+              <SquareKanban className="size-3.5" />
+            </span>
+            <span
+              class="flex h-7 items-center justify-center rounded-lg px-2.5 text-muted-foreground"
+            >
+              <Calendar className="size-3.5" />
+            </span>
+            <span
+              class="flex h-7 items-center justify-center rounded-lg px-2.5 text-muted-foreground"
+            >
+              <List className="size-3.5" />
+            </span>
+            <span
+              class="flex h-7 items-center justify-center rounded-lg px-2.5 text-muted-foreground"
+            >
+              <ChartGantt className="size-3.5" />
+            </span>
+          </div>
+        </div>
+
+        <!-- Real KanbanBoard toolbar: Search, Filter, Task count -->
+        <div
+          aria-hidden="true"
+          class="flex items-center gap-2 border-b border-border/80 px-4 py-2"
+        >
+          <span
+            class="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground"
+          >
+            <Search className="size-4" />
+          </span>
+          <span
+            class="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground"
+          >
+            <ListFilter className="size-3.5" />
+            <span>Filter</span>
+          </span>
+          <span class="ml-auto text-xs tabular-nums text-muted-foreground">
+            7 tasks
+          </span>
+        </div>
+
+        <!-- Real Kanban Columns (`rounded-xl bg-muted/50 p-2`) -->
+        <div
+          aria-hidden="true"
+          class="grid grid-cols-1 gap-3.5 p-4 sm:grid-cols-2 xl:grid-cols-4"
+        >
+          {
+            columns.map((col) => (
+              <div
+                class:list={[
+                  "flex min-w-0 flex-col gap-2 rounded-xl bg-muted/50 p-2",
+                  col.hideOnMobile && "hidden sm:flex",
+                ]}
+              >
+                <!-- Real BoardColumn header -->
+                <div class="flex items-center justify-between gap-2 px-1.5 py-1">
+                  <div class="flex min-w-0 items-center gap-2">
+                    {col.slug === "to-do" && (
+                      <Circle className="size-4 shrink-0 text-muted-foreground" />
+                    )}
+                    {col.slug === "in-progress" && (
+                      <CircleDot className="size-4 shrink-0 text-yellow-500 dark:text-yellow-400" />
+                    )}
+                    {col.slug === "in-review" && (
+                      <ScanSearch className="size-4 shrink-0 text-blue-500 dark:text-blue-400" />
+                    )}
+                    {col.slug === "done" && (
+                      <CheckCircle2 className="size-4 shrink-0 text-green-500 dark:text-green-400" />
+                    )}
+                    <span class="truncate text-sm font-medium text-foreground/95">
+                      {col.name}
+                    </span>
+                    <span class="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
+                      {col.tasks.length}
+                    </span>
+                  </div>
+
+                  <div class="flex shrink-0 items-center gap-1 text-muted-foreground">
+                    {col.isFinal && <Archive className="size-3.5" />}
+                    <Plus className="size-4" />
+                  </div>
+                </div>
+
+                <!-- Real TaskCardView cards -->
+                <div class="flex flex-col gap-2">
+                  {col.tasks.map((task) => (
+                    <div
+                      class:list={[
+                        "rounded-lg border p-3",
+                        col.isFinal
+                          ? "border-border/75 bg-background/60"
+                          : "border-border/80 bg-card shadow-sm/5",
+                        task.featured &&
+                          "border-ring/40 shadow-md ring-1 ring-ring/25",
+                      ]}
+                    >
+                      <div class="mb-2 text-[11px] font-medium text-muted-foreground/90">
+                        {task.key}
+                      </div>
+
+                      <div
+                        class:list={[
+                          "text-[14px] leading-5 font-medium",
+                          col.isFinal
+                            ? "text-muted-foreground"
+                            : "text-foreground/95",
+                          (!col.isFinal || task.checklist) && "mb-2.5",
+                        ]}
+                      >
+                        {task.title}
+                      </div>
+
+                      {!col.isFinal && task.labels && task.labels.length > 0 && (
+                        <div class="mb-2.5 flex flex-wrap gap-x-2.5 gap-y-1">
+                          {task.labels.map((label) => (
+                            <span class="flex items-center gap-1.5 text-[10px] font-medium text-foreground/85">
+                              <span
+                                class="inline-block size-1.5 shrink-0 rounded-full"
+                                style={`background-color: ${label.color};`}
+                              />
+                              <span>{label.name}</span>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {(!col.isFinal || task.checklist) && (
+                        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                          {!col.isFinal && (
+                            <span
+                              class:list={[
+                                "inline-flex h-6 items-center gap-1 rounded-md border px-2 text-xs font-medium",
+                                task.priority === "urgent"
+                                  ? "border-destructive/30 bg-destructive/10 text-destructive"
+                                  : "border-border bg-background text-foreground/90",
+                              ]}
+                            >
+                              {task.priority === "urgent" && (
+                                <svg
+                                  viewBox="0 0 16 16"
+                                  fill="none"
+                                  class="size-3.5 shrink-0 text-destructive"
+                                >
+                                  <path
+                                    fill="currentColor"
+                                    d="M11.12 2A2.88 2.88 0 0 1 14 4.88v6.24A2.88 2.88 0 0 1 11.12 14H4.88A2.88 2.88 0 0 1 2 11.12V4.88A2.88 2.88 0 0 1 4.88 2zm-3.24 8a.6.6 0 0 0 0 1.2h.006a.6.6 0 1 0 0-1.2zm0-5.12a.6.6 0 0 0-.6.6v2.56a.6.6 0 0 0 1.2 0V5.48a.6.6 0 0 0-.6-.6"
+                                  />
+                                </svg>
+                              )}
+                              {task.priority === "high" && (
+                                <svg
+                                  viewBox="0 0 16 16"
+                                  fill="none"
+                                  class="size-3.5 shrink-0 text-amber-700 dark:text-amber-400"
+                                >
+                                  <path
+                                    fill="currentColor"
+                                    d="M2.75 10.251a1.25 1.25 0 1 1 2.5 0v2.5a1.25 1.25 0 0 1-2.5 0zM6.75 6.75a1.25 1.25 0 1 1 2.5 0v6a1.25 1.25 0 1 1-2.5 0zM10.75 3.251a1.25 1.25 0 1 1 2.5 0v9.5a1.25 1.25 0 0 1-2.5 0z"
+                                  />
+                                </svg>
+                              )}
+                              {task.priority === "medium" && (
+                                <svg
+                                  viewBox="0 0 16 16"
+                                  fill="none"
+                                  class="size-3.5 shrink-0 text-amber-700/80 dark:text-amber-400/80"
+                                >
+                                  <path
+                                    fill="currentColor"
+                                    d="M2.75 10.251a1.25 1.25 0 1 1 2.5 0v2.5a1.25 1.25 0 0 1-2.5 0zM6.75 6.75a1.25 1.25 0 1 1 2.5 0v6a1.25 1.25 0 1 1-2.5 0z"
+                                  />
+                                  <path
+                                    fill="currentColor"
+                                    opacity="0.28"
+                                    d="M10.75 3.251a1.25 1.25 0 1 1 2.5 0v9.5a1.25 1.25 0 0 1-2.5 0z"
+                                  />
+                                </svg>
+                              )}
+                              {task.priority === "low" && (
+                                <svg
+                                  viewBox="0 0 16 16"
+                                  fill="none"
+                                  class="size-3.5 shrink-0 text-blue-700/85 dark:text-blue-400"
+                                >
+                                  <path
+                                    fill="currentColor"
+                                    d="M3 10.25a1.25 1.25 0 1 1 2.5 0v2.5a1.25 1.25 0 1 1-2.5 0z"
+                                  />
+                                  <path
+                                    fill="currentColor"
+                                    opacity="0.28"
+                                    d="M7 6.75a1.25 1.25 0 1 1 2.5 0v6a1.25 1.25 0 1 1-2.5 0zM10.75 3.251a1.25 1.25 0 1 1 2.5 0v9.5a1.25 1.25 0 1 1-2.5 0z"
+                                  />
+                                </svg>
+                              )}
+                              <span>{PRIORITY_TEXT[task.priority]}</span>
+                            </span>
+                          )}
+
+                          {!col.isFinal && task.due && (
+                            <span
+                              class:list={[
+                                "flex h-5 items-center gap-1 text-[10.5px]",
+                                task.dueSoon
+                                  ? "font-medium text-amber-700 dark:text-amber-400"
+                                  : "text-muted-foreground",
+                              ]}
+                            >
+                              {task.dueSoon ? (
+                                <CalendarClock className="size-3" />
+                              ) : (
+                                <Calendar className="size-3" />
+                              )}
+                              <span>{task.due}</span>
+                            </span>
+                          )}
+
+                          {task.checklist && (
+                            <span class="inline-flex h-5 shrink-0 items-center gap-1 text-[10.5px] tabular-nums text-muted-foreground">
+                              <SquareCheckBig className="size-3" />
+                              <span>{task.checklist}</span>
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>

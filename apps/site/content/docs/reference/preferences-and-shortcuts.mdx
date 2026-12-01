@@ -1,0 +1,95 @@
+---
+title: Preferences and shortcuts
+description: Configure theme, interface language, and first day of the week, and look up every keyboard shortcut in Nanoboard.
+---
+
+Nanoboard stores interface preferences in `localStorage` for the current browser profile and site origin. Open **Settings** from the sidebar footer and select **Preferences** to change them.
+
+## Preferences
+
+Three settings control appearance and localization across the app.
+
+| Setting                   | Options                              | Default    | Storage key                |
+| ------------------------- | ------------------------------------ | ---------- | -------------------------- |
+| **Theme**                 | **Light**, **Dark**                  | **Light**  | `nanoboard-theme`          |
+| **Language**              | **System**, `en-US`, `fr-FR`         | **System** | `nanoboard-locale`         |
+| **First day of the week** | **Sunday**, **Monday**, **Saturday** | **Sunday** | `nanoboard:week-starts-on` |
+
+### Theme
+
+Choose **Light** or **Dark** in **Settings** under **Preferences**, or select the theme button in the sidebar footer to switch immediately.
+
+<Callout type="info" title="No automatic system theme">
+  Nanoboard provides explicit **Light** and **Dark** theme options only. It does
+  not follow your operating system theme automatically.
+</Callout>
+
+### Language
+
+Under **Language & Time**, choose how Nanoboard renders interface labels, dates, numbers, and the Excalidraw whiteboard menus:
+
+- **System.** Matches your browser language against supported locales (`en-US` and `fr-FR`). If your browser language does not match a supported locale, Nanoboard falls back to `en-US`.
+- **English** (`en-US`). Forces US English.
+- **French** (`fr-FR`). Forces French.
+
+### First day of the week
+
+Under **Language & Time**, choose **Sunday**, **Monday**, or **Saturday**. This setting controls the column order in the [Calendar](/docs/work-surfaces/calendar-and-timeline) month grid. It also sets the week boundaries for the **Due this week** and **Due next week** filters on the [Board](/docs/work-surfaces/board-and-list).
+
+## Keyboard shortcuts
+
+Shortcuts use <Keycap>⌘</Keycap> on macOS and <Keycap>Ctrl</Keycap> on Windows and Linux. Board shortcuts, <Keycap>/</Keycap> and <Keycap>f</Keycap>, do not fire when focus is in a text input, editable area, dialog, or menu. The sidebar toggle shortcut does not fire inside inputs, textareas, select controls, or editable elements. The submit shortcut fires inside the **New Task** dialog to submit the form from any field.
+
+### Application and board
+
+| Scope               | macOS                                 | Windows and Linux                        | Action                                                  |
+| ------------------- | ------------------------------------- | ---------------------------------------- | ------------------------------------------------------- |
+| **Global**          | <Keycap>⌘</Keycap> <Keycap>B</Keycap> | <Keycap>Ctrl</Keycap> <Keycap>B</Keycap> | Toggle the sidebar.                                     |
+| **Board**           | <Keycap>/</Keycap>                    | <Keycap>/</Keycap>                       | Focus the task search input.                            |
+| **Board**           | <Keycap>f</Keycap>                    | <Keycap>f</Keycap>                       | Toggle the filter menu.                                 |
+| **New Task dialog** | <Keycap>⌘</Keycap> <Keycap>↵</Keycap> | <Keycap>Ctrl</Keycap> <Keycap>↵</Keycap> | Submit and create the task from anywhere in the dialog. |
+
+Search (<Keycap>/</Keycap>) and filter (<Keycap>f</Keycap>) work on the **Board** view only. The **List** view has no search or filter toolbar.
+
+### Pages editor
+
+These shortcuts work when editing a rich-text document in [Pages](/docs/notes-and-canvas/pages) that is not locked or archived.
+
+| macOS                                                    | Windows and Linux                                               | Action                                                                      |
+| -------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| <Keycap>/</Keycap>                                       | <Keycap>/</Keycap>                                              | Open the slash command menu for blocks, text colors, and background colors. |
+| <Keycap>:</Keycap>                                       | <Keycap>:</Keycap>                                              | Open inline emoji autocomplete.                                             |
+| <Keycap>⌘</Keycap> <Keycap>B</Keycap>                    | <Keycap>Ctrl</Keycap> <Keycap>B</Keycap>                        | Toggle bold text.                                                           |
+| <Keycap>⌘</Keycap> <Keycap>I</Keycap>                    | <Keycap>Ctrl</Keycap> <Keycap>I</Keycap>                        | Toggle italic text.                                                         |
+| <Keycap>⌘</Keycap> <Keycap>U</Keycap>                    | <Keycap>Ctrl</Keycap> <Keycap>U</Keycap>                        | Toggle underline.                                                           |
+| <Keycap>⌘</Keycap> <Keycap>⇧</Keycap> <Keycap>S</Keycap> | <Keycap>Ctrl</Keycap> <Keycap>Shift</Keycap> <Keycap>S</Keycap> | Toggle strikethrough.                                                       |
+| <Keycap>⌘</Keycap> <Keycap>E</Keycap>                    | <Keycap>Ctrl</Keycap> <Keycap>E</Keycap>                        | Toggle inline code.                                                         |
+| <Keycap>⌘</Keycap> <Keycap>⇧</Keycap> <Keycap>L</Keycap> | <Keycap>Ctrl</Keycap> <Keycap>Shift</Keycap> <Keycap>L</Keycap> | Align text left.                                                            |
+| <Keycap>⌘</Keycap> <Keycap>⇧</Keycap> <Keycap>E</Keycap> | <Keycap>Ctrl</Keycap> <Keycap>Shift</Keycap> <Keycap>E</Keycap> | Align text center.                                                          |
+| <Keycap>⌘</Keycap> <Keycap>⇧</Keycap> <Keycap>R</Keycap> | <Keycap>Ctrl</Keycap> <Keycap>Shift</Keycap> <Keycap>R</Keycap> | Align text right.                                                           |
+| <Keycap>⌘</Keycap> <Keycap>⇧</Keycap> <Keycap>8</Keycap> | <Keycap>Ctrl</Keycap> <Keycap>Shift</Keycap> <Keycap>8</Keycap> | Toggle bullet list.                                                         |
+| <Keycap>⌘</Keycap> <Keycap>⇧</Keycap> <Keycap>7</Keycap> | <Keycap>Ctrl</Keycap> <Keycap>Shift</Keycap> <Keycap>7</Keycap> | Toggle ordered list.                                                        |
+| <Keycap>⌘</Keycap> <Keycap>⇧</Keycap> <Keycap>9</Keycap> | <Keycap>Ctrl</Keycap> <Keycap>Shift</Keycap> <Keycap>9</Keycap> | Toggle task checklist.                                                      |
+| <Keycap>⌘</Keycap> <Keycap>⇧</Keycap> <Keycap>B</Keycap> | <Keycap>Ctrl</Keycap> <Keycap>Shift</Keycap> <Keycap>B</Keycap> | Toggle blockquote.                                                          |
+| <Keycap>Tab</Keycap>                                     | <Keycap>Tab</Keycap>                                            | Indent a list or checklist item.                                            |
+| <Keycap>⇧</Keycap> <Keycap>Tab</Keycap>                  | <Keycap>Shift</Keycap> <Keycap>Tab</Keycap>                     | Outdent a list or checklist item.                                           |
+| <Keycap>⌘</Keycap> <Keycap>↵</Keycap>                    | <Keycap>Ctrl</Keycap> <Keycap>↵</Keycap>                        | Exit a callout by inserting a paragraph below it.                           |
+
+### Task description editor
+
+In a [task description](/docs/work-surfaces/tasks-and-labels), press <Keycap>/</Keycap> to open the block menu for **Text**, **Heading 2**, **Bullet list**, **Task list**, **Ordered list**, **Blockquote**, and **Code block**. Inline formatting supports bold (<Keycap>⌘</Keycap> <Keycap>B</Keycap>), italic (<Keycap>⌘</Keycap> <Keycap>I</Keycap>), underline (<Keycap>⌘</Keycap> <Keycap>U</Keycap>), strikethrough (<Keycap>⌘</Keycap> <Keycap>⇧</Keycap> <Keycap>S</Keycap>), and inline code (<Keycap>⌘</Keycap> <Keycap>E</Keycap>) on macOS. On Windows and Linux, use <Keycap>Ctrl</Keycap> in place of <Keycap>⌘</Keycap> and <Keycap>Shift</Keycap> in place of <Keycap>⇧</Keycap>.
+
+### Stickies editor
+
+These shortcuts work while a note in [Stickies](/docs/notes-and-canvas/stickies) is focused for editing.
+
+| macOS                                                    | Windows and Linux                                               | Action                                 |
+| -------------------------------------------------------- | --------------------------------------------------------------- | -------------------------------------- |
+| <Keycap>⌘</Keycap> <Keycap>B</Keycap>                    | <Keycap>Ctrl</Keycap> <Keycap>B</Keycap>                        | Toggle bold text.                      |
+| <Keycap>⌘</Keycap> <Keycap>I</Keycap>                    | <Keycap>Ctrl</Keycap> <Keycap>I</Keycap>                        | Toggle italic text.                    |
+| <Keycap>⌘</Keycap> <Keycap>⇧</Keycap> <Keycap>9</Keycap> | <Keycap>Ctrl</Keycap> <Keycap>Shift</Keycap> <Keycap>9</Keycap> | Toggle to-do list.                     |
+| <Keycap>Esc</Keycap>                                     | <Keycap>Esc</Keycap>                                            | Save pending edits and exit edit mode. |
+
+## Related reference
+
+Read [Core concepts](/docs/getting-started/core-concepts) for how projects, columns, and local storage work, or inspect [Data formats](/docs/reference/data-formats) for exported JSON schemas.

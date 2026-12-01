@@ -1,0 +1,250 @@
+---
+title: Data formats
+description: Exact JSON schemas, validation rules, version compatibility, and encryption envelopes for Nanoboard backups and task transfers.
+---
+
+Nanoboard writes two distinct JSON file formats: **whole-workspace backups** for full database snapshots and **per-project task transfers** for portable task interchange. Both formats support optional passphrase encryption using the same AES-256-GCM envelope.
+
+| Format                        | Scope                            | Plain output                            | Encrypted output                        | File name                                |
+| ----------------------------- | -------------------------------- | --------------------------------------- | --------------------------------------- | ---------------------------------------- |
+| **Whole-workspace backup**    | All 12 IndexedDB tables          | `nanoboard-backup` v1 (minified)        | `nanoboard-backup` v2 (minified)        | `nanoboard-backup-YYYY-MM-DDTHH-MM.json` |
+| **Per-project task transfer** | Tasks and labels for one project | `{ project, tasks }` (2-space indented) | `nanoboard-task-transfer` v1 (minified) | `<project-slug>-tasks-export.json`       |
+
+Both restore and task import reject files larger than 50 MB.
+
+## Whole-workspace backup
+
+A whole-workspace backup captures all 12 tables from the `nanoboard` IndexedDB database verbatim so restoring reproduces IDs, task numbers, positions, timestamps, pages, assets, whiteboards, and stickies. See [Backups and encryption](/docs/data-and-privacy/backups-and-encryption) for export and restore steps.
+
+### Plain backup (version 1)
+
+Plain backups serialize as minified JSON (`JSON.stringify`) with five top-level fields:
+
+| Field        | Type                 | Description                                                             |
+| ------------ | -------------------- | ----------------------------------------------------------------------- |
+| `format`     | `"nanoboard-backup"` | Constant format identifier.                                             |
+| `version`    | `1`                  | Plain format version. The unencrypted exporter always writes `1`.       |
+| `appVersion` | `string`             | Application version from `apps/web/package.json` inlined at build time. |
+| `exportedAt` | `string`             | ISO-8601 UTC timestamp of export.                                       |
+| `tables`     | `object`             | Map of all 12 table arrays in schema order.                             |
+
+{/* prettier-ignore */}
+```json
+{
+	"format": "nanoboard-backup",
+	"version": 1,
+	"appVersion": "0.0.0",
+	"exportedAt": "2026-11-28T09:00:00.000Z",
+	"tables": {
+		"projects": [],
+		"columns": [],
+		"tasks": [],
+		"labels": [],
+		"taskLabels": [],
+		"taskResources": [],
+		"stickies": [],
+		"whiteboards": [],
+		"whiteboardPreviews": [],
+		"pages": [],
+		"pageContents": [],
+		"pageAssets": [
+			{
+				"id": "clx9a0b1c000001",
+				"pageId": "clx9a0b1c000002",
+				"projectId": "clx9a0b1c000003",
+				"name": "diagram.webp",
+				"mimeType": "image/webp",
+				"size": 12345,
+				"createdAt": 1700000000000,
+				"dataUrl": "data:image/webp;base64,..."
+			}
+		]
+	}
+}
+```
+
+### Tables and structural validation
+
+The `tables` object lists all 12 tables in schema order:
+
+| Table                | Stored records and required fields                                                                                                                                                            |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `projects`           | `id`, `name`, `slug`, `icon`, `position`, `lastTaskNumber`, optional `description`, `createdAt`, `updatedAt`.                                                                                 |
+| `columns`            | `id`, `projectId`, `name`, `slug`, `position`, `isFinal`, `createdAt`, `updatedAt`.                                                                                                           |
+| `tasks`              | `id`, `projectId`, `columnId`, `status`, `title`, `description`, `position`, `number`, `priority`, optional `startDate`, optional `dueDate`, optional `archivedAt`, `createdAt`, `updatedAt`. |
+| `labels`             | `id`, `projectId`, `name`, `color`, `createdAt`, `updatedAt`.                                                                                                                                 |
+| `taskLabels`         | `taskId`, `labelId`.                                                                                                                                                                          |
+| `taskResources`      | `id`, `taskId`, `resourceType`, `externalId`, `url`, `title` (string or `null`), `createdAt`, `updatedAt`.                                                                                    |
+| `stickies`           | `id`, `contentHtml`, `backgroundColor`, `position`, `createdAt`, `updatedAt`.                                                                                                                 |
+| `whiteboards`        | `id`, `projectId`, `elements` (array), `appState` (object), `files` (object), `createdAt`, `updatedAt`.                                                                                       |
+| `whiteboardPreviews` | `projectId`, `dataUrl`, `updatedAt`.                                                                                                                                                          |
+| `pages`              | `id`, `projectId`, `title`, `logo` (`null`, `{ type: "emoji", value }`, or `{ type: "icon", name, color }`), `isFavorite`, `isLocked`, optional `archivedAt`, `createdAt`, `updatedAt`.       |
+| `pageContents`       | `pageId`, `projectId`, `contentJson` (TipTap AST object), `contentText` (plain text string).                                                                                                  |
+| `pageAssets`         | `id`, `pageId`, `projectId`, `name`, `mimeType`, `size`, `dataUrl`, `createdAt`.                                                                                                              |
+
+In IndexedDB, each `pageAssets` row holds a binary `Blob`. During backup export, Nanoboard replaces `blob` with a base64 `data:<mimeType>;base64,...` string in `dataUrl`. During restore, Nanoboard decodes `dataUrl` back into a binary `Blob`.
+
+Before writing to IndexedDB, restore validates every row structurally:
+
+- `tasks[].priority` must be one of `no-priority`, `low`, `medium`, `high`, or `urgent`.
+- `stickies[].backgroundColor` must be one of `gray`, `peach`, `pink`, `orange`, `green`, `light-blue`, `dark-blue`, or `purple`.
+- `pageAssets[].mimeType` must be one of `image/jpeg`, `image/png`, `image/webp`, or `image/gif`, and `dataUrl` must contain valid base64 matching `mimeType`.
+- `createdAt`, `updatedAt`, and optional `archivedAt` must be finite epoch-millisecond numbers. Nanoboard writes `startDate` and `dueDate` as `YYYY-MM-DD` strings, and restore validation checks that those fields are strings when present.
+- Missing tables in older backups default to `[]`. Unknown table names are ignored. If a known table exists but is not an array, parsing fails.
+
+### Encrypted backup (version 2)
+
+Encrypted backups write minified JSON with a plaintext header and an AES-256-GCM ciphertext payload. The encrypted `payload` seals `JSON.stringify(tables)` from version 1.
+
+{/* prettier-ignore */}
+```json
+{
+	"format": "nanoboard-backup",
+	"version": 2,
+	"appVersion": "0.0.0",
+	"exportedAt": "2026-11-28T09:00:00.000Z",
+	"encryption": {
+		"algorithm": "AES-256-GCM",
+		"kdf": {
+			"name": "PBKDF2",
+			"hash": "SHA-256",
+			"iterations": 600000,
+			"salt": "<base64 16 bytes>"
+		},
+		"iv": "<base64 12 bytes>"
+	},
+	"payload": "<base64 ciphertext + 16-byte GCM tag>"
+}
+```
+
+The plaintext header lets Nanoboard verify the format, enforce the version gate, and display `appVersion` and `exportedAt` before prompting for a passphrase. Both `appVersion` and `exportedAt` are optional on hand-crafted files.
+
+To prevent header tampering, Nanoboard binds the header as AES-GCM Additional Authenticated Data (AAD). The AAD is the UTF-8 encoding of `JSON.stringify` over `{ format, version, appVersion, exportedAt }` in that exact key order, omitting `appVersion` or `exportedAt` if absent from the envelope.
+
+### Backup version compatibility
+
+- Plain restore accepts `version <= 2` and rejects `version > 2` with an update-first error.
+- Encrypted restore accepts `version === 2` only. Files with `version > 2` trigger an update-first error before asking for a passphrase, and encrypted files with `version < 2` are rejected as unsupported.
+
+## Shared encryption envelope
+
+Both `nanoboard-backup` v2 and `nanoboard-task-transfer` v1 use the same WebCrypto envelope specification:
+
+| Field                       | Specification                                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `encryption.algorithm`      | `"AES-256-GCM"`. Uses a 256-bit derived key and a 16-byte authentication tag appended to the ciphertext.      |
+| `encryption.kdf.name`       | `"PBKDF2"`.                                                                                                   |
+| `encryption.kdf.hash`       | `"SHA-256"`.                                                                                                  |
+| `encryption.kdf.iterations` | Writers emit `600000`. Readers accept integer values from `100000` through `6000000`.                         |
+| `encryption.kdf.salt`       | Base64-encoded 16-byte random salt generated per file.                                                        |
+| `encryption.iv`             | Base64-encoded 12-byte random IV generated per file.                                                          |
+| `payload`                   | Base64-encoded ciphertext plus 16-byte GCM tag (at least 16 decoded bytes) over UTF-8 `JSON.stringify(data)`. |
+
+Export requires a passphrase of at least 12 characters. The passphrase is encoded verbatim as UTF-8, so leading and trailing whitespace is significant. Wrong passphrases, altered AAD headers, and corrupted or truncated ciphertexts all fail GCM verification with the same error.
+
+## Per-project task transfer
+
+Task transfer is a portable JSON interchange format for tasks in a single project. It includes tasks and their attached labels only. It excludes columns, task resources, pages, whiteboards, and stickies. See [Task transfer](/docs/data-and-privacy/task-transfer) for export and import steps.
+
+### Plain task transfer
+
+Plain task transfer exports pretty-printed JSON with two-space indentation:
+
+{/* prettier-ignore */}
+```json
+{
+	"project": {
+		"name": "Website relaunch",
+		"slug": "WR",
+		"description": "Marketing site rebuild",
+		"exportedAt": "2026-11-28T09:00:00.000Z"
+	},
+	"tasks": [
+		{
+			"title": "Build pricing section",
+			"description": "<p>HTML-rendered description</p>",
+			"status": "in-progress",
+			"priority": "high",
+			"startDate": "2026-11-26T00:00:00.000Z",
+			"dueDate": "2026-11-28T00:00:00.000Z",
+			"userId": null,
+			"archivedAt": null,
+			"labels": [
+				{
+					"name": "feature",
+					"color": "green"
+				}
+			]
+		}
+	]
+}
+```
+
+Task transfer export applies four rules when writing the file:
+
+- **Included tasks.** Exports both active and archived tasks for the project.
+- **Deterministic task order.** Tasks sort by parent column `position` ascending, then task `position` ascending, then task `number` ascending.
+- **Deterministic label order.** Labels on each task sort by `name` in UTF-16 code-point order rather than locale collation so output bytes do not vary by user locale.
+- **Field serialization.** Stored Markdown descriptions convert to HTML. `startDate` and `dueDate` format as `YYYY-MM-DDT00:00:00.000Z` or `null`. `archivedAt` formats as an ISO-8601 timestamp or `null`. `userId` is always `null`. `project.description` is a string or `null`.
+
+### Accepted import shapes and normalization
+
+Task import is append-only. Every imported task gets a fresh ID, the next sequential task number, and an appended position in its target column. Re-importing the same file creates duplicate tasks.
+
+The importer accepts three plain JSON shapes:
+
+1. Full export document: `{ "project": { ... }, "tasks": [ ... ] }`.
+2. Object wrapper: `{ "tasks": [ ... ] }`.
+3. Bare task array: `[ { "title": "..." }, ... ]`.
+
+An empty `tasks` array is rejected before planning. During planning, Nanoboard normalizes each task and records per-task warnings:
+
+- **Title.** Missing, blank, or non-string titles default to `"Untitled task"` with a warning. Titles longer than 256 characters are truncated with a warning.
+- **Description.** HTML-like strings convert to Markdown. Plain text and Markdown strings import as text. Non-string values are ignored with a warning.
+- **Status.** Resolved against the target project's columns in order: exact `slug`, case-insensitive `slug`, then case-insensitive column `name`. Unmatched values fall back to the project's first column with a warning.
+- **Priority.** Values outside `no-priority`, `low`, `medium`, `high`, and `urgent` map to `no-priority` with a warning.
+- **Dates.** `startDate` and `dueDate` accept `YYYY-MM-DD` or ISO datetime strings. Invalid dates are ignored with a warning. If `startDate` is later than `dueDate`, `startDate` is dropped with a warning.
+- **Archive stamp.** Valid `archivedAt` ISO timestamps are stored on the imported task directly, preserving archived state regardless of the task's column. Invalid values are ignored with a warning.
+- **Labels.** Matched to existing project labels by case-insensitive `name`, reusing the existing label's color. Unmatched labels are created automatically. Label names over 60 characters are truncated, and unsupported colors fall back to `gray` with a warning.
+
+### Encrypted task transfer (version 1)
+
+When encrypted with a passphrase, the exact `{ project, tasks }` object is sealed inside the shared envelope as minified JSON:
+
+{/* prettier-ignore */}
+```json
+{
+	"format": "nanoboard-task-transfer",
+	"version": 1,
+	"encryption": {
+		"algorithm": "AES-256-GCM",
+		"kdf": {
+			"name": "PBKDF2",
+			"hash": "SHA-256",
+			"iterations": 600000,
+			"salt": "<base64 16 bytes>"
+		},
+		"iv": "<base64 12 bytes>"
+	},
+	"payload": "<base64 ciphertext + 16-byte GCM tag>"
+}
+```
+
+Encrypted task transfers carry no optional header metadata. The AAD is the UTF-8 encoding of `{"format":"nanoboard-task-transfer","version":1}` in that fixed key order.
+
+Readers accept `version === 1` only. Envelopes with `version > 1` are rejected with an update-first error before prompting for a passphrase, and versions below `1` are rejected as invalid.
+
+## Related guides
+
+<Cards>
+  <Card
+    title="Backups and encryption"
+    description="Step-by-step instructions for exporting, encrypting, and restoring whole-workspace backups."
+    href="/docs/data-and-privacy/backups-and-encryption"
+  />
+  <Card
+    title="Task transfer"
+    description="Export and append tasks for a single project with per-task validation previews."
+    href="/docs/data-and-privacy/task-transfer"
+  />
+</Cards>

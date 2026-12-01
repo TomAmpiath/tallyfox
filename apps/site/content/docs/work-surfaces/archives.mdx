@@ -1,0 +1,88 @@
+---
+title: Archives
+description: Soft-archive completed tasks to keep work surfaces clean, sweep completed columns in bulk, and restore tasks in place.
+---
+
+**Archiving** moves finished tasks off your active work surfaces without deleting their history. Each project keeps its archived tasks in a dedicated **Archives** view.
+
+## How soft-archiving works
+
+Archiving sets an `archivedAt` timestamp on the task record instead of deleting the row.
+
+Once archived, a task is excluded from:
+
+- **Board**, **List**, **Calendar**, and **Timeline**.
+- The **Home** week strip.
+- Active task counts and project completion percentages.
+
+Archived tasks remain available in the project's **Archives** view, ordered newest archived first, as well as in [whole-workspace backups](/docs/data-and-privacy/backups-and-encryption) and [per-project task transfers](/docs/data-and-privacy/task-transfer).
+
+## Final-column invariant
+
+<Callout type="warn" title="Only tasks in Completed can be archived">
+  Nanoboard enforces at the database layer that a task must be in a final
+  column, which is **Completed** with `isFinal: true`, before you can archive
+  it. The **Archive task** button in the **Task drawer** stays disabled with a
+  hint on any task outside **Completed**.
+</Callout>
+
+Move a task into **Completed** first, then archive it individually or sweep the whole column at once.
+
+## Archive completed tasks
+
+<Tabs items={["Single task", "Sweep completed tasks"]}>
+  <Tab value="Single task">
+    <Steps>
+      <Step>
+        ### Move the task to Completed
+
+        Ensure the task sits in the **Completed** column.
+
+      </Step>
+      <Step>
+        ### Open the Task drawer
+
+        Select the task on **Board**, **List**, **Calendar**, or **Timeline**.
+
+      </Step>
+      <Step>
+        ### Archive the task
+
+        Select **Archive task** in the drawer header and confirm in the dialog.
+
+      </Step>
+    </Steps>
+
+  </Tab>
+  <Tab value="Sweep completed tasks">
+    Use the **sweep** action to archive every active task in **Completed** at
+    once:
+
+    - **From the Board.** Select the archive icon in the **Completed** column header. A confirmation dialog shows the exact count of tasks before archiving them.
+    - **From Archives.** Open **Archives** from the project breadcrumb menu or the project **...** menu in the sidebar. When **Archives** is empty and completed tasks exist, select **Archive completed tasks** to sweep all eligible tasks in the project.
+
+  </Tab>
+</Tabs>
+
+## Inspect, restore, and delete
+
+Open **Archives** from the project breadcrumb menu or the project **...** menu in the sidebar. Each row displays the task key, title, archived date, **Restore task**, and **Delete task**.
+
+- **Inspect read-only.** Select any archived row to open it in the **Task drawer**. Archived tasks open in read-only mode, so editing metadata, descriptions, resources, and duplicating are disabled until you restore the task.
+- **Restore in place.** Select **Restore task** on a row or inside the **Task drawer**. Nanoboard clears `archivedAt` and returns the task to its original column, position, and task key, such as `WR-1`, with its labels and task resources intact.
+- **Delete permanently.** Select **Delete task** on a row or inside the **Task drawer**, then confirm in the dialog. Permanent deletion removes the task, its label assignments, and its task resources. The project's task number counter never rewinds.
+
+## Related guides
+
+<Cards>
+  <Card
+    title="Projects and columns"
+    description="Review how the five fixed columns and the Completed final column work."
+    href="/docs/work-surfaces/projects-and-columns"
+  />
+  <Card
+    title="Board and list"
+    description="Learn how Completed cards appear on the Board and where to trigger a column sweep."
+    href="/docs/work-surfaces/board-and-list"
+  />
+</Cards>

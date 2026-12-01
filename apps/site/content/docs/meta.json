@@ -1,0 +1,15 @@
+{
+  "title": "Documentation",
+  "pages": [
+    "---Get Started---",
+    "...getting-started",
+    "---Work Surfaces---",
+    "...work-surfaces",
+    "---Notes & Canvas---",
+    "...notes-and-canvas",
+    "---Data & Privacy---",
+    "...data-and-privacy",
+    "---Preferences & Reference---",
+    "...reference"
+  ]
+}

@@ -1,0 +1,76 @@
+---
+title: Stickies
+description: Capture global, project-independent scratch notes from the Stickies page or the floating action bar.
+---
+
+**Stickies** are global, project-independent scratch notes stored in the `stickies` table and included in [whole-workspace backups](/docs/data-and-privacy/backups-and-encryption). Use them for quick reminders, temporary checklists, or rough notes that do not belong to a specific project.
+
+## Global notes versus project content
+
+Stickies stay separate from projects so you can capture thoughts from anywhere in the app without picking a project first.
+
+| Aspect                        | Stickies                           | Pages                                 | Tasks                               |
+| ----------------------------- | ---------------------------------- | ------------------------------------- | ----------------------------------- |
+| **Scope**                     | Global across the browser database | Belongs to one project                | Belongs to one project              |
+| **Best for**                  | Scratch notes and quick to-dos     | Long-form specs and reference docs    | Tracked work with columns and dates |
+| **Storage tables**            | `stickies`                         | `pages`, `pageContents`, `pageAssets` | `tasks`                             |
+| **Survives project deletion** | Yes                                | No                                    | No                                  |
+
+## Where to access stickies
+
+<Tabs items={["Stickies page", "Floating action bar"]}>
+  <Tab value="Stickies page">
+    Open **Stickies** from the top of the sidebar (`/stickies`) to see all notes in a masonry grid.
+
+    - Select **Add sticky** to create a new note.
+    - Type in **Search stickies** to filter cards by text in real time.
+    - Drag any card to reorder your grid using mouse, touch, or keyboard controls.
+
+  </Tab>
+  <Tab value="Floating action bar">
+    On every screen outside `/stickies`, a floating action bar sits in the bottom-right corner. On a project's **Whiteboard**, the bar shifts left so it does not cover Excalidraw's help button.
+
+    The floating bar provides three actions:
+
+    - Create a sticky in a quick popup without leaving your current view.
+    - Hover to preview and open your most recently updated sticky.
+    - Open the **Your stickies** modal to browse and edit notes in place, or jump to **Show all stickies**.
+
+  </Tab>
+</Tabs>
+
+If an empty sticky already exists, Nanoboard stops you from creating another blank card until you add content to it.
+
+## Format and color a sticky
+
+Unfocused cards render static sanitized HTML to keep the grid fast. Select a card to mount its TipTap editor and start typing. Edits auto-save after 500 ms and flush immediately when you click outside the card, press <Keycap>Esc</Keycap>, or leave the view.
+
+Use the bottom toolbar on a focused sticky to change its color, apply formatting, or delete the card after confirmation. Eight pastel background colors are available: **Gray**, **Peach**, **Pink**, **Orange**, **Green**, **Light blue**, **Dark blue**, and **Purple**.
+
+| Control         | macOS                                                    | Windows and Linux                                               | Action                                      |
+| --------------- | -------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------- |
+| **Bold**        | <Keycap>⌘</Keycap> <Keycap>B</Keycap>                    | <Keycap>Ctrl</Keycap> <Keycap>B</Keycap>                        | Toggle bold text                            |
+| **Italic**      | <Keycap>⌘</Keycap> <Keycap>I</Keycap>                    | <Keycap>Ctrl</Keycap> <Keycap>I</Keycap>                        | Toggle italic text                          |
+| **To-do list**  | <Keycap>⌘</Keycap> <Keycap>⇧</Keycap> <Keycap>9</Keycap> | <Keycap>Ctrl</Keycap> <Keycap>Shift</Keycap> <Keycap>9</Keycap> | Toggle a checklist with nested item support |
+| **Exit editor** | <Keycap>Esc</Keycap>                                     | <Keycap>Esc</Keycap>                                            | Flush pending changes and exit edit mode    |
+
+<Callout type="info" title="Intentional formatting limits">
+  Headings, code blocks, blockquotes, tables, and horizontal dividers are
+  disabled on stickies. Use project [Pages](/docs/notes-and-canvas/pages) when
+  you need structured documents, tables, or local image uploads.
+</Callout>
+
+## Next steps
+
+<Cards>
+  <Card
+    title="Pages"
+    description="Write per-project rich-text documents with formatting tools, outlines, and local images."
+    href="/docs/notes-and-canvas/pages"
+  />
+  <Card
+    title="Core concepts"
+    description="Review how projects, tasks, pages, whiteboards, and stickies fit into browser-local storage."
+    href="/docs/getting-started/core-concepts"
+  />
+</Cards>

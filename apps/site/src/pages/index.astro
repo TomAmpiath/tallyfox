@@ -1,0 +1,98 @@
+---
+import LandingLayout from "@/layouts/LandingLayout.astro";
+import HeroBoardPreview from "@/components/landing/hero-board-preview.astro";
+import CreativeSurfacesSection from "@/components/landing/sections/creative-surfaces-section.astro";
+import FaqSection from "@/components/landing/sections/faq-section.astro";
+import HowItWorksSection from "@/components/landing/sections/how-it-works-section.astro";
+import LocalFirstSection from "@/components/landing/sections/local-first-section.astro";
+import PreFooterCtaSection from "@/components/landing/sections/pre-footer-cta-section.astro";
+import WorkSurfacesSection from "@/components/landing/sections/work-surfaces-section.astro";
+import SwissFrame from "@/components/landing/swiss-frame.astro";
+import { siteConfig } from "@/lib/site";
+---
+
+<LandingLayout>
+  <!-- Section 1a: Hero -->
+  <SwissFrame
+    topBorder={false}
+    showDots={false}
+    innerClass="px-5 pt-14 pb-12 sm:px-8 sm:pt-20 sm:pb-16 lg:px-10 lg:pt-24 lg:pb-16"
+  >
+    <p
+      class="font-mono text-[11px] font-medium tracking-[0.14em] text-[var(--landing-accent)] uppercase"
+    >
+      Local-first &middot; Open source &middot; Offline PWA
+    </p>
+
+    <h1
+      class="mt-4 max-w-4xl font-heading text-[2.15rem] leading-[1.1] font-semibold tracking-[-0.03em] text-balance text-foreground sm:text-5xl sm:leading-[1.08] lg:text-[3.5rem] lg:leading-[1.06]"
+    >
+      Tasks, timeline, whiteboard, and notes in one local space.
+    </h1>
+
+    <!-- 2-column sub-row: value proposition left, dual pill CTAs right -->
+    <div
+      class="mt-7 grid gap-6 md:grid-cols-12 md:items-end lg:mt-9"
+    >
+      <p
+        class="max-w-xl text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg md:col-span-7"
+      >
+        Keep your Kanban board, list, calendar, timeline, whiteboard, pages, and
+        stickies together in the browser. No accounts or servers needed.
+      </p>
+
+      <div
+        class="flex flex-wrap items-center gap-3 md:col-span-5 md:justify-end"
+      >
+        <a
+          href={siteConfig.appUrl}
+          class="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--landing-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          <span>Open Nanoboard</span>
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+            class="size-3.5 shrink-0"
+          >
+            <path
+              d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path>
+          </svg>
+        </a>
+        <a
+          href="/docs"
+          class="inline-flex h-10 items-center rounded-full border border-[var(--landing-rail-strong)] bg-background px-5 text-sm font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--landing-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          Read the docs
+        </a>
+      </div>
+    </div>
+  </SwissFrame>
+
+  <!-- Section 1b: Static Kanban Board Preview (dedicated flush Swiss-framed section) -->
+  <SwissFrame innerClass="p-0">
+    <HeroBoardPreview />
+  </SwissFrame>
+
+  <!-- Section 2: Showcase 1 — Work Surfaces (#features) -->
+  <WorkSurfacesSection />
+
+  <!-- Section 3: Showcase 2 — Whiteboard, Pages & Stickies -->
+  <CreativeSurfacesSection />
+
+  <!-- Section 4: How It Works -->
+  <HowItWorksSection />
+
+  <!-- Section 5: Showcase 3 — Local-First & Data Ownership (#local-first) -->
+  <LocalFirstSection />
+
+  <!-- Section 6: FAQ Accordion (#faq) -->
+  <FaqSection />
+
+  <!-- Section 7: Pre-Footer CTA -->
+  <PreFooterCtaSection />
+</LandingLayout>

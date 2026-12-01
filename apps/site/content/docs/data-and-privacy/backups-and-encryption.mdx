@@ -1,0 +1,119 @@
+---
+title: Backups and encryption
+description: Export whole-workspace JSON snapshots, protect backups with AES-256-GCM passphrase encryption, and restore data safely.
+---
+
+A whole-workspace backup snapshots all 12 IndexedDB tables into one JSON file. It includes every project, column, task, label, task resource, page, local page image asset, whiteboard, and sticky note. Use whole-workspace backups to keep offline copies or move your data to another browser or device.
+
+## Export a whole-workspace backup
+
+<Steps>
+  <Step>
+    ### Open the Export backup dialog
+
+    Select **Settings** in the sidebar footer, open the **Data** tab, and select **Export backup**. You can also select the **Local data** card at the bottom of the sidebar.
+
+  </Step>
+  <Step>
+    ### Choose encryption or plain JSON
+
+    Passphrase encryption is enabled by default. Enter a passphrase of at least 12 characters and confirm it. To export without encryption, select **Save unencrypted instead**.
+
+  </Step>
+  <Step>
+    ### Download the backup file
+
+    Select **Export backup**, or select **Save unencrypted** if you chose plain JSON. Nanoboard downloads a minified JSON file named `nanoboard-backup-YYYY-MM-DDTHH-MM.json` in your local time and updates the last backup timestamp on the sidebar card.
+
+  </Step>
+</Steps>
+
+Passphrase encryption requires the browser WebCrypto API (`crypto.subtle`), which works only in secure contexts such as HTTPS or `http://localhost`. On plain HTTP over a local network, encrypted export is disabled with an inline explanation, and only plain export is available. Nanoboard never downgrades an encrypted export silently.
+
+## How passphrase encryption works
+
+Plain backups use format `nanoboard-backup` version `1` and store all 12 tables verbatim, with binary `pageAssets` encoded as base64 data URLs. Encrypted backups use format `nanoboard-backup` version `2` and encrypt the exact `tables` payload inside an authenticated JSON envelope.
+
+| Property                          | Value                                                                                                       |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Cipher**                        | `AES-256-GCM` with a 256-bit key and a 16-byte authentication tag                                           |
+| **Key derivation**                | `PBKDF2` with `HMAC-SHA-256` and `600,000` iterations on export (restore accepts `100,000` to `6,000,000`)  |
+| **Per-file salt and IV**          | Random 16-byte salt and random 12-byte IV per file, stored as base64 in the envelope header                 |
+| **Additional Authenticated Data** | Plaintext header (`format`, `version`, and optional `appVersion` and `exportedAt`) bound in fixed key order |
+| **Passphrase rules**              | Minimum 12 characters, used verbatim including leading and trailing spaces                                  |
+
+Modifying any authenticated header field invalidates the GCM tag and fails decryption. Nanoboard never saves, logs, or embeds your passphrase in a filename, and clears it from memory as soon as the dialog closes.
+
+<Callout type="error" title="Forgotten passphrases cannot be recovered">
+  If you lose the passphrase for an encrypted backup, nobody can decrypt the
+  file. Save your passphrase in a password manager before relying on an
+  encrypted backup.
+</Callout>
+
+## Restore from a backup
+
+<Callout type="warn" title="Restoring replaces all local data">
+  Restoring a whole-workspace backup clears all 12 IndexedDB tables and replaces
+  them with the backup's contents. After the restore runs, the previous local
+  data cannot be recovered unless you exported it first.
+</Callout>
+
+<Steps>
+  <Step>
+    ### Open Restore from backup
+
+    Select **Settings**, open the **Data** tab, and select **Restore from backup**.
+
+  </Step>
+  <Step>
+    ### Select a backup JSON file
+
+    Drop or choose a `.json` file up to 50 MB. Nanoboard verifies the file format and version before reading the payload.
+
+  </Step>
+  <Step>
+    ### Unlock encrypted backups
+
+    If the file is an encrypted version `2` backup, enter the passphrase and select **Unlock**. A wrong passphrase and a damaged or truncated file return the same error ("Wrong passphrase, or the file is damaged or incomplete.") with unlimited retries in place.
+
+  </Step>
+  <Step>
+    ### Review the side-by-side preview
+
+    Inspect item counts under **Backup contains** next to the current counts under **Will be destroyed**.
+
+  </Step>
+  <Step>
+    ### Save your current data first if needed
+
+    Select **Download current data first** to export your current database before replacing it. When WebCrypto is available, Nanoboard prompts for a passphrase to save an encrypted copy. Over plain HTTP, it downloads an unencrypted copy.
+
+  </Step>
+  <Step>
+    ### Apply the restore
+
+    Select **Restore everything**. Nanoboard validates every row and decodes `pageAssets` back into binary blobs before writing. It clears and repopulates all 12 tables in one atomic Dexie transaction. After the write succeeds, Nanoboard clears cached board filters and whiteboard state, then reloads the app. If any write fails, the transaction rolls back and leaves your current database intact.
+
+  </Step>
+</Steps>
+
+## Version compatibility
+
+Restore accepts plain `nanoboard-backup` version `1` files and encrypted version `2` files. If a file declares a version newer than `2`, Nanoboard rejects it before prompting for a passphrase and tells you to update the app first.
+
+When you restore an older backup that omits newer tables, Nanoboard treats missing tables as empty arrays and ignores unknown table names. For the full JSON schema, row validation rules, and envelope fields, see [Data formats](/docs/reference/data-formats).
+
+## Next steps
+
+<Cards>
+  <Card
+    title="Task transfer"
+    description="Export or append tasks for a single project without replacing the rest of your database."
+    href="/docs/data-and-privacy/task-transfer"
+  />
+  <Card
+    title="Data formats"
+    description="Inspect exact JSON schemas, validation rules, and encryption envelopes for backups and task transfers."
+    href="/docs/reference/data-formats"
+  />
+</Cards>
