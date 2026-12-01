@@ -1,0 +1,14 @@
+---
+import SwissFrame from "@/components/landing/swiss-frame.astro";
+import { CreativeSurfacesShowcase } from "@/components/landing/mockups/creative-surfaces-mockups";
+---
+
+<SwissFrame
+  ariaLabelledby="creative-surfaces-heading"
+  innerClass="p-0"
+>
+  <CreativeSurfacesShowcase
+    client:visible
+    headingId="creative-surfaces-heading"
+  />
+</SwissFrame>

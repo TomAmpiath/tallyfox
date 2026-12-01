@@ -1,0 +1,137 @@
+---
+import Logo from "@/components/landing/logo.astro";
+import SwissFrame from "@/components/landing/swiss-frame.astro";
+import { siteConfig } from "@/lib/site";
+
+const productLinks = [
+  { href: siteConfig.appUrl, label: "Open App" },
+  { href: "/#features", label: "Features" },
+  { href: "/#local-first", label: "Local-First" },
+  { href: "/#faq", label: "FAQ" },
+] as const;
+
+const resourceLinks = [
+  { href: "/docs", label: "Documentation" },
+  { href: "/docs/getting-started/quickstart", label: "Quickstart" },
+  {
+    href: "/docs/data-and-privacy/backups-and-encryption",
+    label: "Backups & Privacy",
+  },
+  { href: "/docs/reference/self-hosting", label: "Self-Hosting" },
+] as const;
+
+const openSourceLinks = [
+  { href: siteConfig.githubUrl, label: "GitHub" },
+  { href: siteConfig.githubLicenseUrl, label: "MIT License" },
+  { href: siteConfig.githubIssuesUrl, label: "Report an issue" },
+] as const;
+
+const linkClass =
+  "inline-block rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--landing-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+---
+
+<SwissFrame
+  as="footer"
+  topBorder={true}
+  showDots={true}
+  class="overflow-x-clip bg-background text-foreground"
+  innerClass="px-5 pt-14 pb-10 sm:px-8 lg:px-10 lg:pt-16 lg:pb-12"
+>
+  <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+    <!-- Column 1: Brand + tagline -->
+    <div class="space-y-4 sm:col-span-2 lg:col-span-5">
+      <a
+        href="/"
+        aria-label={`${siteConfig.name} home`}
+        class="inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--landing-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      >
+        <Logo />
+      </a>
+      <p
+        class="max-w-sm text-sm leading-relaxed text-pretty text-muted-foreground"
+      >
+        A minimalist, local-first space for your tasks. Board, list, calendar,
+        timeline, whiteboard, pages, and stickies stored in your browser.
+      </p>
+      <p
+        class="font-mono text-[11px] font-medium tracking-[0.06em] text-muted-foreground/85 uppercase"
+      >
+        MIT Licensed &middot; Zero servers
+      </p>
+    </div>
+
+    <!-- Column 2: Product -->
+    <div class="space-y-3 lg:col-span-2">
+      <h2
+        class="font-mono text-[11px] font-medium tracking-[0.14em] text-foreground/80 uppercase"
+      >
+        Product
+      </h2>
+      <ul class="space-y-2.5">
+        {
+          productLinks.map((item) => (
+            <li>
+              <a href={item.href} class={linkClass}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- Column 3: Resources -->
+    <div class="space-y-3 lg:col-span-2">
+      <h2
+        class="font-mono text-[11px] font-medium tracking-[0.14em] text-foreground/80 uppercase"
+      >
+        Resources
+      </h2>
+      <ul class="space-y-2.5">
+        {
+          resourceLinks.map((item) => (
+            <li>
+              <a href={item.href} class={linkClass}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- Column 4: Open Source -->
+    <div class="space-y-3 lg:col-span-3">
+      <h2
+        class="font-mono text-[11px] font-medium tracking-[0.14em] text-foreground/80 uppercase"
+      >
+        Open Source
+      </h2>
+      <ul class="space-y-2.5">
+        {
+          openSourceLinks.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noreferrer"
+                class={linkClass}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div
+    class="mt-12 flex flex-col items-start justify-between gap-2 border-t border-[var(--landing-rail)] pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center"
+  >
+    <p>&copy; {new Date().getFullYear()} {siteConfig.name}. MIT License.</p>
+    <p class="font-mono text-[11px] tracking-[0.02em]">
+      Local-first. No servers. Your browser is the database.
+    </p>
+  </div>
+</SwissFrame>

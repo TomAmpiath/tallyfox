@@ -1,0 +1,12 @@
+---
+import SwissFrame from "@/components/landing/swiss-frame.astro";
+import { WorkSurfacesShowcase } from "@/components/landing/mockups/work-surfaces-mockups";
+---
+
+<SwissFrame
+  id="features"
+  ariaLabelledby="work-surfaces-heading"
+  innerClass="p-0"
+>
+  <WorkSurfacesShowcase client:visible headingId="work-surfaces-heading" />
+</SwissFrame>

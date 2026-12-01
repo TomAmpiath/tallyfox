@@ -1,0 +1,21 @@
+---
+import { BrandMark } from "@/components/brand-mark";
+import { siteConfig } from "@/lib/site";
+
+export interface Props {
+  showWordmark?: boolean;
+}
+
+const { showWordmark = true } = Astro.props;
+---
+
+<span class="inline-flex items-center gap-2">
+  <BrandMark />
+  {
+    showWordmark && (
+      <span class="font-heading text-base font-semibold tracking-tight text-foreground">
+        {siteConfig.wordmark}
+      </span>
+    )
+  }
+</span>

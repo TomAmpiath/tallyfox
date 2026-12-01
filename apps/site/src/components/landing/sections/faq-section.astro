@@ -1,0 +1,61 @@
+---
+import { FaqAccordion } from "@/components/landing/faq-accordion";
+import { MiniUiSticker } from "@/components/landing/mini-ui-sticker";
+import SwissFrame from "@/components/landing/swiss-frame.astro";
+import { siteConfig } from "@/lib/site";
+---
+
+<SwissFrame
+  id="faq"
+  ariaLabelledby="faq-heading"
+  innerClass="p-0"
+>
+  <div class="grid gap-px bg-[var(--landing-rail)] lg:grid-cols-[0.8fr_1.2fr]">
+    <!-- Left intro column (~40%) -->
+    <div class="bg-background px-6 py-14 sm:px-8 lg:px-10 lg:py-16">
+      <div class="lg:sticky lg:top-24">
+        <p
+          class="font-mono text-[11px] font-medium tracking-[0.14em] text-[var(--landing-accent)] uppercase"
+        >
+          FAQ
+        </p>
+        <h2
+          id="faq-heading"
+          class="mt-3 font-heading text-3xl leading-[1.08] font-semibold tracking-[-0.03em] text-balance text-foreground sm:text-4xl"
+        >
+          Frequently asked questions
+        </h2>
+        <p
+          class="mt-3.5 max-w-sm text-[15px] leading-relaxed text-pretty text-muted-foreground"
+        >
+          Storing data in the browser works differently from cloud apps. Have
+          another question? Open a thread on{" "}
+          <a
+            href={siteConfig.githubIssuesUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="underline decoration-[var(--landing-rail-strong)] underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--landing-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            GitHub Issues
+          </a>{" "}
+          or read the{" "}
+          <a
+            href="/docs"
+            class="underline decoration-[var(--landing-rail-strong)] underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--landing-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            docs
+          </a>.
+        </p>
+
+        <div class="mt-8">
+          <MiniUiSticker variant="page" size="md" tilt="left" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Right accordion column (~60%) -->
+    <div class="bg-background">
+      <FaqAccordion client:visible />
+    </div>
+  </div>
+</SwissFrame>

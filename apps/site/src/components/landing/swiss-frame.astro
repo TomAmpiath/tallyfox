@@ -1,0 +1,56 @@
+---
+export interface Props {
+  id?: string;
+  as?: "section" | "div" | "footer";
+  topBorder?: boolean;
+  showDots?: boolean;
+  class?: string;
+  innerClass?: string;
+  ariaLabelledby?: string;
+}
+
+const {
+  id,
+  as: Tag = "section",
+  topBorder = true,
+  showDots = true,
+  class: className = "",
+  innerClass = "",
+  ariaLabelledby,
+} = Astro.props;
+
+const renderTopDots = showDots && topBorder;
+---
+
+<Tag
+  id={id}
+  aria-labelledby={ariaLabelledby}
+  class:list={[
+    "relative w-full scroll-mt-16 lg:px-6",
+    topBorder && "border-t border-[var(--landing-rail)]",
+    className,
+  ]}
+>
+  <div
+    class:list={[
+      "relative mx-auto w-full max-w-6xl lg:border-x lg:border-[var(--landing-rail)]",
+      innerClass,
+    ]}
+  >
+    {
+      renderTopDots && (
+        <>
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute -top-[4px] -left-[4px] z-10 hidden size-[7px] rounded-full border border-[var(--landing-rail-strong)] bg-background lg:block"
+          />
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute -top-[4px] -right-[4px] z-10 hidden size-[7px] rounded-full border border-[var(--landing-rail-strong)] bg-background lg:block"
+          />
+        </>
+      )
+    }
+    <slot />
+  </div>
+</Tag>

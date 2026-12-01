@@ -1,0 +1,220 @@
+@import "tailwindcss";
+@import "fumadocs-ui/css/shadcn.css";
+@import "fumadocs-ui/css/preset.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, "Liberation Mono", "Courier New", monospace;
+  --color-brand-900: #174ecf;
+  --color-brand-800: #3e77fd;
+  --color-brand-700: #6691f5;
+  --color-brand-600: #85a6f4;
+  --color-brand-500: #9fb8f4;
+  --color-brand-400: #b8caf4;
+  --color-brand-300: #ccd8f5;
+  --color-brand-200: #dee6f7;
+  --color-brand-100: #eff2fb;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-fd-muted-foreground: var(--text-fd-muted-foreground);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  --brand-900: var(--color-brand-900);
+  --brand-800: var(--color-brand-800);
+  --brand-700: var(--color-brand-700);
+  --brand-600: var(--color-brand-600);
+  --brand-500: var(--color-brand-500);
+  --brand-400: var(--color-brand-400);
+  --brand-300: var(--color-brand-300);
+  --brand-200: var(--color-brand-200);
+  --brand-100: var(--color-brand-100);
+  --radius: 0.625rem;
+  --background: var(--color-white);
+  --foreground: var(--color-neutral-800);
+  --card: var(--color-white);
+  --card-foreground: var(--color-neutral-800);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-neutral-800);
+  --primary: var(--color-neutral-800);
+  --primary-foreground: var(--color-neutral-50);
+  --secondary: color-mix(in srgb, var(--color-black) 4%, transparent);
+  --secondary-foreground: var(--color-neutral-800);
+  --muted: color-mix(in srgb, var(--color-black) 4%, transparent);
+  --muted-foreground: color-mix(
+    in srgb,
+    var(--color-neutral-500) 90%,
+    var(--color-black)
+  );
+  --accent: color-mix(in srgb, var(--color-black) 4%, transparent);
+  --accent-foreground: var(--color-neutral-800);
+  --destructive: var(--color-red-500);
+  --border: color-mix(in srgb, var(--color-black) 8%, transparent);
+  --input: color-mix(in srgb, var(--color-black) 10%, transparent);
+  --ring: var(--color-neutral-400);
+  --sidebar: var(--color-neutral-50);
+  --sidebar-foreground: color-mix(
+    in srgb,
+    var(--color-neutral-800) 64%,
+    var(--sidebar)
+  );
+  --sidebar-primary: var(--color-neutral-800);
+  --sidebar-primary-foreground: var(--color-neutral-50);
+  --sidebar-accent: color-mix(in srgb, var(--color-black) 4%, transparent);
+  --sidebar-accent-foreground: var(--color-neutral-800);
+  --sidebar-border: color-mix(in srgb, var(--color-black) 6%, transparent);
+  --sidebar-ring: var(--color-neutral-400);
+
+  /* Docs accent — brand blue for active sidebar items, TOC, and tabs */
+  --color-fd-primary: var(--brand-900);
+  --color-fd-primary-foreground: var(--color-white);
+  --text-fd-muted-foreground: #636363;
+
+  /* Landing page tokens — Swiss-grid framing, brand accents & pastel canvases */
+  --landing-accent: var(--brand-900);
+  --landing-accent-soft: #eff2fb;
+  --landing-rail: rgba(0, 0, 0, 0.09);
+  --landing-rail-strong: rgba(0, 0, 0, 0.2);
+  --landing-surface-subtle: #fafafa;
+  --canvas-sky: #e8f0fe;
+  --canvas-lavender: #f0ecfc;
+  --canvas-mint: #e6f5ee;
+  --canvas-peach: #fcefe4;
+  --canvas-butter: #fbf5de;
+  --canvas-border: rgba(0, 0, 0, 0.06);
+}
+
+.dark {
+  --background: color-mix(
+    in srgb,
+    var(--color-neutral-950) 96%,
+    var(--color-white)
+  );
+  --foreground: var(--color-neutral-100);
+  --card: color-mix(in srgb, var(--background) 98%, var(--color-white));
+  --card-foreground: var(--color-neutral-100);
+  --popover: color-mix(in srgb, var(--background) 98%, var(--color-white));
+  --popover-foreground: var(--color-neutral-100);
+  --primary: var(--color-neutral-100);
+  --primary-foreground: var(--color-neutral-800);
+  --secondary: color-mix(in srgb, var(--color-white) 4%, transparent);
+  --secondary-foreground: var(--color-neutral-100);
+  --muted: color-mix(in srgb, var(--color-white) 8%, transparent);
+  --muted-foreground: color-mix(
+    in srgb,
+    var(--color-neutral-500) 90%,
+    var(--color-white)
+  );
+  --accent: color-mix(in srgb, var(--color-white) 4%, transparent);
+  --accent-foreground: var(--color-neutral-100);
+  --destructive: color-mix(
+    in srgb,
+    var(--color-red-500) 90%,
+    var(--color-white)
+  );
+  --border: color-mix(in srgb, var(--color-white) 6%, transparent);
+  --input: color-mix(in srgb, var(--color-white) 20%, transparent);
+  --ring: var(--color-neutral-500);
+  --sidebar: color-mix(in srgb, var(--color-white) 4%, transparent);
+  --sidebar-foreground: color-mix(
+    in srgb,
+    var(--color-neutral-100) 64%,
+    var(--sidebar)
+  );
+  --sidebar-primary: var(--color-neutral-100);
+  --sidebar-primary-foreground: var(--color-neutral-800);
+  --sidebar-accent: color-mix(in srgb, var(--color-white) 4%, transparent);
+  --sidebar-accent-foreground: var(--color-neutral-100);
+  --sidebar-border: color-mix(in srgb, var(--color-white) 5%, transparent);
+  --sidebar-ring: var(--color-neutral-400);
+
+  /* Docs accent — brand blue for active sidebar items, TOC, and tabs */
+  --color-fd-primary: var(--brand-700);
+  --color-fd-primary-foreground: var(--color-neutral-950);
+  --text-fd-muted-foreground: #b8b8b8;
+
+  /* Landing page dark tokens — low-glare tinted canvases & crisp hairlines */
+  --landing-accent: var(--brand-700);
+  --landing-accent-soft: rgba(102, 145, 245, 0.14);
+  --landing-rail: rgba(255, 255, 255, 0.09);
+  --landing-rail-strong: rgba(255, 255, 255, 0.22);
+  --landing-surface-subtle: rgba(255, 255, 255, 0.025);
+  --canvas-sky: #131b2e;
+  --canvas-lavender: #1b162c;
+  --canvas-mint: #12231c;
+  --canvas-peach: #261a14;
+  --canvas-butter: #241f12;
+  --canvas-border: rgba(255, 255, 255, 0.08);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading font-semibold tracking-tight;
+  }
+}
+
+/* Pin the Fumadocs sidebar flush to the left viewport edge instead of
+   capping the layout grid at its default 97rem max width. */
+#nd-docs-layout {
+  --fd-layout-width: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-motion,
+  .landing-motion * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -10,7 +10,7 @@
  */
 export default {
   "*.{ts,tsx}": ["prettier --write", "eslint --fix"],
-  "*.{json,mjs,md}": (files) => {
+  "*.{json,mjs,md,mdx}": (files) => {
     const commands = [`prettier --write ${files.join(" ")}`];
     const touchesLocales = files.some((file) =>
       file.includes("src/lib/i18n/locales/"),

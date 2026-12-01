@@ -1,0 +1,12 @@
+---
+import SwissFrame from "@/components/landing/swiss-frame.astro";
+import { LocalFirstShowcase } from "@/components/landing/mockups/local-first-mockups";
+---
+
+<SwissFrame
+  id="local-first"
+  ariaLabelledby="local-first-heading"
+  innerClass="p-0"
+>
+  <LocalFirstShowcase client:visible headingId="local-first-heading" />
+</SwissFrame>
