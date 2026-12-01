@@ -58,10 +58,10 @@ The web app (`apps/web`) requires no environment variables for production builds
 
 The documentation and landing site (`apps/site`) reads two optional build-time environment variables:
 
-| Variable          | Default                       | Purpose                                                                                 |
-| ----------------- | ----------------------------- | --------------------------------------------------------------------------------------- |
-| `PUBLIC_SITE_URL` | `https://nanoboard.fyi`       | Sets the Astro `site` origin, canonical URLs, and sitemap entries.                      |
-| `PUBLIC_APP_URL`  | `https://nanoboard.pages.dev` | Sets the target URL for **Open App** links in the landing page and docs navigation bar. |
+| Variable          | Default                     | Purpose                                                                                 |
+| ----------------- | --------------------------- | --------------------------------------------------------------------------------------- |
+| `PUBLIC_SITE_URL` | `https://nanoboard.fyi`     | Sets the Astro `site` origin, canonical URLs, `robots.txt`, and sitemap entries.        |
+| `PUBLIC_APP_URL`  | `https://app.nanoboard.fyi` | Sets the target URL for **Open App** links in the landing page and docs navigation bar. |
 
 Pass these variables when building `apps/site` so links point to your own hosted domains:
 
@@ -82,7 +82,7 @@ Run `pnpm build` from the repository root to typecheck and build both apps, or t
 
 `pnpm --filter web build` runs `tsc` and `vite build`. After building, you can verify initial-load JS and CSS gzip budgets with `pnpm --filter web check:bundle`.
 
-`pnpm --filter site build` runs `astro check` and `astro build`. It emits pre-rendered HTML for every documentation page, `/api/search.json`, `/404.html`, and `sitemap-index.xml`.
+`pnpm --filter site build` runs `astro check` and `astro build`. It emits pre-rendered HTML for every documentation page, `/api/search.json`, `/404.html`, `/robots.txt`, and `sitemap-index.xml`.
 
 ## Web app hosting requirements
 
