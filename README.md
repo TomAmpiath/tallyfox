@@ -3,7 +3,8 @@
 </p>
 
 <h4 align="center">
-  <a href="https://tallyfox.pages.dev">Open the app</a> |
+  <a href="https://tallyfox.fyi">Website &amp; Docs</a> |
+  <a href="https://app.tallyfox.fyi">Open the app</a> |
   <a href="#features">Features</a> |
   <a href="#project-structure">Project structure</a> |
   <a href="#built-with">Built with</a> |
@@ -35,7 +36,7 @@
 
 <div align="center">
   <figure>
-    <a href="https://tallyfox.pages.dev" target="_blank" rel="noopener">
+    <a href="https://app.tallyfox.fyi" target="_blank" rel="noopener">
       <img alt="tallyfox" src="apps/web/public/og-image.jpg" width="100%" />
     </a>
     <figcaption>
