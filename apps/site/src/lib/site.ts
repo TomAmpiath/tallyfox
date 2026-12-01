@@ -8,7 +8,7 @@ export const siteConfig = {
   description:
     "Minimalist, open-source space for your tasks. Kanban board, list, calendar, timeline, whiteboard, pages, and stickies stored in your browser.",
   siteUrl: import.meta.env.PUBLIC_SITE_URL || "https://tallyfox.fyi",
-  appUrl: import.meta.env.PUBLIC_APP_URL || "https://tallyfox.pages.dev",
+  appUrl: import.meta.env.PUBLIC_APP_URL || "https://app.tallyfox.fyi",
   githubUrl,
   githubIssuesUrl: `${githubUrl}/issues`,
   githubLicenseUrl: `${githubUrl}/blob/main/LICENSE`,
