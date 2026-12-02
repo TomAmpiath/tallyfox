@@ -8,6 +8,7 @@ export interface Props {
   canonical?: string;
   ogType?: "website" | "article";
   noindex?: boolean;
+  jsonLd?: Record<string, unknown> | ReadonlyArray<Record<string, unknown>>;
 }
 
 const {
@@ -16,9 +17,19 @@ const {
   canonical = new URL(Astro.url.pathname, siteConfig.siteUrl).toString(),
   ogType = "website",
   noindex = false,
+  jsonLd,
 } = Astro.props;
 
 const ogImage = new URL("/og-image.jpg", siteConfig.siteUrl).toString();
+const jsonLdEntries = jsonLd
+  ? Array.isArray(jsonLd)
+    ? jsonLd
+    : [jsonLd]
+  : [];
+
+function serializeJsonLd(data: Record<string, unknown>): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
 ---
 
 <!doctype html>
@@ -38,8 +49,24 @@ const ogImage = new URL("/og-image.jpg", siteConfig.siteUrl).toString();
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={siteConfig.name} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="636" />
+    <meta property="og:image:alt" content={siteConfig.ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <meta name="theme-color" content="#ffffff" />
+    {
+      jsonLdEntries.map((entry) => (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={serializeJsonLd(entry)}
+        />
+      ))
+    }
     <script is:inline>
       try {
         var stored = window.localStorage.getItem("theme");
