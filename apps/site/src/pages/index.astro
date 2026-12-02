@@ -8,10 +8,56 @@ import LocalFirstSection from "@/components/landing/sections/local-first-section
 import PreFooterCtaSection from "@/components/landing/sections/pre-footer-cta-section.astro";
 import WorkSurfacesSection from "@/components/landing/sections/work-surfaces-section.astro";
 import SwissFrame from "@/components/landing/swiss-frame.astro";
+import { FAQ_ITEMS } from "@/lib/faq";
 import { siteConfig } from "@/lib/site";
+
+const siteOrigin = new URL("/", siteConfig.siteUrl).toString();
+const appOrigin = new URL("/", siteConfig.appUrl).toString();
+const ogImage = new URL("/og-image.jpg", siteConfig.siteUrl).toString();
+
+const landingJsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: siteConfig.name,
+    url: siteOrigin,
+    description: siteConfig.description,
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: siteConfig.name,
+    url: siteOrigin,
+    installUrl: appOrigin,
+    image: ogImage,
+    description: siteConfig.description,
+    applicationCategory: "ProductivityApplication",
+    operatingSystem: "Any (modern browser)",
+    isAccessibleForFree: true,
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+    license: "https://opensource.org/licenses/MIT",
+    sameAs: [siteConfig.githubUrl],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ_ITEMS.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  },
+];
 ---
 
-<LandingLayout>
+<LandingLayout jsonLd={landingJsonLd}>
   <!-- Section 1a: Hero -->
   <SwissFrame
     topBorder={false}
@@ -64,7 +110,7 @@ import { siteConfig } from "@/lib/site";
           </svg>
         </a>
         <a
-          href="/docs"
+          href="/docs/"
           class="inline-flex h-10 items-center rounded-full border border-[var(--landing-rail-strong)] bg-background px-5 text-sm font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--landing-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           Read the docs

@@ -21,11 +21,65 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { page } = Astro.props;
 const { body: Content, toc } = await page.data.load();
 const editUrl = `${siteConfig.githubUrl}/edit/main/apps/site/content/docs/${page.path}`;
+
+const canonicalUrl = new URL(Astro.url.pathname, siteConfig.siteUrl).toString();
+const homeUrl = new URL("/", siteConfig.siteUrl).toString();
+const docsRootUrl = new URL("/docs/", siteConfig.siteUrl).toString();
+const pageDescription = page.data.description ?? siteConfig.description;
+
+const breadcrumbItems = [
+  {
+    "@type": "ListItem",
+    position: 1,
+    name: siteConfig.name,
+    item: homeUrl,
+  },
+  {
+    "@type": "ListItem",
+    position: 2,
+    name: "Docs",
+    item: docsRootUrl,
+  },
+  ...(page.slugs.length > 0
+    ? [
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: page.data.title,
+          item: canonicalUrl,
+        },
+      ]
+    : []),
+];
+
+const docsJsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: page.data.title,
+    description: pageDescription,
+    url: canonicalUrl,
+    mainEntityOfPage: canonicalUrl,
+    isPartOf: {
+      "@type": "WebSite",
+      name: siteConfig.name,
+      url: homeUrl,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbItems,
+  },
+];
 ---
 
 <BaseLayout
   title={`${page.data.title} — ${siteConfig.name} Docs`}
-  description={page.data.description ?? siteConfig.description}
+  description={pageDescription}
+  canonical={canonicalUrl}
+  ogType="article"
+  jsonLd={docsJsonLd}
 >
   <DocsView
     client:load
