@@ -32,6 +32,7 @@ import {
 } from "../ui/dropdown-menu";
 import { Button } from "../ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
+import { Tabs, TabsList, TabsTrigger } from "../ui/tabs";
 
 export type ProjectView =
   | "board"
@@ -72,6 +73,26 @@ export function ProjectLayout({
     { key: "list", title: t("toolbar.list"), icon: List },
     { key: "timeline", title: t("toolbar.timeline"), icon: ChartGantt },
   ];
+  const mainViews = [
+    {
+      key: "backlog" as const,
+      label: t("toolbar.backlog"),
+      icon: ClipboardClock,
+      to: "/project/$projectId/board" as const,
+    },
+    {
+      key: "pages" as const,
+      label: t("toolbar.pages"),
+      icon: FileText,
+      to: "/project/$projectId/pages" as const,
+    },
+    {
+      key: "whiteboard" as const,
+      label: t("toolbar.whiteboard"),
+      icon: SplinePointer,
+      to: "/project/$projectId/whiteboard" as const,
+    },
+  ];
   const project = useLiveQuery(() => getProject(db, projectId), [projectId]);
   // is backlog view if activeView is board, calendar, list, or timeline
   const isBacklogView = ["board", "calendar", "list", "timeline"].includes(
@@ -79,6 +100,11 @@ export function ProjectLayout({
   );
   const isPagesView = activeView === "pages";
   const isArchivesView = activeView === "archives";
+  const mainTab = isBacklogView
+    ? "backlog"
+    : isPagesView
+      ? "pages"
+      : "whiteboard";
   const activeViewLabel = isBacklogView
     ? t("toolbar.backlog")
     : isPagesView
@@ -101,7 +127,7 @@ export function ProjectLayout({
                   </span>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator className="hidden shrink-0 sm:inline-flex" />
-                <BreadcrumbItem className="shrink-0">
+                <BreadcrumbItem className="shrink-0 md:hidden">
                   <DropdownMenu>
                     <DropdownMenuTrigger
                       render={
@@ -180,6 +206,55 @@ export function ProjectLayout({
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
+                </BreadcrumbItem>
+                <BreadcrumbItem className="hidden min-w-0 shrink-0 md:inline-flex">
+                  {isArchivesView ? (
+                    <div className="inline-flex h-8 items-center gap-1.5 px-2.5 text-sm font-medium text-foreground">
+                      <Archive className="size-3.5" aria-hidden="true" />
+                      <span>{t("toolbar.archives")}</span>
+                      {archiveCount > 0 && (
+                        <span
+                          aria-label={t("toolbar.archivedTasks", {
+                            count: archiveCount,
+                          })}
+                          className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-100 px-1.5 text-[10px] font-semibold tabular-nums text-brand-800 dark:bg-brand-900 dark:text-brand-100"
+                        >
+                          {archiveCount}
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <Tabs
+                      value={mainTab}
+                      onValueChange={(value) => {
+                        const next = mainViews.find(
+                          (view) => view.key === value,
+                        );
+                        if (!next) return;
+                        navigate({ to: next.to, params: { projectId } });
+                      }}
+                      className="gap-0"
+                    >
+                      <TabsList
+                        variant="line"
+                        className="h-8 gap-0 rounded-none bg-transparent p-0"
+                      >
+                        {mainViews.map((view) => (
+                          <TabsTrigger
+                            key={view.key}
+                            value={view.key}
+                            className="h-8 flex-none gap-1.5 px-2.5 text-sm after:bottom-0"
+                          >
+                            <view.icon
+                              className="size-3.5"
+                              aria-hidden="true"
+                            />
+                            <span>{view.label}</span>
+                          </TabsTrigger>
+                        ))}
+                      </TabsList>
+                    </Tabs>
+                  )}
                 </BreadcrumbItem>
                 {breadcrumbExtra}
               </BreadcrumbList>
