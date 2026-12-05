@@ -1,13 +1,8 @@
+import { FilePlus2, Plus, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { PageEmojiIconPicker } from "@/components/pages/editor/page-emoji-icon-picker";
 import { PageLogoIcon } from "@/components/pages/page-logo";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbList,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Kbd } from "@/components/ui/kbd";
 import {
   Select,
   SelectContent,
@@ -29,9 +25,11 @@ import {
 import { db } from "@/lib/db/db";
 import { createPage } from "@/lib/db/pages";
 import type { PageLogo, Project } from "@/lib/db/schema";
+import { formatMediumDate } from "@/lib/format";
 import { i18n } from "@/lib/i18n";
 import { getProjectIcon } from "@/lib/project-icons";
 import { toast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
 
 type CreatePageDialogProps = {
   open: boolean;
@@ -55,9 +53,10 @@ function resolveSelectedProject(
 }
 
 /**
- * Dialog for creating a Page directly from `/pages`, with an optional
- * emoji/icon logo, optional title (falling back to "Untitled"), and a
- * required target project selector. Stays on `/pages` after creation.
+ * Dialog for creating a Page directly from `/pages`, styled as a tactile
+ * miniature document sheet with an interactive project filing path at the top,
+ * a stamp-style lazy emoji/icon logo picker, optional H1 title (falling back
+ * to "Untitled"), and live project-key + date metadata. Stays on `/pages`.
  */
 export function CreatePageDialog({
   open,
@@ -83,6 +82,8 @@ export function CreatePageDialog({
   const SelectedProjectIcon = selectedProject
     ? getProjectIcon(selectedProject.icon)
     : null;
+
+  const createdDateLabel = formatMediumDate(new Date());
 
   function resetAndClose() {
     setTitle("");
@@ -123,75 +124,20 @@ export function CreatePageDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-md" showCloseButton={false}>
-        <DialogHeader className="gap-1.5 px-3 pt-4 pb-1">
-          <DialogTitle className="sr-only">
-            {t("directory.createDialog.title")}
-          </DialogTitle>
-          <Breadcrumb>
-            <BreadcrumbList className="gap-1 text-xs">
-              <BreadcrumbItem className="font-medium tracking-wide text-muted-foreground">
-                {t("directory.headerTitle")}
-              </BreadcrumbItem>
-              <BreadcrumbSeparator className="[&>svg]:size-3.5" />
-              <BreadcrumbItem className="font-medium text-foreground">
-                {t("directory.createDialog.title")}
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
-          <DialogDescription className="sr-only">
+      <DialogContent
+        className="max-w-lg gap-0 overflow-hidden p-0"
+        showCloseButton={false}
+      >
+        <DialogHeader className="sr-only">
+          <DialogTitle>{t("directory.createDialog.title")}</DialogTitle>
+          <DialogDescription>
             {t("directory.createDialog.description")}
           </DialogDescription>
         </DialogHeader>
 
-        <form
-          onSubmit={(event) => void handleSubmit(event)}
-          className="space-y-4"
-        >
-          <div className="flex items-center gap-3 px-3 pt-2">
-            <PageEmojiIconPicker
-              value={logo}
-              onChange={setLogo}
-              onRemove={logo ? () => setLogo(null) : undefined}
-              disabled={submitting}
-              trigger={
-                <button
-                  type="button"
-                  aria-label={
-                    logo ? t("logoPicker.changeLogo") : t("logoPicker.addIcon")
-                  }
-                  className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg border border-border bg-muted/40 transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
-                >
-                  <PageLogoIcon
-                    logo={logo}
-                    className="size-5"
-                    emojiClassName="size-5 text-lg leading-none"
-                  />
-                </button>
-              }
-            />
-
-            <Input
-              unstyled
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              autoFocus
-              disabled={submitting}
-              aria-label={t("directory.createDialog.titleLabel")}
-              placeholder={t("directory.createDialog.titlePlaceholder")}
-              className="min-w-0 flex-1 [&_[data-slot=input]]:h-auto [&_[data-slot=input]]:px-0 [&_[data-slot=input]]:py-1.5 [&_[data-slot=input]]:text-xl [&_[data-slot=input]]:leading-tight [&_[data-slot=input]]:font-semibold [&_[data-slot=input]]:tracking-tight [&_[data-slot=input]]:text-foreground [&_[data-slot=input]]:placeholder:text-muted-foreground [&_[data-slot=input]]:outline-none"
-            />
-          </div>
-
-          <div className="px-3">
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/50 px-3 py-2.5">
-              <label
-                htmlFor="create-page-project"
-                className="shrink-0 text-sm font-medium text-muted-foreground"
-              >
-                {t("directory.createDialog.projectLabel")}
-              </label>
-
+        <form onSubmit={(event) => void handleSubmit(event)}>
+          <div className="flex items-center justify-between gap-2 border-b border-border/70 bg-muted/35 px-4 py-2.5">
+            <div className="flex min-w-0 items-center gap-1.5 text-xs">
               <Select
                 value={resolvedProjectId}
                 onValueChange={(nextValue) => {
@@ -204,7 +150,8 @@ export function CreatePageDialog({
                 <SelectTrigger
                   id="create-page-project"
                   size="sm"
-                  className="min-w-44 max-w-60 bg-background"
+                  aria-label={t("directory.createDialog.projectLabel")}
+                  className="h-7 max-w-52 gap-1.5 rounded-md border-border/80 bg-background px-2 text-xs font-medium shadow-2xs hover:bg-accent/50"
                 >
                   <SelectValue
                     placeholder={t("directory.createDialog.projectPlaceholder")}
@@ -215,52 +162,171 @@ export function CreatePageDialog({
                           className="size-3.5 shrink-0 text-muted-foreground"
                           aria-hidden="true"
                         />
-                        <span className="truncate">{selectedProject.name}</span>
+                        <span className="truncate text-foreground">
+                          {selectedProject.name}
+                        </span>
                       </>
                     ) : null}
                   </SelectValue>
                 </SelectTrigger>
-                <SelectContent align="end" alignItemWithTrigger={false}>
+                <SelectContent
+                  align="start"
+                  alignItemWithTrigger={false}
+                  className="min-w-48 max-w-64"
+                >
                   <SelectGroup>
                     {projects.map((project) => {
                       const ProjectIcon = getProjectIcon(project.icon);
                       return (
-                        <SelectItem key={project.id} value={project.id}>
-                          <ProjectIcon
-                            className="size-3.5 shrink-0 text-muted-foreground"
-                            aria-hidden="true"
-                          />
-                          <span>{project.name}</span>
+                        <SelectItem
+                          key={project.id}
+                          value={project.id}
+                          className="cursor-pointer py-1.5 pl-2 text-xs"
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            <ProjectIcon
+                              className="size-3.5 shrink-0 text-muted-foreground"
+                              aria-hidden="true"
+                            />
+                            <span className="truncate">{project.name}</span>
+                          </span>
                         </SelectItem>
                       );
                     })}
                   </SelectGroup>
                 </SelectContent>
               </Select>
+
+              <span
+                aria-hidden="true"
+                className="select-none text-muted-foreground/45"
+              >
+                /
+              </span>
+              <span className="truncate font-medium text-muted-foreground">
+                {t("directory.createDialog.title")}
+              </span>
+            </div>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              aria-label={t("directory.createDialog.cancel")}
+              disabled={submitting}
+              onClick={resetAndClose}
+              className="size-7 shrink-0 text-muted-foreground hover:text-foreground"
+            >
+              <X className="size-3.5" aria-hidden="true" />
+            </Button>
+          </div>
+
+          <div className="bg-muted/20">
+            <div className="relative overflow-hidden bg-card px-5 pt-5 pb-6 shadow-xs">
+              <div className="relative flex flex-col gap-3.5">
+                <div className="flex items-start justify-between gap-2">
+                  <PageEmojiIconPicker
+                    value={logo}
+                    onChange={setLogo}
+                    onRemove={logo ? () => setLogo(null) : undefined}
+                    disabled={submitting}
+                    align="start"
+                    trigger={
+                      <button
+                        type="button"
+                        aria-label={
+                          logo
+                            ? t("logoPicker.changeLogo")
+                            : t("logoPicker.addIcon")
+                        }
+                        style={
+                          logo?.type === "icon"
+                            ? {
+                                backgroundColor: `color-mix(in srgb, ${logo.color} 12%, transparent)`,
+                                borderColor: `color-mix(in srgb, ${logo.color} 28%, transparent)`,
+                              }
+                            : undefined
+                        }
+                        className={cn(
+                          "group/stamp relative grid size-12 cursor-pointer place-items-center rounded-xl transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none",
+                          logo
+                            ? "border border-border bg-muted/50 hover:brightness-95 dark:hover:brightness-110"
+                            : "border border-dashed border-border bg-muted/30 hover:border-foreground/30 hover:bg-accent/60",
+                        )}
+                      >
+                        <PageLogoIcon
+                          logo={logo}
+                          className={logo ? "size-6" : "size-5"}
+                          emojiClassName="size-6 text-2xl leading-none"
+                        />
+                        {!logo && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute -right-1 -bottom-1 grid size-4 place-items-center rounded-full border border-border bg-card text-muted-foreground shadow-2xs transition-transform duration-150 group-hover/stamp:scale-105 group-hover/stamp:text-foreground motion-reduce:transition-none"
+                          >
+                            <Plus className="size-2.5" />
+                          </span>
+                        )}
+                      </button>
+                    }
+                  />
+                </div>
+
+                <Input
+                  unstyled
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  autoFocus
+                  disabled={submitting}
+                  aria-label={t("directory.createDialog.titleLabel")}
+                  placeholder={t("directory.createDialog.titlePlaceholder")}
+                  className="w-full **:data-[slot=input]:h-auto **:data-[slot=input]:px-0 **:data-[slot=input]:py-0.5 **:data-[slot=input]:text-2xl **:data-[slot=input]:leading-tight **:data-[slot=input]:font-semibold **:data-[slot=input]:tracking-tight **:data-[slot=input]:text-foreground **:data-[slot=input]:placeholder:text-muted-foreground/45 **:data-[slot=input]:outline-none"
+                />
+
+                <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
+                  {selectedProject && (
+                    <span className="rounded bg-muted/80 px-1.5 py-0.5 text-[10px] font-medium tracking-wider text-foreground/75">
+                      {selectedProject.slug}
+                    </span>
+                  )}
+                  <span aria-hidden="true" className="text-muted-foreground/40">
+                    ·
+                  </span>
+                  <span>{createdDateLabel}</span>
+                </div>
+              </div>
             </div>
           </div>
 
-          <DialogFooter>
-            <Button
-              type="button"
-              onClick={resetAndClose}
-              disabled={submitting}
-              variant="outline"
-              size="sm"
-              className="border-border text-foreground hover:bg-accent"
-            >
-              {t("directory.createDialog.cancel")}
-            </Button>
-            <Button
-              type="submit"
-              disabled={!resolvedProjectId || submitting}
-              size="sm"
-              className="bg-primary hover:bg-primary/90 disabled:opacity-50"
-            >
-              {submitting
-                ? t("directory.createDialog.creating")
-                : t("directory.createDialog.submit")}
-            </Button>
+          <DialogFooter className="items-center px-4 py-3 sm:justify-between">
+            <div className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:flex">
+              <Kbd>↵</Kbd>
+              <span>{t("directory.createDialog.submit")}</span>
+            </div>
+
+            <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+              <Button
+                type="button"
+                onClick={resetAndClose}
+                disabled={submitting}
+                variant="outline"
+                size="sm"
+                className="border-border text-foreground hover:bg-accent"
+              >
+                {t("directory.createDialog.cancel")}
+              </Button>
+              <Button
+                type="submit"
+                disabled={!resolvedProjectId || submitting}
+                size="sm"
+                className="gap-1.5 bg-primary hover:bg-primary/90 disabled:opacity-50"
+              >
+                <FilePlus2 className="size-3.5" aria-hidden="true" />
+                {submitting
+                  ? t("directory.createDialog.creating")
+                  : t("directory.createDialog.submit")}
+              </Button>
+            </div>
           </DialogFooter>
         </form>
       </DialogContent>
