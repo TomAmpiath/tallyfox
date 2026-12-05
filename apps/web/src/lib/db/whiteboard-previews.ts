@@ -1,5 +1,5 @@
 import type { NanoboardDB } from "./db";
-import type { WhiteboardPreview } from "./schema";
+import type { Project, WhiteboardPreview } from "./schema";
 
 /**
  * The whiteboard preview store: a lightweight per-project "has content" index
@@ -63,6 +63,16 @@ export interface WhiteboardGalleryEntry {
   updatedAt: number;
 }
 
+function sortGalleryEntries(
+  entries: WhiteboardGalleryEntry[],
+): WhiteboardGalleryEntry[] {
+  return entries.sort(
+    (a, b) =>
+      b.updatedAt - a.updatedAt ||
+      (a.projectId < b.projectId ? -1 : a.projectId > b.projectId ? 1 : 0),
+  );
+}
+
 /**
  * The gallery listing: every project with a preview row (the "has content"
  * index — scene rows are never read here), joined with its project for the
@@ -94,9 +104,45 @@ export async function listWhiteboardGallery(
       updatedAt: preview.updatedAt,
     });
   }
-  return entries.sort(
-    (a, b) =>
-      b.updatedAt - a.updatedAt ||
-      (a.projectId < b.projectId ? -1 : a.projectId > b.projectId ? 1 : 0),
+  return sortGalleryEntries(entries);
+}
+
+/**
+ * Combined payload for `/whiteboard`: the gallery preview entries plus the
+ * ordered project list for the project-picker dialog and project-key search.
+ */
+export interface WhiteboardGalleryData {
+  entries: WhiteboardGalleryEntry[];
+  projects: Project[];
+}
+
+/**
+ * Loads `/whiteboard` in a single pass: one `whiteboardPreviews` read and one
+ * ordered `projects` read (never reading scene rows and avoiding a redundant
+ * second `projects` table scan). Called from a live query so edits, deletions,
+ * reorders, and renames all propagate reactively.
+ */
+export async function listWhiteboardGalleryData(
+  db: NanoboardDB,
+): Promise<WhiteboardGalleryData> {
+  const [previews, projects] = await Promise.all([
+    db.whiteboardPreviews.toArray(),
+    db.projects.orderBy("position").toArray(),
+  ]);
+  const projectsById = new Map(
+    projects.map((project) => [project.id, project]),
   );
+  const entries: WhiteboardGalleryEntry[] = [];
+  for (const preview of previews) {
+    const project = projectsById.get(preview.projectId);
+    if (!project) continue;
+    entries.push({
+      projectId: preview.projectId,
+      projectName: project.name,
+      projectIcon: project.icon,
+      dataUrl: preview.dataUrl,
+      updatedAt: preview.updatedAt,
+    });
+  }
+  return { entries: sortGalleryEntries(entries), projects };
 }

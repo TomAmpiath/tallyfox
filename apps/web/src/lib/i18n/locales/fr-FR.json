@@ -235,14 +235,40 @@
   },
   "whiteboard": {
     "header": {
-      "title": "Tableau blanc"
+      "title": "Tableau blanc",
+      "startWhiteboard": "Ouvrir un tableau"
     },
     "gallery": {
-      "recentlyModified": "Modifié récemment"
+      "recentlyModified": "Modifié récemment",
+      "search": {
+        "open": "Rechercher des tableaux blancs",
+        "placeholder": "Rechercher par nom ou clé de projet...",
+        "clear": "Effacer la recherche"
+      },
+      "sort": {
+        "ariaLabel": "Trier les tableaux blancs",
+        "updatedAt": "Modifié récemment",
+        "name": "Nom",
+        "asc": "Croissant",
+        "desc": "Décroissant"
+      },
+      "noMatchesTitle": "Aucun tableau blanc correspondant",
+      "noMatchesDescription": "Essayez un autre nom ou une autre clé de projet."
+    },
+    "dialog": {
+      "title": "Ouvrir un tableau blanc",
+      "description": "Choisissez un projet pour commencer à dessiner ou reprendre un tableau existant.",
+      "searchPlaceholder": "Filtrer les projets...",
+      "emptyProjects": "Créez d'abord un projet pour utiliser un tableau blanc.",
+      "noMatches": "Aucun projet correspondant.",
+      "readyToStart": "Pas encore de tableau blanc",
+      "existing": "Tableaux blancs existants",
+      "hasDrawing": "Contient un dessin"
     },
     "emptyState": {
       "title": "Rien sur le tableau blanc pour le moment.",
       "description": "Les tableaux apparaissent ici dès que vous dessinez quelque chose dans la vue Tableau blanc d'un projet.",
+      "startWhiteboard": "Ouvrir un tableau",
       "backToHome": "Retour à l'accueil"
     },
     "canvas": {

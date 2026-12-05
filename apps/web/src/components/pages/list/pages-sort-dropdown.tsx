@@ -1,18 +1,5 @@
-import {
-  ArrowDownWideNarrow,
-  ArrowUpNarrowWide,
-  Check,
-  ChevronDown,
-} from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { SortDropdown } from "@/components/common/sort-dropdown";
 import type {
   PageListSort,
   PageSortDirection,
@@ -38,67 +25,14 @@ export function PagesSortDropdown({ sort, onChange }: PagesSortDropdownProps) {
     { value: "desc", label: t("list.sort.desc") },
   ];
 
-  const activeLabel =
-    keyOptions.find((option) => option.value === sort.key)?.label ??
-    t("list.sort.updatedAt");
-
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            aria-label={t("list.sort.ariaLabel")}
-            className="h-7 gap-1.5 px-2.5 text-xs font-medium"
-          >
-            {sort.direction === "asc" ? (
-              <ArrowUpNarrowWide className="size-3.5" aria-hidden="true" />
-            ) : (
-              <ArrowDownWideNarrow className="size-3.5" aria-hidden="true" />
-            )}
-            <span className="hidden sm:inline">{activeLabel}</span>
-            <ChevronDown
-              className="size-3 text-muted-foreground"
-              aria-hidden="true"
-            />
-          </Button>
-        }
-      />
-      <DropdownMenuContent align="end" side="bottom" className="w-44">
-        {keyOptions.map((option) => {
-          const isSelected = sort.key === option.value;
-          return (
-            <DropdownMenuItem
-              key={option.value}
-              onClick={() => onChange({ ...sort, key: option.value })}
-              className="justify-between text-xs"
-            >
-              <span>{option.label}</span>
-              {isSelected && (
-                <Check className="size-3.5 text-primary" aria-hidden="true" />
-              )}
-            </DropdownMenuItem>
-          );
-        })}
-        <DropdownMenuSeparator />
-        {directionOptions.map((option) => {
-          const isSelected = sort.direction === option.value;
-          return (
-            <DropdownMenuItem
-              key={option.value}
-              onClick={() => onChange({ ...sort, direction: option.value })}
-              className="justify-between text-xs"
-            >
-              <span>{option.label}</span>
-              {isSelected && (
-                <Check className="size-3.5 text-primary" aria-hidden="true" />
-              )}
-            </DropdownMenuItem>
-          );
-        })}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <SortDropdown
+      sortKey={sort.key}
+      direction={sort.direction}
+      keyOptions={keyOptions}
+      directionOptions={directionOptions}
+      ariaLabel={t("list.sort.ariaLabel")}
+      onChange={onChange}
+    />
   );
 }
