@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, ChevronRight, Lock, Star } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Lock, Plus, Star } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { PageLogoIcon } from "@/components/pages/page-logo";
@@ -23,7 +23,11 @@ import { cn } from "@/lib/utils";
 type PagesDirectoryTreeProps = {
   folders: readonly PagesDirectoryFolder[];
   onToggleFolder: (projectId: string, open: boolean) => void;
+  onCreatePage: (projectId: string) => void;
 };
+
+const FOLDER_ACTION_CLASS =
+  "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity outline-none hover:bg-accent hover:text-foreground group-hover/folder:opacity-100 group-focus-within/folder:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring max-sm:opacity-100";
 
 function ReadOnlyIndicatorBadge({
   label,
@@ -107,13 +111,21 @@ function DirectoryPageRow({ projectId, page }: DirectoryPageRowProps) {
 type DirectoryFolderRowProps = {
   folder: PagesDirectoryFolder;
   onToggle: (projectId: string, open: boolean) => void;
+  onCreatePage: (projectId: string) => void;
 };
 
-function DirectoryFolderRow({ folder, onToggle }: DirectoryFolderRowProps) {
+function DirectoryFolderRow({
+  folder,
+  onToggle,
+  onCreatePage,
+}: DirectoryFolderRowProps) {
   const { t } = useTranslation("pages");
   const { project, pages, pageCount, isOpen } = folder;
   const ProjectIcon = getProjectIcon(project.icon);
   const openProjectLabel = t("directory.openProjectPages", {
+    project: project.name,
+  });
+  const createInProjectLabel = t("directory.createPageInProject", {
     project: project.name,
   });
 
@@ -146,21 +158,39 @@ function DirectoryFolderRow({ folder, onToggle }: DirectoryFolderRowProps) {
           </span>
         </CollapsibleTrigger>
 
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Link
-                to="/project/$projectId/pages"
-                params={{ projectId: project.id }}
-                aria-label={openProjectLabel}
-                className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity outline-none hover:bg-accent hover:text-foreground group-hover/folder:opacity-100 group-focus-within/folder:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring max-sm:opacity-100"
-              >
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </Link>
-            }
-          />
-          <TooltipContent>{openProjectLabel}</TooltipContent>
-        </Tooltip>
+        <div className="flex shrink-0 items-center gap-0.5">
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  aria-label={createInProjectLabel}
+                  onClick={() => onCreatePage(project.id)}
+                  className={FOLDER_ACTION_CLASS}
+                >
+                  <Plus className="size-3.5" aria-hidden="true" />
+                </button>
+              }
+            />
+            <TooltipContent>{createInProjectLabel}</TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Link
+                  to="/project/$projectId/pages"
+                  params={{ projectId: project.id }}
+                  aria-label={openProjectLabel}
+                  className={FOLDER_ACTION_CLASS}
+                >
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              }
+            />
+            <TooltipContent>{openProjectLabel}</TooltipContent>
+          </Tooltip>
+        </div>
       </div>
 
       <CollapsibleContent>
@@ -189,13 +219,15 @@ function DirectoryFolderRow({ folder, onToggle }: DirectoryFolderRowProps) {
 }
 
 /**
- * Read-only collapsible cross-project file tree rendered inside `/pages`.
- * Each project folder toggles independently and provides a sibling link to
- * that project's Pages view; each page row links directly to the document.
+ * Collapsible cross-project file tree rendered inside `/pages`.
+ * Each project folder toggles independently and exposes sibling actions to
+ * create a page or open that project's Pages view; each read-only page row
+ * links directly to the document.
  */
 export function PagesDirectoryTree({
   folders,
   onToggleFolder,
+  onCreatePage,
 }: PagesDirectoryTreeProps) {
   const { t } = useTranslation("pages");
 
@@ -210,6 +242,7 @@ export function PagesDirectoryTree({
             key={folder.project.id}
             folder={folder}
             onToggle={onToggleFolder}
+            onCreatePage={onCreatePage}
           />
         ))}
       </nav>

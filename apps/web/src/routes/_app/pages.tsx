@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useLiveQuery } from "dexie-react-hooks";
+import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Layout from "@/components/common/layout";
+import { CreatePageDialog } from "@/components/pages/directory/create-page-dialog";
 import { PagesDirectoryEmptyState } from "@/components/pages/directory/pages-directory-empty-state";
 import { PagesDirectoryHeader } from "@/components/pages/directory/pages-directory-header";
 import { PagesDirectoryTree } from "@/components/pages/directory/pages-directory-tree";
@@ -11,6 +13,7 @@ import { PagesFiltersPopover } from "@/components/pages/list/pages-filters-popov
 import { PagesNoMatchesEmpty } from "@/components/pages/list/pages-no-matches-empty";
 import { PagesSearchInput } from "@/components/pages/list/pages-search-input";
 import { PagesSortDropdown } from "@/components/pages/list/pages-sort-dropdown";
+import { Button } from "@/components/ui/button";
 import { db } from "@/lib/db/db";
 import { listAllPageContentTexts, listPagesDirectory } from "@/lib/db/pages";
 import { getActiveLocale } from "@/lib/format";
@@ -46,6 +49,10 @@ function RouteComponent() {
   const [sort, setSort] = useState<PageListSort>(DEFAULT_PAGE_SORT);
   const [filters, setFilters] = useState<PageListFilters>(
     DEFAULT_PAGE_LIST_FILTERS,
+  );
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [createProjectId, setCreateProjectId] = useState<string | undefined>(
+    undefined,
   );
 
   // Scan `pageContents` on demand ONLY while a non-empty search query is entered
@@ -92,9 +99,32 @@ function RouteComponent() {
     });
   }
 
+  function handleOpenCreateDialog(projectId?: string) {
+    setCreateProjectId(projectId);
+    setCreateDialogOpen(true);
+  }
+
+  function handlePageCreated(projectId: string) {
+    // Ensure the target folder stays open when staying on `/pages` so the
+    // newly created page is immediately visible even if the folder was empty.
+    setOpenOverrides((prev) => {
+      const next = new Map(prev);
+      next.set(projectId, true);
+      return next;
+    });
+  }
+
+  const addPageButton =
+    directory !== undefined && directory.projects.length > 0 ? (
+      <Button size="sm" onClick={() => handleOpenCreateDialog()}>
+        <Plus className="size-3.5" aria-hidden="true" />
+        {t("list.addPage")}
+      </Button>
+    ) : undefined;
+
   return (
     <>
-      <PagesDirectoryHeader />
+      <PagesDirectoryHeader headerActions={addPageButton} />
       <Layout.Content>
         <div className="h-full overflow-y-auto">
           {directory === undefined ? null : directory.projects.length === 0 ? (
@@ -122,13 +152,14 @@ function RouteComponent() {
                 />
               </div>
 
-              <div className="rounded-lg border border-border bg-card">
+              <div className="rounded-lg bg-card">
                 {tree && tree.isFiltering && tree.folders.length === 0 ? (
                   <PagesNoMatchesEmpty className="py-12" />
                 ) : (
                   <PagesDirectoryTree
                     folders={tree?.folders ?? []}
                     onToggleFolder={handleToggleFolder}
+                    onCreatePage={handleOpenCreateDialog}
                   />
                 )}
               </div>
@@ -136,6 +167,14 @@ function RouteComponent() {
           )}
         </div>
       </Layout.Content>
+
+      <CreatePageDialog
+        open={createDialogOpen}
+        projects={directory?.projects ?? []}
+        initialProjectId={createProjectId}
+        onOpenChange={setCreateDialogOpen}
+        onCreated={(projectId) => handlePageCreated(projectId)}
+      />
     </>
   );
 }

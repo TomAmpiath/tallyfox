@@ -396,13 +396,26 @@
       "headerTitle": "Pages",
       "treeAriaLabel": "Répertoire des pages",
       "openProjectPages": "Ouvrir les pages de {{project}}",
+      "createPageInProject": "Nouvelle page dans {{project}}",
       "pageCount_one": "{{count}} page",
       "pageCount_other": "{{count}} pages",
       "emptyFolder": "Aucune page pour le moment",
       "favoriteIndicator": "Favori",
       "emptyProjectsTitle": "Aucun projet pour le moment.",
       "emptyProjectsDescription": "Les pages vivent dans des projets. Créez un projet depuis la barre latérale pour commencer.",
-      "backToHome": "Retour à l'accueil"
+      "backToHome": "Retour à l'accueil",
+      "createDialog": {
+        "title": "Nouvelle page",
+        "description": "Créer une page dans un projet.",
+        "titleLabel": "Titre de la page",
+        "titlePlaceholder": "Sans titre",
+        "projectLabel": "Projet",
+        "projectPlaceholder": "Sélectionner un projet",
+        "cancel": "Annuler",
+        "submit": "Créer la page",
+        "creating": "Création...",
+        "created": "Page créée"
+      }
     },
     "list": {
       "addPage": "Ajouter une page",
