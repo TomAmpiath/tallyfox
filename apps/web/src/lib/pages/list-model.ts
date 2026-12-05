@@ -1,4 +1,4 @@
-import type { Page } from "../db/schema";
+import type { Page, Project } from "../db/schema";
 
 export type PagesListTab = "all" | "archived";
 
@@ -159,4 +159,90 @@ export function filterAndSortPages(
     }
     return a.id.localeCompare(b.id);
   });
+}
+
+export interface PagesDirectoryFolder {
+  project: Project;
+  pages: Page[];
+  pageCount: number;
+  isOpen: boolean;
+}
+
+export interface BuildPagesDirectoryTreeOptions extends Partial<
+  Omit<FilterAndSortPagesOptions, "tab">
+> {
+  openOverrides?: ReadonlyMap<string, boolean>;
+}
+
+export interface PagesDirectoryTree {
+  folders: PagesDirectoryFolder[];
+  isFiltering: boolean;
+}
+
+/**
+ * Builds the project-grouped Pages directory tree sorted by `project.position`,
+ * delegating active-only filtering, title+body search, and per-folder sorting
+ * to `filterAndSortPages`.
+ */
+export function buildPagesDirectoryTree(
+  projects: readonly Project[],
+  pages: readonly Page[],
+  options: BuildPagesDirectoryTreeOptions = {},
+): PagesDirectoryTree {
+  const {
+    openOverrides,
+    searchQuery = "",
+    sort = DEFAULT_PAGE_SORT,
+    filters = DEFAULT_PAGE_LIST_FILTERS,
+    ...filterOptions
+  } = options;
+  const isFiltering =
+    searchQuery.trim().length > 0 || hasActivePageFilters(filters);
+
+  const sortedProjects = [...projects].sort(
+    (a, b) => a.position - b.position || a.id.localeCompare(b.id),
+  );
+
+  const pagesByProject = new Map<string, Page[]>();
+  for (const page of pages) {
+    let group = pagesByProject.get(page.projectId);
+    if (!group) {
+      group = [];
+      pagesByProject.set(page.projectId, group);
+    }
+    group.push(page);
+  }
+
+  const folders: PagesDirectoryFolder[] = [];
+
+  for (const project of sortedProjects) {
+    const projectPages = pagesByProject.get(project.id) ?? [];
+    const matchingPages = filterAndSortPages(projectPages, {
+      tab: "all",
+      ...filterOptions,
+      searchQuery,
+      sort,
+      filters,
+    });
+
+    if (isFiltering && matchingPages.length === 0) {
+      continue;
+    }
+
+    const isOpen = isFiltering
+      ? true
+      : (openOverrides?.get(project.id) ?? matchingPages.length > 0);
+
+    folders.push({
+      project,
+      pages: matchingPages,
+      pageCount: matchingPages.length,
+      isOpen,
+    });
+  }
+
+  return {
+    folders,
+    isFiltering,
+  };
 }

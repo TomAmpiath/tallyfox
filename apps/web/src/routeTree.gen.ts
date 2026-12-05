@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppPagesRouteImport } from './routes/_app/pages'
 import { Route as AppStickiesRouteImport } from './routes/_app/stickies'
 import { Route as AppWhiteboardRouteImport } from './routes/_app/whiteboard'
 import { Route as AppProjectProjectIdIndexRouteImport } from './routes/_app/project/$projectId/index'
@@ -30,6 +31,11 @@ const AppRoute = AppRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPagesRoute = AppPagesRouteImport.update({
+  id: '/pages',
+  path: '/pages',
   getParentRoute: () => AppRoute,
 } as any)
 const AppStickiesRoute = AppStickiesRouteImport.update({
@@ -98,6 +104,7 @@ const AppProjectProjectIdPagesPageIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/pages': typeof AppPagesRoute
   '/stickies': typeof AppStickiesRoute
   '/whiteboard': typeof AppWhiteboardRoute
   '/project/$projectId/archives': typeof AppProjectProjectIdArchivesRoute
@@ -111,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/project/$projectId/pages/': typeof AppProjectProjectIdPagesIndexRoute
 }
 export interface FileRoutesByTo {
+  '/pages': typeof AppPagesRoute
   '/stickies': typeof AppStickiesRoute
   '/whiteboard': typeof AppWhiteboardRoute
   '/': typeof AppIndexRoute
@@ -127,6 +135,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/_app/pages': typeof AppPagesRoute
   '/_app/stickies': typeof AppStickiesRoute
   '/_app/whiteboard': typeof AppWhiteboardRoute
   '/_app/': typeof AppIndexRoute
@@ -144,6 +153,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/pages'
     | '/stickies'
     | '/whiteboard'
     | '/project/$projectId/archives'
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/project/$projectId/pages/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/pages'
     | '/stickies'
     | '/whiteboard'
     | '/'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/_app/pages'
     | '/_app/stickies'
     | '/_app/whiteboard'
     | '/_app/'
@@ -204,6 +216,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/pages': {
+      id: '/_app/pages'
+      path: '/pages'
+      fullPath: '/pages'
+      preLoaderRoute: typeof AppPagesRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/stickies': {
@@ -287,6 +306,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppPagesRoute: typeof AppPagesRoute
   AppStickiesRoute: typeof AppStickiesRoute
   AppWhiteboardRoute: typeof AppWhiteboardRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -302,6 +322,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppPagesRoute: AppPagesRoute,
   AppStickiesRoute: AppStickiesRoute,
   AppWhiteboardRoute: AppWhiteboardRoute,
   AppIndexRoute: AppIndexRoute,
