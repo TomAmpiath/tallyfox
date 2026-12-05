@@ -2,7 +2,7 @@ import { createId } from "@paralleldrive/cuid2";
 import type { JSONContent } from "@tiptap/core";
 import Dexie from "dexie";
 import type { NanoboardDB } from "./db";
-import type { Page, PageAsset, PageContent, PageLogo } from "./schema";
+import type { Page, PageAsset, PageContent, PageLogo, Project } from "./schema";
 import {
   createEmptyPageContent,
   extractAssetIds,
@@ -20,6 +20,11 @@ export interface CreatePageInput {
 export interface PageWithContent {
   page: Page;
   content: PageContent;
+}
+
+export interface PagesDirectoryData {
+  projects: Project[];
+  pages: Page[];
 }
 
 /**
@@ -81,6 +86,29 @@ export function listProjectPages(
     .between([projectId, Dexie.minKey], [projectId, Dexie.maxKey])
     .reverse()
     .toArray();
+}
+
+/**
+ * Lists all projects ordered by sidebar `position` alongside every active
+ * (`archivedAt` absent) page metadata row belonging to an existing project.
+ * Reads only `projects` and `pages` — never `pageContents` or `pageAssets`.
+ */
+export async function listPagesDirectory(
+  database: NanoboardDB,
+): Promise<PagesDirectoryData> {
+  return database.transaction(
+    "r",
+    [database.projects, database.pages],
+    async () => {
+      const projects = await database.projects.orderBy("position").toArray();
+      const projectIds = new Set(projects.map((project) => project.id));
+      const allPages = await database.pages.toArray();
+      const pages = allPages.filter(
+        (page) => !isPageArchived(page) && projectIds.has(page.projectId),
+      );
+      return { projects, pages };
+    },
+  );
 }
 
 /**

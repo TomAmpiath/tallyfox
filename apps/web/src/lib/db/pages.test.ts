@@ -1,8 +1,13 @@
 import "fake-indexeddb/auto";
-import Dexie from "dexie";
+import Dexie, { liveQuery } from "dexie";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NanoboardDB } from "./db";
-import { deleteProject } from "./projects";
+import {
+  createProject,
+  deleteProject,
+  reorderProjects,
+  updateProject,
+} from "./projects";
 import {
   archivePage,
   createPage,
@@ -11,6 +16,7 @@ import {
   getPage,
   getPageWithContent,
   isPageArchived,
+  listPagesDirectory,
   listProjectPageContentTexts,
   listProjectPages,
   restorePage,
@@ -19,6 +25,7 @@ import {
   setPageLocked,
   updatePageLogo,
   updatePageTitle,
+  type PagesDirectoryData,
 } from "./pages";
 import {
   buildTestContents,
@@ -860,6 +867,176 @@ describe("Pages lifecycle operations on fake-indexeddb", () => {
     await expect(
       updatePageLogo(db, "missing-page", { type: "emoji", value: "💡" }),
     ).rejects.toThrow("Page not found.");
+
+    await db.close();
+  });
+});
+
+describe("listPagesDirectory on fake-indexeddb", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("returns projects ordered by position (including 0-page projects), excludes archived/orphaned pages, and never reads pageContents or pageAssets", async () => {
+    const db = createTestDb();
+    await seedTestDb(db, {
+      ...buildTestContents(),
+      projects: [
+        makeProject({ id: "p-pos-2", name: "Gamma", slug: "GM", position: 2 }),
+        makeProject({ id: "p-pos-0", name: "Alpha", slug: "AL", position: 0 }),
+        makeProject({ id: "p-pos-1", name: "Beta", slug: "BT", position: 1 }),
+      ],
+      pages: [
+        makePage({
+          id: "page-alpha-active",
+          projectId: "p-pos-0",
+          title: "Alpha Doc",
+        }),
+        makePage({
+          id: "page-alpha-archived",
+          projectId: "p-pos-0",
+          title: "Alpha Archived",
+          archivedAt: TEST_NOW,
+        }),
+        makePage({
+          id: "page-beta-archived-only",
+          projectId: "p-pos-1",
+          title: "Beta Archived",
+          archivedAt: TEST_NOW,
+        }),
+        makePage({
+          id: "page-orphan",
+          projectId: "missing-project",
+          title: "Orphan Doc",
+        }),
+      ],
+      pageContents: [
+        makePageContent({
+          pageId: "page-alpha-active",
+          projectId: "p-pos-0",
+          contentText: "Heavy body text",
+        }),
+      ],
+      pageAssets: [
+        makePageAsset({
+          id: "asset-1",
+          pageId: "page-alpha-active",
+          projectId: "p-pos-0",
+        }),
+      ],
+    });
+
+    let pageContentsReads = 0;
+    let pageAssetsReads = 0;
+    db.pageContents.hook("reading", (obj) => {
+      pageContentsReads += 1;
+      return obj;
+    });
+    db.pageAssets.hook("reading", (obj) => {
+      pageAssetsReads += 1;
+      return obj;
+    });
+    const txSpy = vi.spyOn(db, "transaction");
+
+    const result = await listPagesDirectory(db);
+
+    expect(result.projects.map((project) => project.id)).toEqual([
+      "p-pos-0",
+      "p-pos-1",
+      "p-pos-2",
+    ]);
+    expect(result.pages.map((page) => page.id)).toEqual(["page-alpha-active"]);
+    expect(pageContentsReads).toBe(0);
+    expect(pageAssetsReads).toBe(0);
+    expect(txSpy).toHaveBeenCalledTimes(1);
+    expect(txSpy.mock.calls[0]?.[0]).toBe("r");
+    expect(txSpy.mock.calls[0]?.[1]).toEqual([db.projects, db.pages]);
+
+    await db.close();
+  });
+
+  it("reflects project create/rename/reorder/delete and page create/update/archive/restore/delete live via liveQuery", async () => {
+    const db = createTestDb();
+    await seedTestDb(db, {
+      ...buildTestContents(),
+      projects: [
+        makeProject({ id: "p-1", name: "First", slug: "F1", position: 0 }),
+      ],
+      pages: [],
+      pageContents: [],
+      pageAssets: [],
+    });
+
+    const emissions: PagesDirectoryData[] = [];
+    const subscription = liveQuery(() => listPagesDirectory(db)).subscribe({
+      next: (data) => {
+        emissions.push(data);
+      },
+      error: () => {},
+    });
+
+    try {
+      await vi.waitFor(() => expect(emissions).toHaveLength(1));
+      expect(emissions[0]?.projects.map((p) => p.name)).toEqual(["First"]);
+      expect(emissions[0]?.pages).toEqual([]);
+
+      // Create second project + page in it
+      const p2Id = await createProject(db, { name: "Second", slug: "S2" });
+      const pageId = await createPage(db, p2Id, { title: "Initial Doc" });
+
+      await vi.waitFor(() => {
+        const last = emissions.at(-1);
+        expect(last?.projects.map((p) => p.name)).toEqual(["First", "Second"]);
+        expect(last?.pages.map((p) => p.title)).toEqual(["Initial Doc"]);
+      });
+
+      // Rename project & update page title
+      await updateProject(db, p2Id, { name: "Renamed Second" });
+      await updatePageTitle(db, pageId, "Updated Doc");
+
+      await vi.waitFor(() => {
+        const last = emissions.at(-1);
+        expect(last?.projects.map((p) => p.name)).toEqual([
+          "First",
+          "Renamed Second",
+        ]);
+        expect(last?.pages.map((p) => p.title)).toEqual(["Updated Doc"]);
+      });
+
+      // Reorder projects so Second precedes First
+      await reorderProjects(db, [p2Id, "p-1"]);
+      await vi.waitFor(() => {
+        const last = emissions.at(-1);
+        expect(last?.projects.map((p) => p.id)).toEqual([p2Id, "p-1"]);
+      });
+
+      // Archive page -> excluded from directory
+      await archivePage(db, pageId);
+      await vi.waitFor(() => {
+        expect(emissions.at(-1)?.pages).toEqual([]);
+      });
+
+      // Restore page -> included again
+      await restorePage(db, pageId);
+      await vi.waitFor(() => {
+        expect(emissions.at(-1)?.pages.map((p) => p.id)).toEqual([pageId]);
+      });
+
+      // Archive and permanently delete page -> excluded
+      await archivePage(db, pageId);
+      await deletePage(db, pageId);
+      await vi.waitFor(() => {
+        expect(emissions.at(-1)?.pages).toEqual([]);
+      });
+
+      // Delete project -> removed from projects list
+      await deleteProject(db, p2Id, { storage: null });
+      await vi.waitFor(() => {
+        expect(emissions.at(-1)?.projects.map((p) => p.id)).toEqual(["p-1"]);
+      });
+    } finally {
+      subscription.unsubscribe();
+    }
 
     await db.close();
   });

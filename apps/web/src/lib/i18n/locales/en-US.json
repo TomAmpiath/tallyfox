@@ -48,6 +48,7 @@
     },
     "githubLabel": "GitHub repository",
     "home": "Home",
+    "pages": "Pages",
     "title": "Navigation",
     "sidebarDescription": "Sidebar navigation",
     "projects": {
@@ -391,6 +392,18 @@
   },
   "pages": {
     "untitled": "Untitled",
+    "directory": {
+      "headerTitle": "Pages",
+      "treeAriaLabel": "Pages directory",
+      "openProjectPages": "Open {{project}} pages",
+      "pageCount_one": "{{count}} page",
+      "pageCount_other": "{{count}} pages",
+      "emptyFolder": "No pages yet",
+      "favoriteIndicator": "Favorite",
+      "emptyProjectsTitle": "No projects yet.",
+      "emptyProjectsDescription": "Pages live inside projects. Create a project from the sidebar to get started.",
+      "backToHome": "Back to Home"
+    },
     "list": {
       "addPage": "Add page",
       "emptyTitle": "No pages yet",
@@ -1090,6 +1103,8 @@
     "notFoundTitle": "Page Not Found · Nanoboard",
     "pageDetailTitle": "{{page}} — {{project}} · Nanoboard",
     "pagesDescription": "Project pages and docs for {{project}} — rich notes, stored locally in your browser.",
+    "pagesDirectoryDescription": "Every project's pages in one directory — browse, search, and open docs locally.",
+    "pagesDirectoryTitle": "Pages · Nanoboard",
     "pagesTitle": "Pages — {{project}} · Nanoboard",
     "projectWhiteboardDescription": "Whiteboard for {{project}} — sketch freely, stored locally in your browser.",
     "projectWhiteboardTitle": "Whiteboard — {{project}} · Nanoboard",
