@@ -10,11 +10,13 @@ import {
 type PagesAppliedFiltersBarProps = {
   filters: PageListFilters;
   onChange: (nextFilters: PageListFilters) => void;
+  className?: string;
 };
 
 export function PagesAppliedFiltersBar({
   filters,
   onChange,
+  className = "flex flex-wrap items-center gap-2 border-b border-border/60 bg-background px-4 py-2",
 }: PagesAppliedFiltersBarProps) {
   const { t } = useTranslation("pages");
 
@@ -34,7 +36,7 @@ export function PagesAppliedFiltersBar({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-border/60 bg-background px-4 py-2">
+    <div className={className}>
       {filters.favoritesOnly && (
         <span className="inline-flex min-h-7 items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] text-muted-foreground">
           <span className="font-medium text-foreground">

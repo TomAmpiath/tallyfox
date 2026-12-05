@@ -503,4 +503,442 @@ describe("buildPagesDirectoryTree", () => {
       ["proj-empty", true],
     ]);
   });
+
+  it("searches case-insensitively across titles, untitled fallback, and body contentText across projects while ignoring project names", () => {
+    const projects = [
+      makeProject({ id: "proj-alpha", name: "Apollo Mission", position: 0 }),
+      makeProject({ id: "proj-beta", name: "Beta Docs", position: 1 }),
+      makeProject({ id: "proj-gamma", name: "Gamma Ops", position: 2 }),
+      makeProject({ id: "proj-empty", name: "Delta Empty", position: 3 }),
+    ];
+    const pages = [
+      makePage({
+        id: "p-title",
+        projectId: "proj-alpha",
+        title: "Offline Sync Strategy",
+        updatedAt: TEST_NOW + 1_000,
+      }),
+      makePage({
+        id: "p-archived",
+        projectId: "proj-alpha",
+        title: "Offline Archive",
+        archivedAt: TEST_NOW,
+      }),
+      makePage({
+        id: "p-untitled",
+        projectId: "proj-beta",
+        title: "   ",
+        updatedAt: TEST_NOW + 2_000,
+      }),
+      makePage({
+        id: "p-body",
+        projectId: "proj-gamma",
+        title: "Runbook",
+        updatedAt: TEST_NOW + 3_000,
+      }),
+      makePage({
+        id: "p-other",
+        projectId: "proj-gamma",
+        title: "Changelog",
+        updatedAt: TEST_NOW + 4_000,
+      }),
+    ];
+    const contentTextByPageId = new Map([
+      ["p-title", "IndexedDB storage notes"],
+      ["p-archived", "Archived offline notes"],
+      ["p-untitled", "Scratchpad"],
+      ["p-body", "Verify OFFLINE cache recovery steps"],
+      ["p-other", "Release notes"],
+    ]);
+
+    // Cross-project search matching title in proj-alpha and body in proj-gamma.
+    const offlineTree = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "  offline ",
+      contentTextByPageId,
+      untitledLabel: "Untitled",
+    });
+    expect(offlineTree.isFiltering).toBe(true);
+    expect(offlineTree.totalMatchingPages).toBe(2);
+    expect(offlineTree.folders.map((f) => f.project.id)).toEqual([
+      "proj-alpha",
+      "proj-gamma",
+    ]);
+    expect(offlineTree.folders.map((f) => f.pages.map((p) => p.id))).toEqual([
+      ["p-title"],
+      ["p-body"],
+    ]);
+    expect(offlineTree.folders.every((f) => f.isOpen)).toBe(true);
+
+    // Search matching localized untitled fallback matches whitespace/empty title pages.
+    const untitledTree = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "SANS TITRE",
+      contentTextByPageId,
+      untitledLabel: "Sans titre",
+    });
+    expect(untitledTree.isFiltering).toBe(true);
+    expect(untitledTree.totalMatchingPages).toBe(1);
+    expect(untitledTree.folders.map((f) => f.project.id)).toEqual([
+      "proj-beta",
+    ]);
+    expect(untitledTree.folders[0]?.pages.map((p) => p.id)).toEqual([
+      "p-untitled",
+    ]);
+
+    // Explicit negative check: query matching ONLY a project's name returns empty folders and 0 matches.
+    const projectNameOnly = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "Apollo Mission",
+      contentTextByPageId,
+      untitledLabel: "Untitled",
+    });
+    expect(projectNameOnly.isFiltering).toBe(true);
+    expect(projectNameOnly.folders).toEqual([]);
+    expect(projectNameOnly.totalMatchingPages).toBe(0);
+
+    // Search without contentTextByPageId (e.g. while body scan is pending) still matches titles safely.
+    const titleOnlyPendingBody = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "Runbook",
+      untitledLabel: "Untitled",
+    });
+    expect(titleOnlyPendingBody.isFiltering).toBe(true);
+    expect(titleOnlyPendingBody.folders.map((f) => f.project.id)).toEqual([
+      "proj-gamma",
+    ]);
+    expect(titleOnlyPendingBody.folders[0]?.pages.map((p) => p.id)).toEqual([
+      "p-body",
+    ]);
+  });
+
+  it("sorts pages inside every folder for all sort keys and directions while preserving folder project.position order", () => {
+    const projects = [
+      makeProject({ id: "proj-second", name: "Zeta", position: 1 }),
+      makeProject({ id: "proj-first", name: "Alpha", position: 0 }),
+    ];
+    const pages = [
+      makePage({
+        id: "a-sprint-10",
+        projectId: "proj-first",
+        title: "Sprint 10",
+        createdAt: TEST_NOW + 1_000,
+        updatedAt: TEST_NOW + 3_000,
+      }),
+      makePage({
+        id: "a-sprint-2",
+        projectId: "proj-first",
+        title: "sprint 2",
+        createdAt: TEST_NOW + 3_000,
+        updatedAt: TEST_NOW + 1_000,
+      }),
+      makePage({
+        id: "a-untitled",
+        projectId: "proj-first",
+        title: "",
+        createdAt: TEST_NOW + 2_000,
+        updatedAt: TEST_NOW + 4_000,
+      }),
+      makePage({
+        id: "b-new",
+        projectId: "proj-second",
+        title: "Bravo",
+        createdAt: TEST_NOW + 5_000,
+        updatedAt: TEST_NOW + 5_000,
+      }),
+      makePage({
+        id: "b-old",
+        projectId: "proj-second",
+        title: "Alpha",
+        createdAt: TEST_NOW + 1_000,
+        updatedAt: TEST_NOW + 1_000,
+      }),
+    ];
+
+    // Default sort is updatedAt descending.
+    const defaultTree = buildPagesDirectoryTree(projects, pages);
+    expect(defaultTree.folders.map((f) => f.project.id)).toEqual([
+      "proj-first",
+      "proj-second",
+    ]);
+    expect(defaultTree.folders[0]?.pages.map((p) => p.id)).toEqual([
+      "a-untitled",
+      "a-sprint-10",
+      "a-sprint-2",
+    ]);
+    expect(defaultTree.folders[1]?.pages.map((p) => p.id)).toEqual([
+      "b-new",
+      "b-old",
+    ]);
+
+    const nameAsc = buildPagesDirectoryTree(projects, pages, {
+      sort: { key: "name", direction: "asc" },
+      untitledLabel: "Untitled",
+      locale: "en-US",
+    });
+    expect(nameAsc.folders.map((f) => f.project.id)).toEqual([
+      "proj-first",
+      "proj-second",
+    ]);
+    expect(nameAsc.folders[0]?.pages.map((p) => p.id)).toEqual([
+      "a-sprint-2",
+      "a-sprint-10",
+      "a-untitled",
+    ]);
+    expect(nameAsc.folders[1]?.pages.map((p) => p.id)).toEqual([
+      "b-old",
+      "b-new",
+    ]);
+
+    const nameDesc = buildPagesDirectoryTree(projects, pages, {
+      sort: { key: "name", direction: "desc" },
+      untitledLabel: "Untitled",
+      locale: "en-US",
+    });
+    expect(nameDesc.folders[0]?.pages.map((p) => p.id)).toEqual([
+      "a-untitled",
+      "a-sprint-10",
+      "a-sprint-2",
+    ]);
+    expect(nameDesc.folders[1]?.pages.map((p) => p.id)).toEqual([
+      "b-new",
+      "b-old",
+    ]);
+
+    const createdAsc = buildPagesDirectoryTree(projects, pages, {
+      sort: { key: "createdAt", direction: "asc" },
+    });
+    expect(createdAsc.folders[0]?.pages.map((p) => p.id)).toEqual([
+      "a-sprint-10",
+      "a-untitled",
+      "a-sprint-2",
+    ]);
+
+    const createdDesc = buildPagesDirectoryTree(projects, pages, {
+      sort: { key: "createdAt", direction: "desc" },
+    });
+    expect(createdDesc.folders[0]?.pages.map((p) => p.id)).toEqual([
+      "a-sprint-2",
+      "a-untitled",
+      "a-sprint-10",
+    ]);
+
+    const updatedAsc = buildPagesDirectoryTree(projects, pages, {
+      sort: { key: "updatedAt", direction: "asc" },
+    });
+    expect(updatedAsc.folders[0]?.pages.map((p) => p.id)).toEqual([
+      "a-sprint-2",
+      "a-sprint-10",
+      "a-untitled",
+    ]);
+  });
+
+  it("filters by Favorites and Created date ranges independently and combined with search and sort, auto-expanding matching folders and restoring openOverrides on clear", () => {
+    const MS_PER_DAY = 24 * 60 * 60 * 1_000;
+    const REF_NOW = new Date(2026, 5, 15, 12, 0, 0, 0).getTime();
+
+    const projects = [
+      makeProject({ id: "proj-1", name: "Core", position: 0 }),
+      makeProject({ id: "proj-2", name: "Design", position: 1 }),
+      makeProject({ id: "proj-3", name: "Archive-less Empty", position: 2 }),
+    ];
+    const pages = [
+      makePage({
+        id: "p1-today-fav",
+        projectId: "proj-1",
+        title: "Zeta Spec",
+        isFavorite: true,
+        createdAt: new Date(2026, 5, 15, 8, 0, 0, 0).getTime(),
+        updatedAt: REF_NOW - 1_000,
+      }),
+      makePage({
+        id: "p1-10d-fav",
+        projectId: "proj-1",
+        title: "Alpha Spec",
+        isFavorite: true,
+        createdAt: REF_NOW - 10 * MS_PER_DAY,
+        updatedAt: REF_NOW - 2_000,
+      }),
+      makePage({
+        id: "p2-3d",
+        projectId: "proj-2",
+        title: "Component Tokens",
+        isFavorite: false,
+        createdAt: REF_NOW - 3 * MS_PER_DAY,
+        updatedAt: REF_NOW - 3_000,
+      }),
+      makePage({
+        id: "p2-20d-fav",
+        projectId: "proj-2",
+        title: "Motion Spec",
+        isFavorite: true,
+        createdAt: REF_NOW - 20 * MS_PER_DAY,
+        updatedAt: REF_NOW - 4_000,
+      }),
+      makePage({
+        id: "p2-45d",
+        projectId: "proj-2",
+        title: "Legacy Plan",
+        isFavorite: false,
+        createdAt: REF_NOW - 45 * MS_PER_DAY,
+        updatedAt: REF_NOW - 5_000,
+      }),
+    ];
+    const contentTextByPageId = new Map([
+      ["p1-today-fav", "Roadmap spec details"],
+      ["p1-10d-fav", "Architecture roadmap"],
+      ["p2-3d", "Design tokens guide"],
+      ["p2-20d-fav", "Animation guidelines"],
+      ["p2-45d", "Old plan"],
+    ]);
+
+    // User manually collapsed proj-1 and expanded empty proj-3 before filtering.
+    const openOverrides = new Map<string, boolean>([
+      ["proj-1", false],
+      ["proj-3", true],
+    ]);
+
+    // Favorites only: hides proj-3 (0 matches), auto-expands proj-1 despite override=false.
+    const favoritesTree = buildPagesDirectoryTree(projects, pages, {
+      filters: { favoritesOnly: true, createdDateRange: null },
+      openOverrides,
+      now: REF_NOW,
+    });
+    expect(favoritesTree.isFiltering).toBe(true);
+    expect(favoritesTree.totalMatchingPages).toBe(3);
+    expect(
+      favoritesTree.folders.map((f) => [f.project.id, f.isOpen, f.pageCount]),
+    ).toEqual([
+      ["proj-1", true, 2],
+      ["proj-2", true, 1],
+    ]);
+    expect(favoritesTree.folders[0]?.pages.map((p) => p.id)).toEqual([
+      "p1-today-fav",
+      "p1-10d-fav",
+    ]);
+    expect(favoritesTree.folders[1]?.pages.map((p) => p.id)).toEqual([
+      "p2-20d-fav",
+    ]);
+
+    // Created date: today
+    const todayTree = buildPagesDirectoryTree(projects, pages, {
+      filters: { favoritesOnly: false, createdDateRange: "today" },
+      openOverrides,
+      now: REF_NOW,
+    });
+    expect(todayTree.isFiltering).toBe(true);
+    expect(todayTree.folders.map((f) => f.project.id)).toEqual(["proj-1"]);
+    expect(todayTree.folders[0]?.isOpen).toBe(true);
+    expect(todayTree.folders[0]?.pages.map((p) => p.id)).toEqual([
+      "p1-today-fav",
+    ]);
+
+    // Created date: last_7_days
+    const last7Tree = buildPagesDirectoryTree(projects, pages, {
+      filters: { favoritesOnly: false, createdDateRange: "last_7_days" },
+      openOverrides,
+      now: REF_NOW,
+    });
+    expect(last7Tree.totalMatchingPages).toBe(2);
+    expect(
+      last7Tree.folders.map((f) => [f.project.id, f.pages.map((p) => p.id)]),
+    ).toEqual([
+      ["proj-1", ["p1-today-fav"]],
+      ["proj-2", ["p2-3d"]],
+    ]);
+
+    // Created date: last_14_days
+    const last14Tree = buildPagesDirectoryTree(projects, pages, {
+      filters: { favoritesOnly: false, createdDateRange: "last_14_days" },
+      openOverrides,
+      now: REF_NOW,
+    });
+    expect(last14Tree.totalMatchingPages).toBe(3);
+    expect(
+      last14Tree.folders.map((f) => [f.project.id, f.pages.map((p) => p.id)]),
+    ).toEqual([
+      ["proj-1", ["p1-today-fav", "p1-10d-fav"]],
+      ["proj-2", ["p2-3d"]],
+    ]);
+
+    // Created date: last_30_days
+    const last30Tree = buildPagesDirectoryTree(projects, pages, {
+      filters: { favoritesOnly: false, createdDateRange: "last_30_days" },
+      openOverrides,
+      now: REF_NOW,
+    });
+    expect(last30Tree.totalMatchingPages).toBe(4);
+    expect(
+      last30Tree.folders.map((f) => [f.project.id, f.pages.map((p) => p.id)]),
+    ).toEqual([
+      ["proj-1", ["p1-today-fav", "p1-10d-fav"]],
+      ["proj-2", ["p2-3d", "p2-20d-fav"]],
+    ]);
+
+    // Combined: favorites + last_14_days + body search + name ascending sort
+    const combinedTree = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "roadmap",
+      contentTextByPageId,
+      sort: { key: "name", direction: "asc" },
+      filters: { favoritesOnly: true, createdDateRange: "last_14_days" },
+      openOverrides,
+      locale: "en-US",
+      now: REF_NOW,
+    });
+    expect(combinedTree.isFiltering).toBe(true);
+    expect(combinedTree.totalMatchingPages).toBe(2);
+    expect(combinedTree.folders.map((f) => f.project.id)).toEqual(["proj-1"]);
+    expect(combinedTree.folders[0]?.isOpen).toBe(true);
+    expect(combinedTree.folders[0]?.pages.map((p) => p.id)).toEqual([
+      "p1-10d-fav",
+      "p1-today-fav",
+    ]);
+
+    // Combined filters with 0 matches yield empty folders and totalMatchingPages === 0.
+    const emptyCombined = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "animation",
+      contentTextByPageId,
+      filters: { favoritesOnly: true, createdDateRange: "today" },
+      openOverrides,
+      now: REF_NOW,
+    });
+    expect(emptyCombined.isFiltering).toBe(true);
+    expect(emptyCombined.folders).toEqual([]);
+    expect(emptyCombined.totalMatchingPages).toBe(0);
+
+    // Clearing search while a filter stays active keeps filtering active.
+    const onlyFilterRemaining = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "",
+      filters: { favoritesOnly: true, createdDateRange: null },
+      openOverrides,
+      now: REF_NOW,
+    });
+    expect(onlyFilterRemaining.isFiltering).toBe(true);
+    expect(
+      onlyFilterRemaining.folders.map((f) => [f.project.id, f.isOpen]),
+    ).toEqual([
+      ["proj-1", true],
+      ["proj-2", true],
+    ]);
+
+    // Clearing search and filters restores all folders (including empty proj-3)
+    // and leaves prior manual openOverrides completely untouched.
+    const restoredTree = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "",
+      filters: DEFAULT_PAGE_LIST_FILTERS,
+      openOverrides,
+      now: REF_NOW,
+    });
+    expect(restoredTree.isFiltering).toBe(false);
+    expect(restoredTree.totalMatchingPages).toBe(5);
+    expect(
+      restoredTree.folders.map((f) => [f.project.id, f.isOpen, f.pageCount]),
+    ).toEqual([
+      ["proj-1", false, 2],
+      ["proj-2", true, 3],
+      ["proj-3", true, 0],
+    ]);
+    expect(openOverrides).toEqual(
+      new Map<string, boolean>([
+        ["proj-1", false],
+        ["proj-3", true],
+      ]),
+    );
+  });
 });

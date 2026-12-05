@@ -1,16 +1,34 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useLiveQuery } from "dexie-react-hooks";
+import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Layout from "@/components/common/layout";
 import { PagesDirectoryEmptyState } from "@/components/pages/directory/pages-directory-empty-state";
 import { PagesDirectoryHeader } from "@/components/pages/directory/pages-directory-header";
 import { PagesDirectoryTree } from "@/components/pages/directory/pages-directory-tree";
+import { PagesAppliedFiltersBar } from "@/components/pages/list/pages-applied-filters-bar";
+import { PagesFiltersPopover } from "@/components/pages/list/pages-filters-popover";
+import { PagesSearchInput } from "@/components/pages/list/pages-search-input";
+import { PagesSortDropdown } from "@/components/pages/list/pages-sort-dropdown";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { db } from "@/lib/db/db";
-import { listPagesDirectory } from "@/lib/db/pages";
+import { listAllPageContentTexts, listPagesDirectory } from "@/lib/db/pages";
 import { getActiveLocale } from "@/lib/format";
 import { i18n } from "@/lib/i18n";
-import { buildPagesDirectoryTree } from "@/lib/pages/list-model";
+import {
+  buildPagesDirectoryTree,
+  DEFAULT_PAGE_LIST_FILTERS,
+  DEFAULT_PAGE_SORT,
+  type PageListFilters,
+  type PageListSort,
+} from "@/lib/pages/list-model";
 import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/_app/pages")({
@@ -31,6 +49,19 @@ function RouteComponent() {
   const [openOverrides, setOpenOverrides] = useState<Map<string, boolean>>(
     () => new Map(),
   );
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sort, setSort] = useState<PageListSort>(DEFAULT_PAGE_SORT);
+  const [filters, setFilters] = useState<PageListFilters>(
+    DEFAULT_PAGE_LIST_FILTERS,
+  );
+
+  // Scan `pageContents` on demand ONLY while a non-empty search query is entered
+  // so idle directory visits never read or structured-clone document ASTs.
+  const isSearchActive = searchQuery.trim().length > 0;
+  const contentTextByPageId = useLiveQuery(
+    async () => (isSearchActive ? listAllPageContentTexts(db) : undefined),
+    [isSearchActive],
+  );
 
   const untitledLabel = t("untitled");
   const activeLocale = getActiveLocale();
@@ -38,13 +69,29 @@ function RouteComponent() {
   const tree = useMemo(() => {
     if (!directory) return null;
     return buildPagesDirectoryTree(directory.projects, directory.pages, {
+      searchQuery,
+      contentTextByPageId,
+      sort,
+      filters,
       openOverrides,
       untitledLabel,
       locale: activeLocale,
     });
-  }, [directory, openOverrides, untitledLabel, activeLocale]);
+  }, [
+    directory,
+    searchQuery,
+    contentTextByPageId,
+    sort,
+    filters,
+    openOverrides,
+    untitledLabel,
+    activeLocale,
+  ]);
 
   function handleToggleFolder(projectId: string, open: boolean) {
+    // Matching folders auto-expand while search or filters are active; ignore
+    // toggles so clearing search/filters restores prior manual state untouched.
+    if (tree?.isFiltering) return;
     setOpenOverrides((prev) => {
       const next = new Map(prev);
       next.set(projectId, open);
@@ -62,12 +109,45 @@ function RouteComponent() {
               <PagesDirectoryEmptyState />
             </div>
           ) : (
-            <div className="mx-auto w-full max-w-4xl px-6 py-8 lg:px-10">
-              <div className="rounded-lg border border-border bg-card">
-                <PagesDirectoryTree
-                  folders={tree?.folders ?? []}
-                  onToggleFolder={handleToggleFolder}
+            <div className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-6 py-8 lg:px-10">
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <PagesSearchInput
+                    value={searchQuery}
+                    onChange={setSearchQuery}
+                  />
+                  <PagesSortDropdown sort={sort} onChange={setSort} />
+                  <PagesFiltersPopover
+                    filters={filters}
+                    onChange={setFilters}
+                  />
+                </div>
+                <PagesAppliedFiltersBar
+                  filters={filters}
+                  onChange={setFilters}
+                  className="flex flex-wrap items-center gap-2"
                 />
+              </div>
+
+              <div className="rounded-lg border border-border bg-card">
+                {tree && tree.isFiltering && tree.folders.length === 0 ? (
+                  <Empty className="py-12">
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon" className="size-12">
+                        <Search className="size-6" aria-hidden="true" />
+                      </EmptyMedia>
+                      <EmptyTitle>{t("list.noMatchesTitle")}</EmptyTitle>
+                      <EmptyDescription>
+                        {t("list.noMatchesDescription")}
+                      </EmptyDescription>
+                    </EmptyHeader>
+                  </Empty>
+                ) : (
+                  <PagesDirectoryTree
+                    folders={tree?.folders ?? []}
+                    onToggleFolder={handleToggleFolder}
+                  />
+                )}
               </div>
             </div>
           )}
