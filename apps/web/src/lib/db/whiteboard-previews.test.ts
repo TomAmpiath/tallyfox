@@ -17,6 +17,7 @@ import {
   deleteWhiteboardPreview,
   getWhiteboardPreview,
   listWhiteboardGallery,
+  listWhiteboardGalleryData,
   saveWhiteboardPreview,
 } from "./whiteboard-previews";
 import type { WhiteboardGalleryEntry } from "./whiteboard-previews";
@@ -404,6 +405,34 @@ describe("the gallery listing query on fake-indexeddb", () => {
     } finally {
       subscription.unsubscribe();
     }
+
+    await database.close();
+  });
+
+  it("listWhiteboardGalleryData loads ordered projects and filtered entries together", async () => {
+    const database = createTestDb();
+    await seedTestDb(database, {
+      ...buildTestContents(),
+      projects: [
+        makeProject({ id: "p-second", name: "Second", position: 1 }),
+        makeProject({ id: "p-first", name: "First", position: 0 }),
+      ],
+      whiteboards: [],
+      whiteboardPreviews: [
+        makeWhiteboardPreview({ projectId: "p-second", updatedAt: TEST_NOW }),
+        makeWhiteboardPreview({
+          projectId: "ghost-project",
+          updatedAt: TEST_NOW + 1,
+        }),
+      ],
+    });
+
+    const data = await listWhiteboardGalleryData(database);
+    expect(data.projects.map((project) => project.id)).toEqual([
+      "p-first",
+      "p-second",
+    ]);
+    expect(data.entries.map((entry) => entry.projectId)).toEqual(["p-second"]);
 
     await database.close();
   });
