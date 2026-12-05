@@ -235,7 +235,7 @@ export function PagesDirectoryTree({
     <TooltipProvider delay={300}>
       <nav
         aria-label={t("directory.treeAriaLabel")}
-        className="flex flex-col gap-0.5 p-2"
+        className="flex flex-col gap-0.5"
       >
         {folders.map((folder) => (
           <DirectoryFolderRow

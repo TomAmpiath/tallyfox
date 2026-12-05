@@ -132,9 +132,10 @@ function RouteComponent() {
               <PagesDirectoryEmptyState />
             </div>
           ) : (
-            <div className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-6 py-8 lg:px-10">
+            <div className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-4 py-8 lg:px-10">
               <div className="flex flex-col gap-2">
-                <div className="flex flex-wrap items-center justify-end gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2 border-b border-border pb-2">
+                  <h2 className="mr-auto">{t("directory.headerTitle")}</h2>
                   <PagesSearchInput
                     value={searchQuery}
                     onChange={setSearchQuery}
