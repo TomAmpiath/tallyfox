@@ -1,12 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Archive, FileText, Plus, Search } from "lucide-react";
+import { Archive, FileText, Plus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ProjectLayout } from "@/components/common/project-layout";
 import { PagesAppliedFiltersBar } from "@/components/pages/list/pages-applied-filters-bar";
 import { PagesFiltersPopover } from "@/components/pages/list/pages-filters-popover";
 import { PagesListRow } from "@/components/pages/list/pages-list-row";
+import { PagesNoMatchesEmpty } from "@/components/pages/list/pages-no-matches-empty";
 import { PagesSearchInput } from "@/components/pages/list/pages-search-input";
 import { PagesSortDropdown } from "@/components/pages/list/pages-sort-dropdown";
 import { PageDeleteDialog } from "@/components/pages/page-delete-dialog";
@@ -265,17 +266,7 @@ function RouteComponent() {
           {visiblePages.length === 0 ? (
             <div className="flex flex-1 items-center justify-center p-6">
               {hasSearchOrFilters ? (
-                <Empty>
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon" className="size-12">
-                      <Search className="size-6" aria-hidden="true" />
-                    </EmptyMedia>
-                    <EmptyTitle>{t("list.noMatchesTitle")}</EmptyTitle>
-                    <EmptyDescription>
-                      {t("list.noMatchesDescription")}
-                    </EmptyDescription>
-                  </EmptyHeader>
-                </Empty>
+                <PagesNoMatchesEmpty />
               ) : activeTab === "archived" ? (
                 <Empty>
                   <EmptyHeader>
