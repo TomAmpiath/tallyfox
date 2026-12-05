@@ -130,6 +130,22 @@ export async function listProjectPageContentTexts(
   return texts;
 }
 
+/**
+ * Scans `pageContents` across all projects to build a lightweight
+ * `pageId -> contentText` map for cross-project body search on `/pages`.
+ * Called only on demand while a non-empty search query is entered so idle
+ * visits never read or structured-clone document ASTs.
+ */
+export async function listAllPageContentTexts(
+  database: NanoboardDB,
+): Promise<Map<string, string>> {
+  const texts = new Map<string, string>();
+  await database.pageContents.each((row) => {
+    texts.set(row.pageId, row.contentText);
+  });
+  return texts;
+}
+
 /** Reads lightweight Page metadata by id without loading document content. */
 export function getPage(
   database: NanoboardDB,

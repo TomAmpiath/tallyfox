@@ -16,6 +16,7 @@ import {
   getPage,
   getPageWithContent,
   isPageArchived,
+  listAllPageContentTexts,
   listPagesDirectory,
   listProjectPageContentTexts,
   listProjectPages,
@@ -1033,6 +1034,194 @@ describe("listPagesDirectory on fake-indexeddb", () => {
       await deleteProject(db, p2Id, { storage: null });
       await vi.waitFor(() => {
         expect(emissions.at(-1)?.projects.map((p) => p.id)).toEqual(["p-1"]);
+      });
+    } finally {
+      subscription.unsubscribe();
+    }
+
+    await db.close();
+  });
+});
+
+describe("listAllPageContentTexts on fake-indexeddb", () => {
+  it("returns a cross-project pageId-to-contentText map, reflects savePageContent updates, and omits deleted pages", async () => {
+    const db = createTestDb();
+    await seedTestDb(db, {
+      ...buildTestContents(),
+      projects: [
+        makeProject({
+          id: "project-1",
+          name: "Alpha",
+          slug: "AL",
+          position: 0,
+        }),
+        makeProject({ id: "project-2", name: "Beta", slug: "BT", position: 1 }),
+      ],
+      pages: [],
+      pageContents: [],
+      pageAssets: [],
+    });
+
+    expect(await listAllPageContentTexts(db)).toEqual(new Map());
+
+    const p1 = await createPage(db, "project-1", {
+      title: "Alpha Spec",
+      contentJson: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [{ type: "text", text: "IndexedDB offline architecture" }],
+          },
+        ],
+      },
+    });
+    const p2 = await createPage(db, "project-2", {
+      title: "Beta Runbook",
+      contentJson: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [{ type: "text", text: "Deployment checklist" }],
+          },
+        ],
+      },
+    });
+    const p3 = await createPage(db, "project-2", {
+      title: "Beta Notes",
+      contentJson: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [{ type: "text", text: "Meeting summary" }],
+          },
+        ],
+      },
+    });
+
+    expect(await listAllPageContentTexts(db)).toEqual(
+      new Map([
+        [p1, "IndexedDB offline architecture"],
+        [p2, "Deployment checklist"],
+        [p3, "Meeting summary"],
+      ]),
+    );
+
+    // Updating content via savePageContent updates the scanned plain text.
+    await savePageContent(db, p2, {
+      type: "doc",
+      content: [
+        {
+          type: "heading",
+          attrs: { level: 2 },
+          content: [{ type: "text", text: "Release" }],
+        },
+        {
+          type: "paragraph",
+          content: [{ type: "text", text: "Verify local backups." }],
+        },
+      ],
+    });
+
+    expect(await listAllPageContentTexts(db)).toEqual(
+      new Map([
+        [p1, "IndexedDB offline architecture"],
+        [p2, "Release\nVerify local backups."],
+        [p3, "Meeting summary"],
+      ]),
+    );
+
+    // Deleting a page removes its content row from the cross-project map.
+    await archivePage(db, p3);
+    await deletePage(db, p3);
+
+    expect(await listAllPageContentTexts(db)).toEqual(
+      new Map([
+        [p1, "IndexedDB offline architecture"],
+        [p2, "Release\nVerify local backups."],
+      ]),
+    );
+
+    // Deleting a project cascades and removes its remaining page contents too.
+    await deleteProject(db, "project-2", { storage: null });
+
+    expect(await listAllPageContentTexts(db)).toEqual(
+      new Map([[p1, "IndexedDB offline architecture"]]),
+    );
+
+    await db.close();
+  });
+
+  it("emits live updates via liveQuery on content changes without reading pages or pageAssets", async () => {
+    const db = createTestDb();
+    await seedTestDb(db, {
+      ...buildTestContents(),
+      projects: [
+        makeProject({
+          id: "project-1",
+          name: "Alpha",
+          slug: "AL",
+          position: 0,
+        }),
+      ],
+      pages: [makePage({ id: "p1", projectId: "project-1", title: "Spec" })],
+      pageContents: [
+        makePageContent({
+          pageId: "p1",
+          projectId: "project-1",
+          contentText: "Initial body",
+        }),
+      ],
+      pageAssets: [
+        makePageAsset({
+          id: "asset-1",
+          pageId: "p1",
+          projectId: "project-1",
+        }),
+      ],
+    });
+
+    let pagesReads = 0;
+    let assetsReads = 0;
+    db.pages.hook("reading", (obj) => {
+      pagesReads += 1;
+      return obj;
+    });
+    db.pageAssets.hook("reading", (obj) => {
+      assetsReads += 1;
+      return obj;
+    });
+
+    const emissions: Map<string, string>[] = [];
+    const subscription = liveQuery(() => listAllPageContentTexts(db)).subscribe(
+      {
+        next: (map) => {
+          emissions.push(map);
+        },
+        error: () => {},
+      },
+    );
+
+    try {
+      await vi.waitFor(() => expect(emissions).toHaveLength(1));
+      expect(emissions[0]).toEqual(new Map([["p1", "Initial body"]]));
+      expect(pagesReads).toBe(0);
+      expect(assetsReads).toBe(0);
+
+      await savePageContent(db, "p1", {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [{ type: "text", text: "Updated body" }],
+          },
+        ],
+      });
+
+      await vi.waitFor(() => {
+        expect(emissions.at(-1)).toEqual(new Map([["p1", "Updated body"]]));
       });
     } finally {
       subscription.unsubscribe();
