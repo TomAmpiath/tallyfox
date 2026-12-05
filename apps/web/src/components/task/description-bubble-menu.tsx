@@ -1,3 +1,4 @@
+import { PluginKey } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import {
@@ -15,9 +16,45 @@ import {
   Underline,
   Unlink,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
+
+const OVERFLOW_CLIP_RE = /(auto|scroll|hidden|clip)/;
+
+/**
+ * Finds the nearest enclosing overflow-clipping container for the editor.
+ *
+ * Floating UI's default `boundary: "clippingAncestors"` drops `position: static`
+ * scroll/overflow ancestors for an `absolute` floating element whose
+ * `offsetParent` sits above them (such as `TaskDrawer`'s `ScrollAreaViewport`,
+ * whose CSS `mask-image` still clips descendants at its border box). Passing
+ * the enclosing scroll container explicitly as `boundary` lets `shift` and
+ * `flip` clamp inside the drawer or dialog bounds instead of the viewport.
+ */
+export function findClippingBoundary(
+  element: HTMLElement,
+  getStyle: (el: Element) => CSSStyleDeclaration = (el) =>
+    window.getComputedStyle(el),
+): HTMLElement {
+  let current = element.parentElement;
+  while (
+    current &&
+    current !== document.body &&
+    current !== document.documentElement
+  ) {
+    const style = getStyle(current);
+    if (
+      OVERFLOW_CLIP_RE.test(
+        `${style.overflow} ${style.overflowX} ${style.overflowY}`,
+      )
+    ) {
+      return current;
+    }
+    current = current.parentElement;
+  }
+  return element;
+}
 
 function normalizeHref(raw: string): string {
   const trimmed = raw.trim();
@@ -45,7 +82,7 @@ function MenuButton({
       aria-pressed={active}
       data-active={active}
       onClick={onRun}
-      className="flex size-7 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:bg-accent data-[active=true]:text-foreground"
+      className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:bg-accent data-[active=true]:text-foreground"
     >
       {children}
     </button>
@@ -56,11 +93,62 @@ export default function DescriptionBubbleMenu({ editor }: { editor: Editor }) {
   const { t } = useTranslation("task");
   const [linkOpen, setLinkOpen] = useState(false);
   const [href, setHref] = useState("");
+  const [boundary, setBoundary] = useState<HTMLElement | null>(null);
+  const pluginKey = useMemo(() => new PluginKey("descriptionBubbleMenu"), []);
+
+  useEffect(() => {
+    if (editor.isDestroyed) return;
+    if (editor.view.dom.parentElement) {
+      setBoundary(findClippingBoundary(editor.view.dom));
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      if (!editor.isDestroyed) {
+        setBoundary(findClippingBoundary(editor.view.dom));
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [editor]);
 
   useEffect(() => {
     if (!linkOpen) return;
     setHref(editor.getAttributes("link").href ?? "");
   }, [linkOpen, editor]);
+
+  // Re-run Floating UI positioning when the inline link input opens or closes
+  // so the wider/narrower menu re-clamps inside the drawer/dialog bounds.
+  useEffect(() => {
+    if (!boundary || editor.isDestroyed) return;
+    const frame = requestAnimationFrame(() => {
+      if (!editor.isDestroyed) {
+        editor.view.dispatch(
+          editor.state.tr.setMeta(pluginKey, "updatePosition"),
+        );
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [boundary, editor, linkOpen, pluginKey]);
+
+  const bubbleOptions = useMemo(
+    () =>
+      boundary
+        ? {
+            placement: "top" as const,
+            offset: 8,
+            flip: { boundary, padding: 8 },
+            shift: { boundary, padding: 8 },
+            scrollTarget: boundary,
+            onHide: () => setLinkOpen(false),
+          }
+        : undefined,
+    [boundary],
+  );
+
+  // Mount BubbleMenu only after the enclosing scroll/clipping boundary is
+  // resolved so TipTap registers the plugin with `boundary` on first mount
+  // (TipTap's React wrapper skips the first post-init `updateOptions` effect,
+  // which otherwise drops a boundary computed in the same commit).
+  if (!boundary || !bubbleOptions) return null;
 
   function applyLink() {
     const normalized = normalizeHref(href);
@@ -82,7 +170,9 @@ export default function DescriptionBubbleMenu({ editor }: { editor: Editor }) {
   return (
     <BubbleMenu
       editor={editor}
-      className="flex items-center gap-0.5 rounded-lg border border-border bg-popover p-1 shadow-md"
+      pluginKey={pluginKey}
+      options={bubbleOptions}
+      className="z-20 flex max-w-[calc(100%-1rem)] items-center gap-0.5 overflow-x-auto rounded-lg border border-border bg-popover p-1 shadow-md"
     >
       <MenuButton
         label={t("description.heading2")}
@@ -126,7 +216,7 @@ export default function DescriptionBubbleMenu({ editor }: { editor: Editor }) {
       >
         <SquareCode className={iconClass} aria-hidden="true" />
       </MenuButton>
-      <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-border" />
+      <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-border" />
       <MenuButton
         label={t("description.bold")}
         active={editor.isActive("bold")}
@@ -170,7 +260,7 @@ export default function DescriptionBubbleMenu({ editor }: { editor: Editor }) {
         <Link2 className={iconClass} aria-hidden="true" />
       </MenuButton>
       {linkOpen && (
-        <span className="flex items-center gap-1 pl-1">
+        <span className="flex shrink-0 items-center gap-1 pl-1">
           <input
             autoFocus
             value={href}
