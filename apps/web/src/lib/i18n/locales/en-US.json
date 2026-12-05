@@ -225,6 +225,7 @@
     "today": "Today",
     "task": "Task",
     "taskBarLabel": "{{label}}, {{range}}",
+    "scrollToTask": "Scroll to {{label}} ({{range}})",
     "undatedNote_one": "{{count}} task without dates is not shown on the timeline.",
     "undatedNote_other": "{{count}} tasks without dates are not shown on the timeline.",
     "undatedNoteLink": "View on the board",

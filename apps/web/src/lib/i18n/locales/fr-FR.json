@@ -225,6 +225,7 @@
     "today": "Aujourd'hui",
     "task": "Tâche",
     "taskBarLabel": "{{label}}, {{range}}",
+    "scrollToTask": "Aller à {{label}} ({{range}})",
     "undatedNote_one": "{{count}} tâche sans dates n'apparaît pas dans la chronologie.",
     "undatedNote_other": "{{count}} tâches sans dates n'apparaissent pas dans la chronologie.",
     "undatedNoteLink": "Voir sur le tableau",

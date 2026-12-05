@@ -12,6 +12,7 @@ import {
   computeAutoScrollVelocity,
   computeDragDayDelta,
   computeEdgeZonePx,
+  computeScrollLeftForBar,
   createInitialTimelineRangeBounds,
   extendTimelineRangeBounds,
   type TimelineTaskInput,
@@ -439,5 +440,19 @@ describe("computeDragDayDelta and auto-scroll helpers", () => {
         allowRight: false,
       }),
     ).toBe(0);
+  });
+
+  it("centres bars that fit the viewport and left-aligns wide bars with padding", () => {
+    // 3-day bar (120px) at left=2000 in a 1000px chart -> centred at 2060 - 500 = 1560.
+    expect(computeScrollLeftForBar(2000, 3 * DAY_WIDTH, 1000)).toBe(1560);
+    // Bar near the left axis edge clamps to 0.
+    expect(computeScrollLeftForBar(40, DAY_WIDTH, 1000)).toBe(0);
+    // Wide bar (>= visibleChartWidth - 2 days) aligns to start minus one day.
+    expect(computeScrollLeftForBar(2000, 30 * DAY_WIDTH, 1000)).toBe(
+      2000 - DAY_WIDTH,
+    );
+    expect(computeScrollLeftForBar(0, 30 * DAY_WIDTH, 1000)).toBe(0);
+    // Zero-width viewport falls back to barLeft.
+    expect(computeScrollLeftForBar(500, 120, 0)).toBe(500);
   });
 });

@@ -1,6 +1,6 @@
 import { differenceInCalendarDays } from "date-fns";
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, ChartGantt } from "lucide-react";
+import { ArrowRight, CalendarDays, ChartGantt } from "lucide-react";
 import {
   type JSX,
   type PointerEvent as ReactPointerEvent,
@@ -48,6 +48,7 @@ import {
   computeAutoScrollVelocity,
   computeDragDayDelta,
   computeEdgeZonePx,
+  computeScrollLeftForBar,
   type TimelineDragMode,
   type TimelineModel,
   type TimelineRow as TimelineRowModel,
@@ -155,6 +156,7 @@ export default function TimelineGantt({
     lastTime: number;
     remainderPx: number;
   }>({ rafId: null, lastTime: 0, remainderPx: 0 });
+  const activeSmoothTargetRef = useRef<number | null>(null);
   const [activeRowId, setActiveRowId] = useState<string | null>(null);
 
   function stopAutoScroll() {
@@ -341,6 +343,7 @@ export default function TimelineGantt({
     if (!container || !barPositionedWrapper) return;
     captureTarget.setPointerCapture(event.pointerId);
     suppressClickRef.current = false;
+    activeSmoothTargetRef.current = null;
 
     const rect = container.getBoundingClientRect();
     const visibleChartWidth = rect.width - SIDEBAR_WIDTH;
@@ -426,6 +429,12 @@ export default function TimelineGantt({
   function handleContainerScroll() {
     const container = scrollRef.current;
     if (!container) return;
+    if (
+      activeSmoothTargetRef.current !== null &&
+      Math.abs(container.scrollLeft - activeSmoothTargetRef.current) <= 2
+    ) {
+      activeSmoothTargetRef.current = null;
+    }
     maybeExtendRange(container);
     const drag = dragRef.current;
     if (drag) {
@@ -452,14 +461,31 @@ export default function TimelineGantt({
     onOpenTask(taskId);
   }
 
+  function scrollToPosition(target: number, behavior: ScrollBehavior) {
+    const container = scrollRef.current;
+    if (!container) return;
+    const clampedTarget = Math.max(0, target);
+    activeSmoothTargetRef.current =
+      behavior === "smooth" ? clampedTarget : null;
+    container.scrollTo({ left: clampedTarget, behavior });
+  }
+
   const scrollToToday = (behavior: ScrollBehavior) => {
     const container = scrollRef.current;
     const todayIndex = model.days.findIndex((day) => day.isToday);
     if (!container || todayIndex < 0) return;
     const visibleChart = container.clientWidth - SIDEBAR_WIDTH;
     const target = todayIndex * DAY_WIDTH + DAY_WIDTH / 2 - visibleChart / 2;
-    container.scrollTo({ left: Math.max(0, target), behavior });
+    scrollToPosition(target, behavior);
   };
+
+  function scrollToRow(row: TimelineRowModel<TimelineGanttTask>) {
+    const container = scrollRef.current;
+    if (!container) return;
+    const visibleChart = container.clientWidth - SIDEBAR_WIDTH;
+    const target = computeScrollLeftForBar(row.left, row.width, visibleChart);
+    scrollToPosition(target, "smooth");
+  }
 
   useEffect(() => {
     return () => {
@@ -507,6 +533,14 @@ export default function TimelineGantt({
         if (dragRef.current) {
           dragRef.current.originLeft += shiftPx;
           dragRef.current.startScrollLeft += shiftPx;
+        }
+        if (activeSmoothTargetRef.current !== null) {
+          const shiftedTarget = Math.max(
+            0,
+            activeSmoothTargetRef.current + shiftPx,
+          );
+          activeSmoothTargetRef.current = shiftedTarget;
+          container.scrollTo({ left: shiftedTarget, behavior: "smooth" });
         }
       }
     }
@@ -582,6 +616,12 @@ export default function TimelineGantt({
         <div
           ref={scrollRef}
           onScroll={handleContainerScroll}
+          onWheel={() => {
+            activeSmoothTargetRef.current = null;
+          }}
+          onTouchStart={() => {
+            activeSmoothTargetRef.current = null;
+          }}
           className="min-h-0 flex-1 overflow-auto overscroll-x-contain"
         >
           <div
@@ -696,6 +736,7 @@ export default function TimelineGantt({
                   rootRef={scrollRef}
                   onOpenTask={onOpenTask}
                   onOpenFromGesture={openTaskFromGesture}
+                  onScrollToRow={scrollToRow}
                   gesture={gesture}
                   isActive={activeRowId === row.task.id}
                   onActiveRowChange={setActiveRowId}
@@ -716,6 +757,7 @@ type TimelineRowProps = {
   rootRef: RefObject<HTMLDivElement | null>;
   onOpenTask: (taskId: string) => void;
   onOpenFromGesture: (taskId: string) => void;
+  onScrollToRow: (row: TimelineRowModel<TimelineGanttTask>) => void;
   gesture: TimelineGesture;
   /** Whether this row is the shared active (hovered/focused) row. */
   isActive: boolean;
@@ -729,6 +771,7 @@ function TimelineRow({
   rootRef,
   onOpenTask,
   onOpenFromGesture,
+  onScrollToRow,
   gesture,
   isActive,
   onActiveRowChange,
@@ -738,7 +781,46 @@ function TimelineRow({
   const { rowRef, mounted } = useLazyRowMount(rootRef, {
     initiallyMounted: index < INITIAL_MOUNT_ROWS,
   });
+  const barWrapperRef = useRef<HTMLDivElement>(null);
+  const [offscreenSide, setOffscreenSide] = useState<"left" | "right" | null>(
+    null,
+  );
   const [previewOpen, setPreviewOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mounted) return;
+    const root = rootRef.current;
+    const bar = barWrapperRef.current;
+    if (!root || !bar || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (
+            entry.isIntersecting ||
+            !entry.rootBounds ||
+            entry.rootBounds.width <= 0
+          ) {
+            setOffscreenSide(null);
+            continue;
+          }
+          if (entry.boundingClientRect.right <= entry.rootBounds.left) {
+            setOffscreenSide("left");
+          } else if (entry.boundingClientRect.left >= entry.rootBounds.right) {
+            setOffscreenSide("right");
+          } else {
+            setOffscreenSide(null);
+          }
+        }
+      },
+      {
+        root,
+        rootMargin: `240px 0px 240px -${SIDEBAR_WIDTH}px`,
+      },
+    );
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [mounted, rootRef]);
   const { task } = row;
   const range = formatDayRange(task.chartStart, task.chartEnd);
   const label = task.key ? `${task.key} · ${task.title}` : task.title;
@@ -808,7 +890,31 @@ function TimelineRow({
             )}
             style={{ width: chartWidth }}
           >
+            {offscreenSide && (
+              <button
+                type="button"
+                aria-label={t("scrollToTask", { label, range })}
+                title={t("scrollToTask", { label, range })}
+                onClick={() => onScrollToRow(row)}
+                className="sticky z-10 flex cursor-pointer items-center justify-center rounded-md border border-border bg-background/95 text-muted-foreground shadow-xs transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                style={{
+                  left: SIDEBAR_WIDTH + 8,
+                  marginTop: (ROW_HEIGHT - BAR_HEIGHT) / 2,
+                  width: BAR_HEIGHT,
+                  height: BAR_HEIGHT,
+                }}
+              >
+                <ArrowRight
+                  className={cn(
+                    "size-3.5",
+                    offscreenSide === "left" && "rotate-180",
+                  )}
+                  aria-hidden="true"
+                />
+              </button>
+            )}
             <div
+              ref={barWrapperRef}
               className="absolute z-10 touch-none select-none"
               style={{
                 left: row.left,
