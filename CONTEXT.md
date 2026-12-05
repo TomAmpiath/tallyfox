@@ -67,6 +67,15 @@ here rather than to invent new language.
   owned by a page (`pageId`, `projectId`, `name`, `mimeType`, `size`,
   `createdAt`). Referenced from `contentJson` by `assetId`, never inlined into
   `pages` or `pageContents`.
+- **Pages directory** — the `/pages` route; a cross-project read-only
+  file-tree launcher listing active (non-archived) pages grouped under
+  collapsible project folders in sidebar `position` order, linking directly
+  to `/project/$projectId/pages/$pageId` and `/project/$projectId/pages`.
+  While idle, reads only **`projects`** and **`pages`** (never reading
+  **`pageContents`** or **`pageAssets`**); scans `pageContents` on demand
+  for `contentText` only when `searchQuery` is non-empty, and keeps
+  TipTap, `lowlight`, and `emoji-data` out of the `/pages` route bundle
+  (`ADR-0005`).
 
 ## Task lifecycle
 
