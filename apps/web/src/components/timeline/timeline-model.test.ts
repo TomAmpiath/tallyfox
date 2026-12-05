@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
+  AUTO_SCROLL_MAX_SPEED_PX_PER_SEC,
+  AUTO_SCROLL_MIN_SPEED_PX_PER_SEC,
   DAY_WIDTH,
+  INITIAL_RANGE_BUFFER_DAYS,
   MIN_WINDOW_DAYS,
+  RANGE_EXTEND_CHUNK_DAYS,
   buildTimeline,
+  canDragAdvanceInDirection,
   clampDragDayDelta,
+  computeAutoScrollVelocity,
+  computeDragDayDelta,
+  computeEdgeZonePx,
+  createInitialTimelineRangeBounds,
+  extendTimelineRangeBounds,
   type TimelineTaskInput,
 } from "./timeline-model";
 
@@ -230,5 +240,204 @@ describe("clampDragDayDelta", () => {
     expect(clampDragDayDelta("resize-start", 1, -3)).toBe(-3);
     expect(clampDragDayDelta("resize-end", 1, -3)).toBe(0);
     expect(clampDragDayDelta("resize-end", 1, 3)).toBe(3);
+  });
+});
+
+describe("buildTimeline range bounds and expansion", () => {
+  it("expands the axis when bounds extend beyond tasks and the minimum window", () => {
+    const bounds = createInitialTimelineRangeBounds(anchor);
+    const model = buildTimeline(
+      [task("a", "2026-10-18", "2026-10-20")],
+      anchor,
+      bounds,
+    );
+
+    expect(model.days[0].date).toEqual(bounds.minStart);
+    expect(model.days.at(-1)?.date).toEqual(bounds.maxEnd);
+    expect(model.days).toHaveLength(INITIAL_RANGE_BUFFER_DAYS * 2 + 1);
+    expect(model.rows[0].left).toBe(
+      (INITIAL_RANGE_BUFFER_DAYS - 1) * DAY_WIDTH,
+    );
+  });
+
+  it("never shrinks the axis when bounds are narrower than tasks or the window", () => {
+    const model = buildTimeline(
+      [task("wide", "2026-08-01", "2026-12-31")],
+      anchor,
+      {
+        minStart: new Date(2026, 9, 15),
+        maxEnd: new Date(2026, 9, 25),
+      },
+    );
+
+    expect(model.days[0].date).toEqual(new Date(2026, 7, 1));
+    expect(model.days.at(-1)?.date).toEqual(new Date(2026, 11, 31));
+  });
+
+  it("extends bounds monotonically on left and right and stays idempotent per edge", () => {
+    const initial = createInitialTimelineRangeBounds(anchor);
+    const currentStart = initial.minStart!;
+    const currentEnd = initial.maxEnd!;
+
+    const extendedLeft = extendTimelineRangeBounds(
+      initial,
+      currentStart,
+      currentEnd,
+      "left",
+    );
+    expect(extendedLeft.minStart).toEqual(
+      new Date(
+        currentStart.getFullYear(),
+        currentStart.getMonth(),
+        currentStart.getDate() - RANGE_EXTEND_CHUNK_DAYS,
+      ),
+    );
+    expect(extendedLeft.maxEnd).toEqual(currentEnd);
+
+    // Repeating with the same currentStart is a no-op returning the same reference.
+    expect(
+      extendTimelineRangeBounds(extendedLeft, currentStart, currentEnd, "left"),
+    ).toBe(extendedLeft);
+
+    const extendedRight = extendTimelineRangeBounds(
+      extendedLeft,
+      extendedLeft.minStart!,
+      currentEnd,
+      "right",
+    );
+    expect(extendedRight.maxEnd).toEqual(
+      new Date(
+        currentEnd.getFullYear(),
+        currentEnd.getMonth(),
+        currentEnd.getDate() + RANGE_EXTEND_CHUNK_DAYS,
+      ),
+    );
+    expect(
+      extendTimelineRangeBounds(
+        extendedRight,
+        extendedLeft.minStart!,
+        currentEnd,
+        "right",
+      ),
+    ).toBe(extendedRight);
+  });
+});
+
+describe("computeDragDayDelta and auto-scroll helpers", () => {
+  it("combines pointer travel with horizontal container scroll travel", () => {
+    // Pointer dragged +2 days to the edge, then viewport auto-scrolled +10 days.
+    expect(computeDragDayDelta("move", 3, 2 * DAY_WIDTH, 10 * DAY_WIDTH)).toBe(
+      12,
+    );
+    // Dragged left into the sidebar while viewport scrolled -15 days.
+    expect(
+      computeDragDayDelta("move", 3, -1 * DAY_WIDTH, -15 * DAY_WIDTH),
+    ).toBe(-16);
+    // Clamps resize-end even when scroll delta pushes past the start edge.
+    expect(
+      computeDragDayDelta("resize-end", 4, -2 * DAY_WIDTH, -10 * DAY_WIDTH),
+    ).toBe(-3);
+  });
+
+  it("detects when resize drags hit their minimum span so auto-scroll stops", () => {
+    expect(canDragAdvanceInDirection("move", 1, -50, "left")).toBe(true);
+    expect(canDragAdvanceInDirection("move", 1, 50, "right")).toBe(true);
+
+    expect(canDragAdvanceInDirection("resize-start", 4, 2, "right")).toBe(true);
+    expect(canDragAdvanceInDirection("resize-start", 4, 3, "right")).toBe(
+      false,
+    );
+    expect(canDragAdvanceInDirection("resize-start", 4, 3, "left")).toBe(true);
+
+    expect(canDragAdvanceInDirection("resize-end", 4, -2, "left")).toBe(true);
+    expect(canDragAdvanceInDirection("resize-end", 4, -3, "left")).toBe(false);
+    expect(canDragAdvanceInDirection("resize-end", 4, -3, "right")).toBe(true);
+    expect(canDragAdvanceInDirection("resize-end", 1, 0, "left")).toBe(false);
+  });
+
+  it("computes non-overlapping edge zones across narrow and wide viewports", () => {
+    expect(computeEdgeZonePx(0)).toBe(0);
+    expect(computeEdgeZonePx(-20)).toBe(0);
+
+    const narrow = computeEdgeZonePx(80);
+    expect(narrow).toBeGreaterThan(0);
+    expect(narrow * 2).toBeLessThan(80);
+
+    const desktop = computeEdgeZonePx(1200);
+    expect(desktop).toBe(96);
+  });
+
+  it("computes smooth directional auto-scroll velocity near and past chart edges", () => {
+    const width = 1000;
+    const edge = computeEdgeZonePx(width);
+
+    // Dead zone in the center.
+    expect(
+      computeAutoScrollVelocity({
+        pointerX: width / 2,
+        visibleChartWidth: width,
+        allowLeft: true,
+        allowRight: true,
+      }),
+    ).toBe(0);
+
+    // Entering right edge ramps smoothly up to max speed at/beyond the border.
+    const rightShallow = computeAutoScrollVelocity({
+      pointerX: width - edge + 1,
+      visibleChartWidth: width,
+      allowLeft: true,
+      allowRight: true,
+    });
+    const rightMid = computeAutoScrollVelocity({
+      pointerX: width - edge / 2,
+      visibleChartWidth: width,
+      allowLeft: true,
+      allowRight: true,
+    });
+    const rightPast = computeAutoScrollVelocity({
+      pointerX: width + 40,
+      visibleChartWidth: width,
+      allowLeft: true,
+      allowRight: true,
+    });
+    expect(rightShallow).toBeGreaterThanOrEqual(
+      AUTO_SCROLL_MIN_SPEED_PX_PER_SEC,
+    );
+    expect(rightMid).toBeGreaterThan(rightShallow);
+    expect(rightPast).toBe(AUTO_SCROLL_MAX_SPEED_PX_PER_SEC);
+
+    // Entering left edge ramps smoothly to -max speed over the sidebar.
+    const leftShallow = computeAutoScrollVelocity({
+      pointerX: edge - 1,
+      visibleChartWidth: width,
+      allowLeft: true,
+      allowRight: true,
+    });
+    const leftPast = computeAutoScrollVelocity({
+      pointerX: -50,
+      visibleChartWidth: width,
+      allowLeft: true,
+      allowRight: true,
+    });
+    expect(leftShallow).toBeLessThanOrEqual(-AUTO_SCROLL_MIN_SPEED_PX_PER_SEC);
+    expect(leftPast).toBe(-AUTO_SCROLL_MAX_SPEED_PX_PER_SEC);
+
+    // Respects directional arming / clamp flags.
+    expect(
+      computeAutoScrollVelocity({
+        pointerX: -50,
+        visibleChartWidth: width,
+        allowLeft: false,
+        allowRight: true,
+      }),
+    ).toBe(0);
+    expect(
+      computeAutoScrollVelocity({
+        pointerX: width + 50,
+        visibleChartWidth: width,
+        allowLeft: true,
+        allowRight: false,
+      }),
+    ).toBe(0);
   });
 });

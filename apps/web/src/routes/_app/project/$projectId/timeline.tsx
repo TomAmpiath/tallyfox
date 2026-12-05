@@ -1,11 +1,15 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useLiveQuery } from "dexie-react-hooks";
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProjectLayout } from "@/components/common/project-layout";
 import TimelineGantt, {
   type TimelineGanttTask,
 } from "@/components/timeline/timeline-gantt";
-import { buildTimeline } from "@/components/timeline/timeline-model";
+import {
+  buildTimeline,
+  createInitialTimelineRangeBounds,
+  extendTimelineRangeBounds,
+} from "@/components/timeline/timeline-model";
 import TaskDrawer from "@/components/task/task-drawer";
 import { getProject } from "@/lib/db/projects";
 import { getProjectColumns, getProjectTasks } from "@/lib/db/tasks";
@@ -56,7 +60,49 @@ function RouteComponent() {
     });
   }, [tasks, columns, slug]);
 
-  const model = useMemo(() => buildTimeline(timelineTasks), [timelineTasks]);
+  const [rangeState, setRangeState] = useState(() => ({
+    projectId,
+    bounds: createInitialTimelineRangeBounds(),
+  }));
+
+  const rangeBounds = useMemo(
+    () =>
+      rangeState.projectId === projectId
+        ? rangeState.bounds
+        : createInitialTimelineRangeBounds(),
+    [rangeState, projectId],
+  );
+
+  const model = useMemo(
+    () => buildTimeline(timelineTasks, undefined, rangeBounds),
+    [timelineTasks, rangeBounds],
+  );
+
+  const firstDay = model.days[0]?.date;
+  const lastDay = model.days.at(-1)?.date;
+
+  const extendRange = useCallback(
+    (direction: "left" | "right") => {
+      if (!firstDay || !lastDay) return;
+      setRangeState((prev) => {
+        const currentBounds =
+          prev.projectId === projectId
+            ? prev.bounds
+            : createInitialTimelineRangeBounds();
+        const nextBounds = extendTimelineRangeBounds(
+          currentBounds,
+          firstDay,
+          lastDay,
+          direction,
+        );
+        if (prev.projectId === projectId && nextBounds === prev.bounds) {
+          return prev;
+        }
+        return { projectId, bounds: nextBounds };
+      });
+    },
+    [firstDay, lastDay, projectId],
+  );
 
   function openTask(taskId: string) {
     void navigate({
@@ -112,10 +158,12 @@ function RouteComponent() {
   return (
     <ProjectLayout projectId={projectId} activeView="timeline">
       <TimelineGantt
+        key={projectId}
         model={model}
         projectId={projectId}
         onOpenTask={openTask}
         onEmptyAction={goToBoard}
+        onExtendRange={extendRange}
       />
       <TaskDrawer
         projectId={projectId}
