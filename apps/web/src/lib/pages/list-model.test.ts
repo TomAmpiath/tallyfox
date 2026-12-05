@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { makePage, TEST_NOW } from "../db/test-db";
+import { makePage, makeProject, TEST_NOW } from "../db/test-db";
 import {
+  buildPagesDirectoryTree,
   countActivePageFilters,
   DEFAULT_PAGE_LIST_FILTERS,
   DEFAULT_PAGE_SORT,
@@ -370,5 +371,136 @@ describe("filterAndSortPages — filters and active-filter helpers", () => {
       now: REF_NOW,
     });
     expect(combined.map((p) => p.id)).toEqual(["p-10d-fav", "p-today-fav"]);
+  });
+});
+
+describe("buildPagesDirectoryTree", () => {
+  it("orders folders by project position, excludes archived/orphan pages, and defaults non-empty open and empty collapsed", () => {
+    const projects = [
+      makeProject({ id: "proj-b", name: "Beta", position: 1 }),
+      makeProject({ id: "proj-a", name: "Alpha", position: 0 }),
+      makeProject({ id: "proj-c-2", name: "Gamma 2", position: 2 }),
+      makeProject({ id: "proj-c-1", name: "Gamma 1", position: 2 }),
+    ];
+    const pages = [
+      makePage({
+        id: "p1",
+        projectId: "proj-a",
+        title: "Older",
+        updatedAt: TEST_NOW,
+      }),
+      makePage({
+        id: "p2",
+        projectId: "proj-a",
+        title: "Newer",
+        updatedAt: TEST_NOW + 2_000,
+      }),
+      makePage({
+        id: "p-archived",
+        projectId: "proj-b",
+        title: "Archived",
+        archivedAt: TEST_NOW,
+      }),
+      makePage({
+        id: "p-orphan",
+        projectId: "missing",
+        title: "Orphan",
+      }),
+      makePage({
+        id: "p3",
+        projectId: "proj-c-1",
+        title: "Gamma doc",
+        updatedAt: TEST_NOW,
+      }),
+    ];
+
+    const tree = buildPagesDirectoryTree(projects, pages);
+
+    expect(tree.isFiltering).toBe(false);
+    expect(tree.totalMatchingPages).toBe(3);
+    expect(tree.folders.map((folder) => folder.project.id)).toEqual([
+      "proj-a",
+      "proj-b",
+      "proj-c-1",
+      "proj-c-2",
+    ]);
+    expect(tree.folders.map((folder) => folder.pageCount)).toEqual([
+      2, 0, 1, 0,
+    ]);
+    expect(tree.folders.map((folder) => folder.isOpen)).toEqual([
+      true,
+      false,
+      true,
+      false,
+    ]);
+    expect(tree.folders[0]?.pages.map((page) => page.id)).toEqual(["p2", "p1"]);
+    // Input order is preserved (not mutated).
+    expect(projects.map((p) => p.id)).toEqual([
+      "proj-b",
+      "proj-a",
+      "proj-c-2",
+      "proj-c-1",
+    ]);
+  });
+
+  it("applies manual openOverrides in memory without mutating the map and restores them after filtering clears", () => {
+    const projects = [
+      makeProject({ id: "proj-non-empty", name: "Engineering", position: 0 }),
+      makeProject({ id: "proj-empty", name: "Scratch", position: 1 }),
+    ];
+    const pages = [
+      makePage({
+        id: "p1",
+        projectId: "proj-non-empty",
+        title: "Architecture",
+        isFavorite: false,
+      }),
+    ];
+    const openOverrides = new Map<string, boolean>([
+      ["proj-non-empty", false],
+      ["proj-empty", true],
+    ]);
+
+    const baseTree = buildPagesDirectoryTree(projects, pages, {
+      openOverrides,
+    });
+    expect(baseTree.folders.map((f) => [f.project.id, f.isOpen])).toEqual([
+      ["proj-non-empty", false],
+      ["proj-empty", true],
+    ]);
+
+    // While filtering: 0-match folders are omitted and matching folders auto-open
+    // without mutating the caller's openOverrides map.
+    const filteredTree = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "Architecture",
+      openOverrides,
+    });
+    expect(filteredTree.isFiltering).toBe(true);
+    expect(filteredTree.totalMatchingPages).toBe(1);
+    expect(filteredTree.folders.map((f) => [f.project.id, f.isOpen])).toEqual([
+      ["proj-non-empty", true],
+    ]);
+    expect(openOverrides.get("proj-non-empty")).toBe(false);
+    expect(openOverrides.get("proj-empty")).toBe(true);
+
+    // Project names do not match page search queries.
+    const projectNameSearch = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "Engineering",
+      openOverrides,
+    });
+    expect(projectNameSearch.isFiltering).toBe(true);
+    expect(projectNameSearch.folders).toEqual([]);
+    expect(projectNameSearch.totalMatchingPages).toBe(0);
+
+    // Clearing search restores all folders and prior manual overrides.
+    const clearedTree = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "",
+      openOverrides,
+    });
+    expect(clearedTree.isFiltering).toBe(false);
+    expect(clearedTree.folders.map((f) => [f.project.id, f.isOpen])).toEqual([
+      ["proj-non-empty", false],
+      ["proj-empty", true],
+    ]);
   });
 });
