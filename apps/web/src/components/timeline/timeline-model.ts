@@ -212,6 +212,24 @@ export function computeAutoScrollVelocity({
   return 0;
 }
 
+/**
+ * Computes the target `scrollLeft` to bring a task bar into view: centres bars
+ * that fit comfortably in the viewport and left-aligns wide bars with one day
+ * of breathing room beside the sticky sidebar.
+ */
+export function computeScrollLeftForBar(
+  barLeft: number,
+  barWidth: number,
+  visibleChartWidth: number,
+): number {
+  if (visibleChartWidth <= 0) return Math.max(0, barLeft);
+  if (barWidth >= visibleChartWidth - DAY_WIDTH * 2) {
+    return Math.max(0, barLeft - DAY_WIDTH);
+  }
+  const target = barLeft + barWidth / 2 - visibleChartWidth / 2;
+  return Math.max(0, target);
+}
+
 /** Initial padded bounds around `anchor` so the chart starts scrollable on both sides. */
 export function createInitialTimelineRangeBounds(
   anchor: Date = new Date(),
