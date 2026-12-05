@@ -1,3 +1,4 @@
+import { differenceInCalendarDays } from "date-fns";
 import { Link } from "@tanstack/react-router";
 import { CalendarDays, ChartGantt } from "lucide-react";
 import {
@@ -5,6 +6,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -42,7 +44,10 @@ import {
   DAY_WIDTH,
   ROW_HEIGHT,
   SIDEBAR_WIDTH,
-  clampDragDayDelta,
+  canDragAdvanceInDirection,
+  computeAutoScrollVelocity,
+  computeDragDayDelta,
+  computeEdgeZonePx,
   type TimelineDragMode,
   type TimelineModel,
   type TimelineRow as TimelineRowModel,
@@ -66,6 +71,11 @@ const DAY_ROW_HEIGHT = 36;
 const INITIAL_MOUNT_ROWS = 16;
 /** Pointer travel past which a press on a bar counts as a drag, not a click. */
 const DRAG_CLICK_THRESHOLD_PX = 4;
+/** Cap per-frame delta-time so background tab switches cannot cause scroll jumps. */
+const MAX_AUTO_SCROLL_FRAME_MS = 50;
+/** Scroll distance from either axis edge at which the timeline extends its range. */
+const RANGE_EXPAND_MIN_PX = 400;
+const RANGE_EXPAND_MAX_PX = 1600;
 
 /** Resolves the positioned bar wrapper that parents the grabbed element. */
 function positionedBarWrapper(element: HTMLElement): HTMLDivElement | null {
@@ -80,12 +90,20 @@ type DragState = {
   barPositionedWrapper: HTMLDivElement;
   task: TimelineGanttTask;
   spanDays: number;
-  startX: number;
+  startClientX: number;
+  lastClientX: number;
+  startScrollLeft: number;
   /** Day-quantised, clamped to the one-day minimum. */
   deltaDays: number;
   originLeft: number;
   originWidth: number;
   moved: boolean;
+  /**
+   * Edge-zone arming prevents immediate auto-scroll when a drag starts already
+   * inside an edge zone and moves inward toward the chart center.
+   */
+  leftEdgeArmed: boolean;
+  rightEdgeArmed: boolean;
 };
 
 /** Gesture plumbing shared by every row: drag start, move/up/cancel, click suppression. */
@@ -98,6 +116,7 @@ type TimelineGesture = {
   onPointerMove: (event: ReactPointerEvent<HTMLDivElement>) => void;
   onPointerUp: (event: ReactPointerEvent<HTMLDivElement>) => void;
   onPointerCancel: (event: ReactPointerEvent<HTMLDivElement>) => void;
+  onLostPointerCapture: (event: ReactPointerEvent<HTMLDivElement>) => void;
   suppressClickRef: RefObject<boolean>;
 };
 
@@ -106,6 +125,7 @@ type TimelineGanttProps = {
   projectId: string;
   onOpenTask: (taskId: string) => void;
   onEmptyAction: () => void;
+  onExtendRange?: (direction: "left" | "right") => void;
 };
 
 export default function TimelineGantt({
@@ -113,39 +133,38 @@ export default function TimelineGantt({
   projectId,
   onOpenTask,
   onEmptyAction,
+  onExtendRange,
 }: TimelineGanttProps): JSX.Element {
   const { t } = useTranslation("timeline");
   const scrollRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState | null>(null);
   const suppressClickRef = useRef(false);
   const didCenterOnTodayRef = useRef(false);
+  const prevRangeStartRef = useRef<Date | null>(null);
+  const onExtendRangeRef = useRef(onExtendRange);
+  const modelEdgesRef = useRef<{
+    firstMs: number | null;
+    lastMs: number | null;
+  }>({ firstMs: null, lastMs: null });
+  const pendingExtendRef = useRef<{
+    leftStartMs: number | null;
+    rightEndMs: number | null;
+  }>({ leftStartMs: null, rightEndMs: null });
+  const autoScrollRef = useRef<{
+    rafId: number | null;
+    lastTime: number;
+    remainderPx: number;
+  }>({ rafId: null, lastTime: 0, remainderPx: 0 });
   const [activeRowId, setActiveRowId] = useState<string | null>(null);
 
-  function startDrag(
-    event: ReactPointerEvent<HTMLElement>,
-    row: TimelineRowModel<TimelineGanttTask>,
-    mode: TimelineDragMode,
-  ) {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    // One gesture at a time; a second finger on another bar is ignored.
-    if (dragRef.current) return;
-    const captureTarget = event.currentTarget;
-    const barPositionedWrapper = positionedBarWrapper(captureTarget);
-    if (!barPositionedWrapper) return;
-    captureTarget.setPointerCapture(event.pointerId);
-    suppressClickRef.current = false;
-    dragRef.current = {
-      pointerId: event.pointerId,
-      mode,
-      barPositionedWrapper,
-      task: row.task,
-      spanDays: row.spanDays,
-      startX: event.clientX,
-      deltaDays: 0,
-      originLeft: row.left,
-      originWidth: row.width,
-      moved: false,
-    };
+  function stopAutoScroll() {
+    const state = autoScrollRef.current;
+    if (state.rafId !== null) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+    }
+    state.lastTime = 0;
+    state.remainderPx = 0;
   }
 
   function applyGestureGeometry(drag: DragState) {
@@ -167,21 +186,223 @@ export default function TimelineGantt({
     drag.barPositionedWrapper.style.width = `${drag.originWidth}px`;
   }
 
-  function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    const drag = dragRef.current;
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    const raw = Math.round((event.clientX - drag.startX) / DAY_WIDTH);
-    drag.deltaDays = clampDragDayDelta(drag.mode, drag.spanDays, raw);
-    if (Math.abs(event.clientX - drag.startX) > DRAG_CLICK_THRESHOLD_PX) {
+  function syncDragFromPointerAndScroll(
+    drag: DragState,
+    container: HTMLDivElement,
+  ) {
+    const pointerDelta = drag.lastClientX - drag.startClientX;
+    const scrollDelta = container.scrollLeft - drag.startScrollLeft;
+    drag.deltaDays = computeDragDayDelta(
+      drag.mode,
+      drag.spanDays,
+      pointerDelta,
+      scrollDelta,
+    );
+    if (Math.abs(pointerDelta + scrollDelta) > DRAG_CLICK_THRESHOLD_PX) {
       drag.moved = true;
     }
     applyGestureGeometry(drag);
+  }
+
+  function maybeExtendRange(container: HTMLDivElement) {
+    const extend = onExtendRangeRef.current;
+    if (!extend) return;
+    const visibleChartWidth = container.clientWidth - SIDEBAR_WIDTH;
+    if (visibleChartWidth <= 0) return;
+
+    const threshold = Math.min(
+      RANGE_EXPAND_MAX_PX,
+      Math.max(RANGE_EXPAND_MIN_PX, visibleChartWidth),
+    );
+    const remainingLeft = container.scrollLeft;
+    const remainingRight =
+      container.scrollWidth - (container.scrollLeft + container.clientWidth);
+    const { firstMs, lastMs } = modelEdgesRef.current;
+
+    if (
+      firstMs !== null &&
+      remainingLeft < threshold &&
+      pendingExtendRef.current.leftStartMs !== firstMs
+    ) {
+      pendingExtendRef.current.leftStartMs = firstMs;
+      extend("left");
+    }
+    if (
+      lastMs !== null &&
+      remainingRight < threshold &&
+      pendingExtendRef.current.rightEndMs !== lastMs
+    ) {
+      pendingExtendRef.current.rightEndMs = lastMs;
+      extend("right");
+    }
+  }
+
+  function getActiveAutoScrollVelocity(
+    drag: DragState,
+    container: HTMLDivElement,
+  ): number {
+    if (!drag.moved) return 0;
+    const rect = container.getBoundingClientRect();
+    const visibleChartWidth = rect.width - SIDEBAR_WIDTH;
+    const pointerX = drag.lastClientX - rect.left - SIDEBAR_WIDTH;
+    const rawDeltaDays = Math.round(
+      (drag.lastClientX -
+        drag.startClientX +
+        (container.scrollLeft - drag.startScrollLeft)) /
+        DAY_WIDTH,
+    );
+    const allowLeft =
+      drag.leftEdgeArmed &&
+      canDragAdvanceInDirection(drag.mode, drag.spanDays, rawDeltaDays, "left");
+    const allowRight =
+      drag.rightEdgeArmed &&
+      canDragAdvanceInDirection(
+        drag.mode,
+        drag.spanDays,
+        rawDeltaDays,
+        "right",
+      );
+
+    return computeAutoScrollVelocity({
+      pointerX,
+      visibleChartWidth,
+      allowLeft,
+      allowRight,
+    });
+  }
+
+  function stepAutoScroll(now: number) {
+    const state = autoScrollRef.current;
+    const drag = dragRef.current;
+    const container = scrollRef.current;
+    if (!drag || !container) {
+      stopAutoScroll();
+      return;
+    }
+
+    const velocity = getActiveAutoScrollVelocity(drag, container);
+    if (velocity === 0) {
+      stopAutoScroll();
+      return;
+    }
+
+    if (state.lastTime === 0) {
+      state.lastTime = now;
+      state.rafId = requestAnimationFrame(stepAutoScroll);
+      return;
+    }
+
+    const dtSec =
+      Math.min(now - state.lastTime, MAX_AUTO_SCROLL_FRAME_MS) / 1000;
+    state.lastTime = now;
+    const deltaPx = velocity * dtSec + state.remainderPx;
+    const wholePx = Math.trunc(deltaPx);
+    state.remainderPx = deltaPx - wholePx;
+
+    if (wholePx !== 0) {
+      container.scrollLeft += wholePx;
+      syncDragFromPointerAndScroll(drag, container);
+    }
+    maybeExtendRange(container);
+
+    state.rafId = requestAnimationFrame(stepAutoScroll);
+  }
+
+  function updateAutoScrollLoop() {
+    const drag = dragRef.current;
+    const container = scrollRef.current;
+    if (!drag || !container) {
+      stopAutoScroll();
+      return;
+    }
+    const velocity = getActiveAutoScrollVelocity(drag, container);
+    if (velocity === 0) {
+      stopAutoScroll();
+      return;
+    }
+    if (autoScrollRef.current.rafId === null) {
+      autoScrollRef.current.lastTime = 0;
+      autoScrollRef.current.remainderPx = 0;
+      autoScrollRef.current.rafId = requestAnimationFrame(stepAutoScroll);
+    }
+  }
+
+  function startDrag(
+    event: ReactPointerEvent<HTMLElement>,
+    row: TimelineRowModel<TimelineGanttTask>,
+    mode: TimelineDragMode,
+  ) {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    // One gesture at a time; a second finger on another bar is ignored.
+    if (dragRef.current) return;
+    const container = scrollRef.current;
+    const captureTarget = event.currentTarget;
+    const barPositionedWrapper = positionedBarWrapper(captureTarget);
+    if (!container || !barPositionedWrapper) return;
+    captureTarget.setPointerCapture(event.pointerId);
+    suppressClickRef.current = false;
+
+    const rect = container.getBoundingClientRect();
+    const visibleChartWidth = rect.width - SIDEBAR_WIDTH;
+    const edgeZonePx = computeEdgeZonePx(visibleChartWidth);
+    const startPointerX = event.clientX - rect.left - SIDEBAR_WIDTH;
+
+    dragRef.current = {
+      pointerId: event.pointerId,
+      mode,
+      barPositionedWrapper,
+      task: row.task,
+      spanDays: row.spanDays,
+      startClientX: event.clientX,
+      lastClientX: event.clientX,
+      startScrollLeft: container.scrollLeft,
+      deltaDays: 0,
+      originLeft: row.left,
+      originWidth: row.width,
+      moved: false,
+      leftEdgeArmed: startPointerX >= edgeZonePx,
+      rightEdgeArmed: startPointerX <= visibleChartWidth - edgeZonePx,
+    };
+  }
+
+  function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current;
+    const container = scrollRef.current;
+    if (!drag || !container || event.pointerId !== drag.pointerId) return;
+
+    drag.lastClientX = event.clientX;
+
+    const rect = container.getBoundingClientRect();
+    const visibleChartWidth = rect.width - SIDEBAR_WIDTH;
+    const edgeZonePx = computeEdgeZonePx(visibleChartWidth);
+    const pointerX = event.clientX - rect.left - SIDEBAR_WIDTH;
+
+    if (
+      !drag.leftEdgeArmed &&
+      (pointerX >= edgeZonePx ||
+        pointerX <= 0 ||
+        event.clientX <= drag.startClientX - DRAG_CLICK_THRESHOLD_PX)
+    ) {
+      drag.leftEdgeArmed = true;
+    }
+    if (
+      !drag.rightEdgeArmed &&
+      (pointerX <= visibleChartWidth - edgeZonePx ||
+        pointerX >= visibleChartWidth ||
+        event.clientX >= drag.startClientX + DRAG_CLICK_THRESHOLD_PX)
+    ) {
+      drag.rightEdgeArmed = true;
+    }
+
+    syncDragFromPointerAndScroll(drag, container);
+    updateAutoScrollLoop();
   }
 
   function handlePointerUp(event: ReactPointerEvent<HTMLDivElement>) {
     const drag = dragRef.current;
     if (!drag || event.pointerId !== drag.pointerId) return;
     dragRef.current = null;
+    stopAutoScroll();
     if (drag.moved) suppressClickRef.current = true;
     void commitGesture(drag);
   }
@@ -190,7 +411,26 @@ export default function TimelineGantt({
     const drag = dragRef.current;
     if (!drag || event.pointerId !== drag.pointerId) return;
     dragRef.current = null;
+    stopAutoScroll();
     restoreGestureGeometry(drag);
+  }
+
+  function handleLostPointerCapture(event: ReactPointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    dragRef.current = null;
+    stopAutoScroll();
+    restoreGestureGeometry(drag);
+  }
+
+  function handleContainerScroll() {
+    const container = scrollRef.current;
+    if (!container) return;
+    maybeExtendRange(container);
+    const drag = dragRef.current;
+    if (drag) {
+      syncDragFromPointerAndScroll(drag, container);
+    }
   }
 
   async function commitGesture(drag: DragState) {
@@ -221,21 +461,66 @@ export default function TimelineGantt({
     container.scrollTo({ left: Math.max(0, target), behavior });
   };
 
-  // Centre the viewport on today on mount so the current period is in view
-  // even when the range extends far into the past. Runs once: later model
-  // rebuilds (a drag commit or a drawer date edit) must not yank the
-  // viewport away from where the user just acted. The Today button
-  // re-centres on demand via `scrollToToday`.
   useEffect(() => {
-    if (didCenterOnTodayRef.current) return;
-    didCenterOnTodayRef.current = true;
+    return () => {
+      stopAutoScroll();
+    };
+  }, []);
+
+  // Centre the viewport on today on mount, and preserve viewport + in-flight
+  // drag coordinates whenever earlier days are prepended to the axis.
+  useLayoutEffect(() => {
+    onExtendRangeRef.current = onExtendRange;
+    const firstDay = model.days[0]?.date ?? null;
+    const lastDay = model.days.at(-1)?.date ?? null;
+    modelEdgesRef.current = {
+      firstMs: firstDay ? firstDay.getTime() : null,
+      lastMs: lastDay ? lastDay.getTime() : null,
+    };
+
     const container = scrollRef.current;
-    const todayIndex = model.days.findIndex((day) => day.isToday);
-    if (!container || todayIndex < 0) return;
-    const visibleChart = container.clientWidth - SIDEBAR_WIDTH;
-    const target = todayIndex * DAY_WIDTH + DAY_WIDTH / 2 - visibleChart / 2;
-    container.scrollTo({ left: Math.max(0, target) });
-  }, [model]);
+    if (!container || !firstDay) return;
+
+    if (!didCenterOnTodayRef.current) {
+      didCenterOnTodayRef.current = true;
+      prevRangeStartRef.current = firstDay;
+      const todayIndex = model.days.findIndex((day) => day.isToday);
+      if (todayIndex >= 0) {
+        const visibleChart = container.clientWidth - SIDEBAR_WIDTH;
+        const target =
+          todayIndex * DAY_WIDTH + DAY_WIDTH / 2 - visibleChart / 2;
+        container.scrollLeft = Math.max(0, target);
+      }
+      return;
+    }
+
+    const prevStart = prevRangeStartRef.current;
+    prevRangeStartRef.current = firstDay;
+    pendingExtendRef.current.leftStartMs = null;
+    pendingExtendRef.current.rightEndMs = null;
+
+    if (prevStart) {
+      const prependedDays = differenceInCalendarDays(prevStart, firstDay);
+      if (prependedDays !== 0) {
+        const shiftPx = prependedDays * DAY_WIDTH;
+        container.scrollLeft += shiftPx;
+        if (dragRef.current) {
+          dragRef.current.originLeft += shiftPx;
+          dragRef.current.startScrollLeft += shiftPx;
+        }
+      }
+    }
+
+    const drag = dragRef.current;
+    if (drag) {
+      if (!drag.barPositionedWrapper.isConnected) {
+        dragRef.current = null;
+        stopAutoScroll();
+      } else {
+        applyGestureGeometry(drag);
+      }
+    }
+  }, [model, onExtendRange]);
 
   const hasRows = model.rows.length > 0;
   const gesture: TimelineGesture = {
@@ -243,6 +528,7 @@ export default function TimelineGantt({
     onPointerMove: handlePointerMove,
     onPointerUp: handlePointerUp,
     onPointerCancel: handlePointerCancel,
+    onLostPointerCapture: handleLostPointerCapture,
     suppressClickRef,
   };
 
@@ -295,6 +581,7 @@ export default function TimelineGantt({
       ) : (
         <div
           ref={scrollRef}
+          onScroll={handleContainerScroll}
           className="min-h-0 flex-1 overflow-auto overscroll-x-contain"
         >
           <div
@@ -532,6 +819,7 @@ function TimelineRow({
               onPointerMove={gesture.onPointerMove}
               onPointerUp={gesture.onPointerUp}
               onPointerCancel={gesture.onPointerCancel}
+              onLostPointerCapture={gesture.onLostPointerCapture}
               onClick={() => {
                 // Swallow the post-drag click on handles/edges so a
                 // drag never leaks a stale flag into a later click.

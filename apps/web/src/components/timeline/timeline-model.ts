@@ -22,6 +22,36 @@ export const SIDEBAR_WIDTH = 300;
 export const MIN_WINDOW_DAYS = 28;
 /** Days before the anchor included in the minimum window. */
 const WINDOW_DAYS_BEFORE_ANCHOR = 13;
+/** Initial scrollable runway rendered on each side of the anchor day. */
+export const INITIAL_RANGE_BUFFER_DAYS = 60;
+/** Days prepended or appended each time scrolling nears an axis edge. */
+export const RANGE_EXTEND_CHUNK_DAYS = 60;
+
+/** Horizontal edge auto-scroll tuning during bar drag/resize gestures. */
+const AUTO_SCROLL_EDGE_RATIO = 0.15;
+const AUTO_SCROLL_MIN_EDGE_PX = 48;
+const AUTO_SCROLL_MAX_EDGE_PX = 96;
+const AUTO_SCROLL_MAX_EDGE_VIEWPORT_SHARE = 0.35;
+export const AUTO_SCROLL_MIN_SPEED_PX_PER_SEC = 180;
+export const AUTO_SCROLL_MAX_SPEED_PX_PER_SEC = 680;
+
+export type TimelineRangeBounds = {
+  /** Earliest date guaranteed to be included on the axis (`rangeStart <= minStart`). */
+  minStart?: Date;
+  /** Latest date guaranteed to be included on the axis (`rangeEnd >= maxEnd`). */
+  maxEnd?: Date;
+};
+
+export type AutoScrollVelocityInput = {
+  /** Pointer X relative to the visible chart left edge (`clientX - rect.left - SIDEBAR_WIDTH`). */
+  pointerX: number;
+  /** Width of the visible chart area (`rect.width - SIDEBAR_WIDTH`). */
+  visibleChartWidth: number;
+  /** Whether leftward auto-scroll is currently allowed. */
+  allowLeft: boolean;
+  /** Whether rightward auto-scroll is currently allowed. */
+  allowRight: boolean;
+};
 
 export type TimelineTaskInput = {
   id: string;
@@ -85,12 +115,133 @@ export function clampDragDayDelta(
   spanDays: number,
   dayDelta: number,
 ): number {
-  if (mode === "move") return dayDelta;
+  if (mode === "move") return normalizeNegativeZero(dayDelta);
   const maxShrink = Math.max(0, spanDays - 1);
   if (mode === "resize-start") {
     return normalizeNegativeZero(Math.min(dayDelta, maxShrink));
   }
   return normalizeNegativeZero(Math.max(dayDelta, -maxShrink));
+}
+
+/**
+ * Converts combined pointer and horizontal scroll travel into a clamped
+ * whole-day delta so drags stay locked to the cursor while the viewport scrolls.
+ */
+export function computeDragDayDelta(
+  mode: TimelineDragMode,
+  spanDays: number,
+  pointerDeltaPx: number,
+  scrollDeltaPx: number,
+): number {
+  const raw = Math.round((pointerDeltaPx + scrollDeltaPx) / DAY_WIDTH);
+  return clampDragDayDelta(mode, spanDays, raw);
+}
+
+/**
+ * Returns whether advancing further in `direction` can still change the bar
+ * (used to stop auto-scrolling when a resize has hit its one-day minimum).
+ */
+export function canDragAdvanceInDirection(
+  mode: TimelineDragMode,
+  spanDays: number,
+  rawDeltaDays: number,
+  direction: "left" | "right",
+): boolean {
+  if (mode === "move") return true;
+  const maxShrink = Math.max(0, spanDays - 1);
+  if (mode === "resize-start") {
+    return direction === "left" || rawDeltaDays < maxShrink;
+  }
+  return direction === "right" || rawDeltaDays > -maxShrink;
+}
+
+/** Width of each horizontal auto-scroll edge zone, capped so zones never overlap. */
+export function computeEdgeZonePx(visibleChartWidth: number): number {
+  if (visibleChartWidth <= 0) return 0;
+  const proportional = visibleChartWidth * AUTO_SCROLL_EDGE_RATIO;
+  const clamped = Math.min(
+    AUTO_SCROLL_MAX_EDGE_PX,
+    Math.max(AUTO_SCROLL_MIN_EDGE_PX, proportional),
+  );
+  return Math.min(
+    clamped,
+    visibleChartWidth * AUTO_SCROLL_MAX_EDGE_VIEWPORT_SHARE,
+  );
+}
+
+/**
+ * Computes horizontal auto-scroll speed (px/sec, negative left, positive right)
+ * for a pointer near or past the visible chart edges.
+ */
+export function computeAutoScrollVelocity({
+  pointerX,
+  visibleChartWidth,
+  allowLeft,
+  allowRight,
+}: AutoScrollVelocityInput): number {
+  const edgeZonePx = computeEdgeZonePx(visibleChartWidth);
+  if (edgeZonePx <= 0) return 0;
+
+  if (allowLeft && pointerX < edgeZonePx) {
+    const depth = Math.min(
+      1,
+      Math.max(0, (edgeZonePx - pointerX) / edgeZonePx),
+    );
+    const speed =
+      AUTO_SCROLL_MIN_SPEED_PX_PER_SEC +
+      (AUTO_SCROLL_MAX_SPEED_PX_PER_SEC - AUTO_SCROLL_MIN_SPEED_PX_PER_SEC) *
+        depth *
+        depth;
+    return -speed;
+  }
+
+  const rightThreshold = visibleChartWidth - edgeZonePx;
+  if (allowRight && pointerX > rightThreshold) {
+    const depth = Math.min(
+      1,
+      Math.max(0, (pointerX - rightThreshold) / edgeZonePx),
+    );
+    const speed =
+      AUTO_SCROLL_MIN_SPEED_PX_PER_SEC +
+      (AUTO_SCROLL_MAX_SPEED_PX_PER_SEC - AUTO_SCROLL_MIN_SPEED_PX_PER_SEC) *
+        depth *
+        depth;
+    return speed;
+  }
+
+  return 0;
+}
+
+/** Initial padded bounds around `anchor` so the chart starts scrollable on both sides. */
+export function createInitialTimelineRangeBounds(
+  anchor: Date = new Date(),
+): TimelineRangeBounds {
+  const dayAnchor = startOfDay(anchor);
+  return {
+    minStart: subDays(dayAnchor, INITIAL_RANGE_BUFFER_DAYS),
+    maxEnd: addDays(dayAnchor, INITIAL_RANGE_BUFFER_DAYS),
+  };
+}
+
+/**
+ * Monotonically extends `bounds` by one chunk past the current axis edge.
+ * Returns the original object when `bounds` already covers the target edge.
+ */
+export function extendTimelineRangeBounds(
+  bounds: TimelineRangeBounds,
+  currentStart: Date,
+  currentEnd: Date,
+  direction: "left" | "right",
+  chunkDays: number = RANGE_EXTEND_CHUNK_DAYS,
+): TimelineRangeBounds {
+  if (direction === "left") {
+    const nextMin = subDays(startOfDay(currentStart), chunkDays);
+    if (bounds.minStart && bounds.minStart <= nextMin) return bounds;
+    return { ...bounds, minStart: nextMin };
+  }
+  const nextMax = addDays(startOfDay(currentEnd), chunkDays);
+  if (bounds.maxEnd && bounds.maxEnd >= nextMax) return bounds;
+  return { ...bounds, maxEnd: nextMax };
 }
 
 /** Parses a `yyyy-mm-dd` day string as a local date (no UTC shift). */
@@ -133,6 +284,7 @@ function scheduleTask<TTask extends TimelineTaskInput>(
 export function buildTimeline<TTask extends TimelineTaskInput>(
   tasks: TTask[],
   anchor: Date = new Date(),
+  bounds?: TimelineRangeBounds,
 ): TimelineModel<TTask> {
   const dayAnchor = startOfDay(anchor);
   const windowStart = subDays(dayAnchor, WINDOW_DAYS_BEFORE_ANCHOR);
@@ -157,9 +309,17 @@ export function buildTimeline<TTask extends TimelineTaskInput>(
     if (!unionEnd || task.chartEnd > unionEnd) unionEnd = task.chartEnd;
   }
 
-  const rangeStart =
+  let rangeStart =
     unionStart && unionStart < windowStart ? unionStart : windowStart;
-  const rangeEnd = unionEnd && unionEnd > windowEnd ? unionEnd : windowEnd;
+  let rangeEnd = unionEnd && unionEnd > windowEnd ? unionEnd : windowEnd;
+  if (bounds?.minStart) {
+    const minStart = startOfDay(bounds.minStart);
+    if (minStart < rangeStart) rangeStart = minStart;
+  }
+  if (bounds?.maxEnd) {
+    const maxEnd = startOfDay(bounds.maxEnd);
+    if (maxEnd > rangeEnd) rangeEnd = maxEnd;
+  }
 
   const dayList = eachDayOfInterval({ start: rangeStart, end: rangeEnd });
   const days: TimelineDay[] = dayList.map((date, index) => ({
