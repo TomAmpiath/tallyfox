@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Layout from "@/components/common/layout";
@@ -9,15 +8,9 @@ import { PagesDirectoryHeader } from "@/components/pages/directory/pages-directo
 import { PagesDirectoryTree } from "@/components/pages/directory/pages-directory-tree";
 import { PagesAppliedFiltersBar } from "@/components/pages/list/pages-applied-filters-bar";
 import { PagesFiltersPopover } from "@/components/pages/list/pages-filters-popover";
+import { PagesNoMatchesEmpty } from "@/components/pages/list/pages-no-matches-empty";
 import { PagesSearchInput } from "@/components/pages/list/pages-search-input";
 import { PagesSortDropdown } from "@/components/pages/list/pages-sort-dropdown";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
 import { db } from "@/lib/db/db";
 import { listAllPageContentTexts, listPagesDirectory } from "@/lib/db/pages";
 import { getActiveLocale } from "@/lib/format";
@@ -131,17 +124,7 @@ function RouteComponent() {
 
               <div className="rounded-lg border border-border bg-card">
                 {tree && tree.isFiltering && tree.folders.length === 0 ? (
-                  <Empty className="py-12">
-                    <EmptyHeader>
-                      <EmptyMedia variant="icon" className="size-12">
-                        <Search className="size-6" aria-hidden="true" />
-                      </EmptyMedia>
-                      <EmptyTitle>{t("list.noMatchesTitle")}</EmptyTitle>
-                      <EmptyDescription>
-                        {t("list.noMatchesDescription")}
-                      </EmptyDescription>
-                    </EmptyHeader>
-                  </Empty>
+                  <PagesNoMatchesEmpty className="py-12" />
                 ) : (
                   <PagesDirectoryTree
                     folders={tree?.folders ?? []}

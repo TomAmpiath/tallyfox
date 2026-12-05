@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, ChevronRight, Lock, Star } from "lucide-react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { PageLogoIcon } from "@/components/pages/page-logo";
 import {
@@ -14,7 +15,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { Page } from "@/lib/db/schema";
-import { formatMediumDate, getActiveLocale } from "@/lib/format";
+import { formatMediumDate } from "@/lib/format";
 import type { PagesDirectoryFolder } from "@/lib/pages/list-model";
 import { getProjectIcon } from "@/lib/project-icons";
 import { cn } from "@/lib/utils";
@@ -24,20 +25,40 @@ type PagesDirectoryTreeProps = {
   onToggleFolder: (projectId: string, open: boolean) => void;
 };
 
+function ReadOnlyIndicatorBadge({
+  label,
+  icon,
+}: {
+  label: string;
+  icon: ReactNode;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <span
+            role="img"
+            aria-label={label}
+            className="inline-flex shrink-0 items-center"
+          >
+            {icon}
+          </span>
+        }
+      />
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 type DirectoryPageRowProps = {
   projectId: string;
   page: Page;
-  activeLocale: string;
 };
 
-function DirectoryPageRow({
-  projectId,
-  page,
-  activeLocale,
-}: DirectoryPageRowProps) {
+function DirectoryPageRow({ projectId, page }: DirectoryPageRowProps) {
   const { t } = useTranslation("pages");
   const displayTitle = page.title.trim() || t("untitled");
-  const updatedDate = formatMediumDate(new Date(page.updatedAt), activeLocale);
+  const updatedDate = formatMediumDate(new Date(page.updatedAt));
 
   return (
     <Link
@@ -54,39 +75,26 @@ function DirectoryPageRow({
           {displayTitle}
         </span>
         {page.isLocked && (
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <span
-                  role="img"
-                  aria-label={t("detail.locked")}
-                  className="inline-flex shrink-0 items-center text-muted-foreground"
-                >
-                  <Lock className="size-3.5" aria-hidden="true" />
-                </span>
-              }
-            />
-            <TooltipContent>{t("detail.locked")}</TooltipContent>
-          </Tooltip>
+          <ReadOnlyIndicatorBadge
+            label={t("detail.locked")}
+            icon={
+              <Lock
+                className="size-3.5 text-muted-foreground"
+                aria-hidden="true"
+              />
+            }
+          />
         )}
         {page.isFavorite && (
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <span
-                  role="img"
-                  aria-label={t("directory.favoriteIndicator")}
-                  className="inline-flex shrink-0 items-center"
-                >
-                  <Star
-                    className="size-3.5 fill-amber-400 text-amber-500"
-                    aria-hidden="true"
-                  />
-                </span>
-              }
-            />
-            <TooltipContent>{t("directory.favoriteIndicator")}</TooltipContent>
-          </Tooltip>
+          <ReadOnlyIndicatorBadge
+            label={t("directory.favoriteIndicator")}
+            icon={
+              <Star
+                className="size-3.5 fill-amber-400 text-amber-500"
+                aria-hidden="true"
+              />
+            }
+          />
         )}
       </div>
       <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
@@ -98,15 +106,10 @@ function DirectoryPageRow({
 
 type DirectoryFolderRowProps = {
   folder: PagesDirectoryFolder;
-  activeLocale: string;
   onToggle: (projectId: string, open: boolean) => void;
 };
 
-function DirectoryFolderRow({
-  folder,
-  activeLocale,
-  onToggle,
-}: DirectoryFolderRowProps) {
+function DirectoryFolderRow({ folder, onToggle }: DirectoryFolderRowProps) {
   const { t } = useTranslation("pages");
   const { project, pages, pageCount, isOpen } = folder;
   const ProjectIcon = getProjectIcon(project.icon);
@@ -135,11 +138,11 @@ function DirectoryFolderRow({
           <span className="min-w-0 truncate font-medium text-foreground">
             {project.name}
           </span>
-          <span
-            aria-label={t("directory.pageCount", { count: pageCount })}
-            className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground"
-          >
-            {pageCount}
+          <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
+            <span aria-hidden="true">{pageCount}</span>
+            <span className="sr-only">
+              {`, ${t("directory.pageCount", { count: pageCount })}`}
+            </span>
           </span>
         </CollapsibleTrigger>
 
@@ -176,7 +179,6 @@ function DirectoryFolderRow({
                 key={page.id}
                 projectId={project.id}
                 page={page}
-                activeLocale={activeLocale}
               />
             ))
           )}
@@ -196,7 +198,6 @@ export function PagesDirectoryTree({
   onToggleFolder,
 }: PagesDirectoryTreeProps) {
   const { t } = useTranslation("pages");
-  const activeLocale = getActiveLocale();
 
   return (
     <TooltipProvider delay={300}>
@@ -208,7 +209,6 @@ export function PagesDirectoryTree({
           <DirectoryFolderRow
             key={folder.project.id}
             folder={folder}
-            activeLocale={activeLocale}
             onToggle={onToggleFolder}
           />
         ))}

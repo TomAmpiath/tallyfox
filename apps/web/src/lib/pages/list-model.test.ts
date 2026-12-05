@@ -417,7 +417,6 @@ describe("buildPagesDirectoryTree", () => {
     const tree = buildPagesDirectoryTree(projects, pages);
 
     expect(tree.isFiltering).toBe(false);
-    expect(tree.totalMatchingPages).toBe(3);
     expect(tree.folders.map((folder) => folder.project.id)).toEqual([
       "proj-a",
       "proj-b",
@@ -433,7 +432,9 @@ describe("buildPagesDirectoryTree", () => {
       true,
       false,
     ]);
-    expect(tree.folders[0]?.pages.map((page) => page.id)).toEqual(["p2", "p1"]);
+    expect(
+      tree.folders.map((folder) => folder.pages.map((page) => page.id)),
+    ).toEqual([["p2", "p1"], [], ["p3"], []]);
     // Input order is preserved (not mutated).
     expect(projects.map((p) => p.id)).toEqual([
       "proj-b",
@@ -476,10 +477,10 @@ describe("buildPagesDirectoryTree", () => {
       openOverrides,
     });
     expect(filteredTree.isFiltering).toBe(true);
-    expect(filteredTree.totalMatchingPages).toBe(1);
-    expect(filteredTree.folders.map((f) => [f.project.id, f.isOpen])).toEqual([
-      ["proj-non-empty", true],
-    ]);
+    expect(
+      filteredTree.folders.map((f) => [f.project.id, f.isOpen, f.pageCount]),
+    ).toEqual([["proj-non-empty", true, 1]]);
+    expect(filteredTree.folders[0]?.pages.map((p) => p.id)).toEqual(["p1"]);
     expect(openOverrides.get("proj-non-empty")).toBe(false);
     expect(openOverrides.get("proj-empty")).toBe(true);
 
@@ -490,7 +491,6 @@ describe("buildPagesDirectoryTree", () => {
     });
     expect(projectNameSearch.isFiltering).toBe(true);
     expect(projectNameSearch.folders).toEqual([]);
-    expect(projectNameSearch.totalMatchingPages).toBe(0);
 
     // Clearing search restores all folders and prior manual overrides.
     const clearedTree = buildPagesDirectoryTree(projects, pages, {
@@ -558,11 +558,11 @@ describe("buildPagesDirectoryTree", () => {
       untitledLabel: "Untitled",
     });
     expect(offlineTree.isFiltering).toBe(true);
-    expect(offlineTree.totalMatchingPages).toBe(2);
     expect(offlineTree.folders.map((f) => f.project.id)).toEqual([
       "proj-alpha",
       "proj-gamma",
     ]);
+    expect(offlineTree.folders.map((f) => f.pageCount)).toEqual([1, 1]);
     expect(offlineTree.folders.map((f) => f.pages.map((p) => p.id))).toEqual([
       ["p-title"],
       ["p-body"],
@@ -576,15 +576,15 @@ describe("buildPagesDirectoryTree", () => {
       untitledLabel: "Sans titre",
     });
     expect(untitledTree.isFiltering).toBe(true);
-    expect(untitledTree.totalMatchingPages).toBe(1);
     expect(untitledTree.folders.map((f) => f.project.id)).toEqual([
       "proj-beta",
     ]);
+    expect(untitledTree.folders.map((f) => f.pageCount)).toEqual([1]);
     expect(untitledTree.folders[0]?.pages.map((p) => p.id)).toEqual([
       "p-untitled",
     ]);
 
-    // Explicit negative check: query matching ONLY a project's name returns empty folders and 0 matches.
+    // Explicit negative check: query matching ONLY a project's name returns empty folders.
     const projectNameOnly = buildPagesDirectoryTree(projects, pages, {
       searchQuery: "Apollo Mission",
       contentTextByPageId,
@@ -592,7 +592,6 @@ describe("buildPagesDirectoryTree", () => {
     });
     expect(projectNameOnly.isFiltering).toBe(true);
     expect(projectNameOnly.folders).toEqual([]);
-    expect(projectNameOnly.totalMatchingPages).toBe(0);
 
     // Search without contentTextByPageId (e.g. while body scan is pending) still matches titles safely.
     const titleOnlyPendingBody = buildPagesDirectoryTree(projects, pages, {
@@ -801,7 +800,6 @@ describe("buildPagesDirectoryTree", () => {
       now: REF_NOW,
     });
     expect(favoritesTree.isFiltering).toBe(true);
-    expect(favoritesTree.totalMatchingPages).toBe(3);
     expect(
       favoritesTree.folders.map((f) => [f.project.id, f.isOpen, f.pageCount]),
     ).toEqual([
@@ -825,6 +823,7 @@ describe("buildPagesDirectoryTree", () => {
     expect(todayTree.isFiltering).toBe(true);
     expect(todayTree.folders.map((f) => f.project.id)).toEqual(["proj-1"]);
     expect(todayTree.folders[0]?.isOpen).toBe(true);
+    expect(todayTree.folders[0]?.pageCount).toBe(1);
     expect(todayTree.folders[0]?.pages.map((p) => p.id)).toEqual([
       "p1-today-fav",
     ]);
@@ -835,12 +834,15 @@ describe("buildPagesDirectoryTree", () => {
       openOverrides,
       now: REF_NOW,
     });
-    expect(last7Tree.totalMatchingPages).toBe(2);
     expect(
-      last7Tree.folders.map((f) => [f.project.id, f.pages.map((p) => p.id)]),
+      last7Tree.folders.map((f) => [
+        f.project.id,
+        f.pageCount,
+        f.pages.map((p) => p.id),
+      ]),
     ).toEqual([
-      ["proj-1", ["p1-today-fav"]],
-      ["proj-2", ["p2-3d"]],
+      ["proj-1", 1, ["p1-today-fav"]],
+      ["proj-2", 1, ["p2-3d"]],
     ]);
 
     // Created date: last_14_days
@@ -849,12 +851,15 @@ describe("buildPagesDirectoryTree", () => {
       openOverrides,
       now: REF_NOW,
     });
-    expect(last14Tree.totalMatchingPages).toBe(3);
     expect(
-      last14Tree.folders.map((f) => [f.project.id, f.pages.map((p) => p.id)]),
+      last14Tree.folders.map((f) => [
+        f.project.id,
+        f.pageCount,
+        f.pages.map((p) => p.id),
+      ]),
     ).toEqual([
-      ["proj-1", ["p1-today-fav", "p1-10d-fav"]],
-      ["proj-2", ["p2-3d"]],
+      ["proj-1", 2, ["p1-today-fav", "p1-10d-fav"]],
+      ["proj-2", 1, ["p2-3d"]],
     ]);
 
     // Created date: last_30_days
@@ -863,12 +868,15 @@ describe("buildPagesDirectoryTree", () => {
       openOverrides,
       now: REF_NOW,
     });
-    expect(last30Tree.totalMatchingPages).toBe(4);
     expect(
-      last30Tree.folders.map((f) => [f.project.id, f.pages.map((p) => p.id)]),
+      last30Tree.folders.map((f) => [
+        f.project.id,
+        f.pageCount,
+        f.pages.map((p) => p.id),
+      ]),
     ).toEqual([
-      ["proj-1", ["p1-today-fav", "p1-10d-fav"]],
-      ["proj-2", ["p2-3d", "p2-20d-fav"]],
+      ["proj-1", 2, ["p1-today-fav", "p1-10d-fav"]],
+      ["proj-2", 2, ["p2-3d", "p2-20d-fav"]],
     ]);
 
     // Combined: favorites + last_14_days + body search + name ascending sort
@@ -882,15 +890,15 @@ describe("buildPagesDirectoryTree", () => {
       now: REF_NOW,
     });
     expect(combinedTree.isFiltering).toBe(true);
-    expect(combinedTree.totalMatchingPages).toBe(2);
     expect(combinedTree.folders.map((f) => f.project.id)).toEqual(["proj-1"]);
     expect(combinedTree.folders[0]?.isOpen).toBe(true);
+    expect(combinedTree.folders[0]?.pageCount).toBe(2);
     expect(combinedTree.folders[0]?.pages.map((p) => p.id)).toEqual([
       "p1-10d-fav",
       "p1-today-fav",
     ]);
 
-    // Combined filters with 0 matches yield empty folders and totalMatchingPages === 0.
+    // Combined filters with 0 matches yield empty folders.
     const emptyCombined = buildPagesDirectoryTree(projects, pages, {
       searchQuery: "animation",
       contentTextByPageId,
@@ -900,7 +908,6 @@ describe("buildPagesDirectoryTree", () => {
     });
     expect(emptyCombined.isFiltering).toBe(true);
     expect(emptyCombined.folders).toEqual([]);
-    expect(emptyCombined.totalMatchingPages).toBe(0);
 
     // Clearing search while a filter stays active keeps filtering active.
     const onlyFilterRemaining = buildPagesDirectoryTree(projects, pages, {
@@ -926,13 +933,17 @@ describe("buildPagesDirectoryTree", () => {
       now: REF_NOW,
     });
     expect(restoredTree.isFiltering).toBe(false);
-    expect(restoredTree.totalMatchingPages).toBe(5);
     expect(
-      restoredTree.folders.map((f) => [f.project.id, f.isOpen, f.pageCount]),
+      restoredTree.folders.map((f) => [
+        f.project.id,
+        f.isOpen,
+        f.pageCount,
+        f.pages.map((p) => p.id),
+      ]),
     ).toEqual([
-      ["proj-1", false, 2],
-      ["proj-2", true, 3],
-      ["proj-3", true, 0],
+      ["proj-1", false, 2, ["p1-today-fav", "p1-10d-fav"]],
+      ["proj-2", true, 3, ["p2-3d", "p2-20d-fav", "p2-45d"]],
+      ["proj-3", true, 0, []],
     ]);
     expect(openOverrides).toEqual(
       new Map<string, boolean>([

@@ -168,21 +168,15 @@ export interface PagesDirectoryFolder {
   isOpen: boolean;
 }
 
-export interface BuildPagesDirectoryTreeOptions {
-  searchQuery?: string;
-  contentTextByPageId?: ReadonlyMap<string, string>;
-  sort?: PageListSort;
-  filters?: PageListFilters;
+export interface BuildPagesDirectoryTreeOptions extends Partial<
+  Omit<FilterAndSortPagesOptions, "tab">
+> {
   openOverrides?: ReadonlyMap<string, boolean>;
-  untitledLabel?: string;
-  locale?: string;
-  now?: number;
 }
 
 export interface PagesDirectoryTree {
   folders: PagesDirectoryFolder[];
   isFiltering: boolean;
-  totalMatchingPages: number;
 }
 
 /**
@@ -193,11 +187,15 @@ export interface PagesDirectoryTree {
 export function buildPagesDirectoryTree(
   projects: readonly Project[],
   pages: readonly Page[],
-  options?: BuildPagesDirectoryTreeOptions,
+  options: BuildPagesDirectoryTreeOptions = {},
 ): PagesDirectoryTree {
-  const searchQuery = options?.searchQuery ?? "";
-  const sort = options?.sort ?? DEFAULT_PAGE_SORT;
-  const filters = options?.filters ?? DEFAULT_PAGE_LIST_FILTERS;
+  const {
+    openOverrides,
+    searchQuery = "",
+    sort = DEFAULT_PAGE_SORT,
+    filters = DEFAULT_PAGE_LIST_FILTERS,
+    ...filterOptions
+  } = options;
   const isFiltering =
     searchQuery.trim().length > 0 || hasActivePageFilters(filters);
 
@@ -216,19 +214,15 @@ export function buildPagesDirectoryTree(
   }
 
   const folders: PagesDirectoryFolder[] = [];
-  let totalMatchingPages = 0;
 
   for (const project of sortedProjects) {
     const projectPages = pagesByProject.get(project.id) ?? [];
     const matchingPages = filterAndSortPages(projectPages, {
       tab: "all",
+      ...filterOptions,
       searchQuery,
-      contentTextByPageId: options?.contentTextByPageId,
       sort,
       filters,
-      untitledLabel: options?.untitledLabel,
-      locale: options?.locale,
-      now: options?.now,
     });
 
     if (isFiltering && matchingPages.length === 0) {
@@ -237,7 +231,7 @@ export function buildPagesDirectoryTree(
 
     const isOpen = isFiltering
       ? true
-      : (options?.openOverrides?.get(project.id) ?? matchingPages.length > 0);
+      : (openOverrides?.get(project.id) ?? matchingPages.length > 0);
 
     folders.push({
       project,
@@ -245,12 +239,10 @@ export function buildPagesDirectoryTree(
       pageCount: matchingPages.length,
       isOpen,
     });
-    totalMatchingPages += matchingPages.length;
   }
 
   return {
     folders,
     isFiltering,
-    totalMatchingPages,
   };
 }
