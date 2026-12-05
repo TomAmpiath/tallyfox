@@ -2,7 +2,7 @@ import { createId } from "@paralleldrive/cuid2";
 import type { JSONContent } from "@tiptap/core";
 import Dexie from "dexie";
 import type { NanoboardDB } from "./db";
-import type { Page, PageAsset, PageContent, PageLogo } from "./schema";
+import type { Page, PageAsset, PageContent, PageLogo, Project } from "./schema";
 import {
   createEmptyPageContent,
   extractAssetIds,
@@ -20,6 +20,11 @@ export interface CreatePageInput {
 export interface PageWithContent {
   page: Page;
   content: PageContent;
+}
+
+export interface PagesDirectoryData {
+  projects: Project[];
+  pages: Page[];
 }
 
 /**
@@ -84,6 +89,29 @@ export function listProjectPages(
 }
 
 /**
+ * Lists all projects ordered by sidebar `position` alongside every active
+ * (`archivedAt` absent) page metadata row belonging to an existing project.
+ * Reads only `projects` and `pages` — never `pageContents` or `pageAssets`.
+ */
+export async function listPagesDirectory(
+  database: NanoboardDB,
+): Promise<PagesDirectoryData> {
+  return database.transaction(
+    "r",
+    [database.projects, database.pages],
+    async () => {
+      const projects = await database.projects.orderBy("position").toArray();
+      const projectIds = new Set(projects.map((project) => project.id));
+      const allPages = await database.pages.toArray();
+      const pages = allPages.filter(
+        (page) => !isPageArchived(page) && projectIds.has(page.projectId),
+      );
+      return { projects, pages };
+    },
+  );
+}
+
+/**
  * Scans `pageContents` for a project to build a lightweight `pageId -> contentText`
  * map for body search. Called only on demand when the list view's search query
  * is non-empty so idle list views never read document bodies.
@@ -99,6 +127,22 @@ export async function listProjectPageContentTexts(
     .each((row) => {
       texts.set(row.pageId, row.contentText);
     });
+  return texts;
+}
+
+/**
+ * Scans `pageContents` across all projects to build a lightweight
+ * `pageId -> contentText` map for cross-project body search on `/pages`.
+ * Called only on demand while a non-empty search query is entered so idle
+ * visits never read or structured-clone document ASTs.
+ */
+export async function listAllPageContentTexts(
+  database: NanoboardDB,
+): Promise<Map<string, string>> {
+  const texts = new Map<string, string>();
+  await database.pageContents.each((row) => {
+    texts.set(row.pageId, row.contentText);
+  });
   return texts;
 }
 

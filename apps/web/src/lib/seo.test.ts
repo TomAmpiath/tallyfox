@@ -175,3 +175,48 @@ describe("projectPageDetailMeta & projectPageDetailRouteHead", () => {
     expect(head({}).meta[0]).toEqual({ title: "Nanoboard" });
   });
 });
+
+describe("global pages directory SEO metadata", () => {
+  beforeAll(async () => {
+    await initI18n("en-US");
+  });
+
+  afterAll(async () => {
+    await i18n.changeLanguage("en-US");
+  });
+
+  it("provides localized title and description in en-US and fr-FR", async () => {
+    expect(
+      pageMeta(
+        i18n.t("seo:pagesDirectoryTitle"),
+        i18n.t("seo:pagesDirectoryDescription"),
+      ),
+    ).toEqual({
+      meta: [
+        { title: "Pages · Nanoboard" },
+        {
+          name: "description",
+          content:
+            "Every project's pages in one directory — browse, search, and open docs locally.",
+        },
+      ],
+    });
+
+    await i18n.changeLanguage("fr-FR");
+    expect(
+      pageMeta(
+        i18n.t("seo:pagesDirectoryTitle"),
+        i18n.t("seo:pagesDirectoryDescription"),
+      ),
+    ).toEqual({
+      meta: [
+        { title: "Pages · Nanoboard" },
+        {
+          name: "description",
+          content:
+            "Toutes les pages de vos projets dans un seul répertoire — parcourez, recherchez et ouvrez vos documents en local.",
+        },
+      ],
+    });
+  });
+});

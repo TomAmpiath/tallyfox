@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { House, SplinePointer } from "lucide-react";
+import { FileText, House, SplinePointer } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -72,6 +72,13 @@ export function NavMain() {
               onClick={() => navigate({ to: "/whiteboard" })}
               icon={<SplinePointer aria-hidden="true" />}
               label={t("whiteboard")}
+            />
+            <NavButton
+              tooltip={t("pages")}
+              isActive={pathname === "/pages"}
+              onClick={() => navigate({ to: "/pages" })}
+              icon={<FileText aria-hidden="true" />}
+              label={t("pages")}
             />
           </SidebarMenuItem>
         </SidebarMenu>
