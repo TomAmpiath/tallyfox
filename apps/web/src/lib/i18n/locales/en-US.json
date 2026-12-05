@@ -396,13 +396,26 @@
       "headerTitle": "Pages",
       "treeAriaLabel": "Pages directory",
       "openProjectPages": "Open {{project}} pages",
+      "createPageInProject": "New page in {{project}}",
       "pageCount_one": "{{count}} page",
       "pageCount_other": "{{count}} pages",
       "emptyFolder": "No pages yet",
       "favoriteIndicator": "Favorite",
       "emptyProjectsTitle": "No projects yet.",
       "emptyProjectsDescription": "Pages live inside projects. Create a project from the sidebar to get started.",
-      "backToHome": "Back to Home"
+      "backToHome": "Back to Home",
+      "createDialog": {
+        "title": "New page",
+        "description": "Create a page inside a project.",
+        "titleLabel": "Page title",
+        "titlePlaceholder": "Untitled",
+        "projectLabel": "Project",
+        "projectPlaceholder": "Select a project",
+        "cancel": "Cancel",
+        "submit": "Create page",
+        "creating": "Creating...",
+        "created": "Page created"
+      }
     },
     "list": {
       "addPage": "Add page",
