@@ -984,7 +984,8 @@
     },
     "subtasks": {
       "title": "Subtasks",
-      "progressLabel": "{{done}} of {{total}} subtasks done",
+      "progressLabel_one": "{{done}} of {{count}} subtask done",
+      "progressLabel_other": "{{done}} of {{count}} subtasks done",
       "addNew": "Add subtask",
       "addExisting": "Add existing",
       "quickAddPlaceholder": "Subtask title (Enter to add, Esc to close)",

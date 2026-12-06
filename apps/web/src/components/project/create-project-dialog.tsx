@@ -17,12 +17,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 import { db } from "@/lib/db/db";
 import { createProject } from "@/lib/db/projects";
 import { i18n } from "@/lib/i18n";
 import { suggestProjectKey } from "@/lib/task-key";
 import { toast } from "@/lib/toast";
+import { ParentCompletionToggle } from "./parent-completion-toggle";
 import ProjectIconPicker from "./project-icon-picker";
 
 export default function CreateProjectDialog({
@@ -156,24 +156,13 @@ export default function CreateProjectDialog({
               </div>
             </div>
 
-            <div className="flex items-start justify-between gap-3 rounded-xl border border-border bg-muted/50 p-3">
-              <div className="space-y-0.5">
-                <label
-                  htmlFor="create-project-block-parent"
-                  className="block cursor-pointer text-sm font-medium text-foreground"
-                >
-                  {t("create.blockParentCompletionLabel")}
-                </label>
-                <p className="text-xs text-muted-foreground">
-                  {t("create.blockParentCompletionHint")}
-                </p>
-              </div>
-              <Switch
-                id="create-project-block-parent"
-                checked={blockParentCompletion}
-                onCheckedChange={setBlockParentCompletion}
-              />
-            </div>
+            <ParentCompletionToggle
+              id="create-project-block-parent"
+              label={t("create.blockParentCompletionLabel")}
+              hint={t("create.blockParentCompletionHint")}
+              checked={blockParentCompletion}
+              onCheckedChange={setBlockParentCompletion}
+            />
           </div>
 
           <DialogFooter>

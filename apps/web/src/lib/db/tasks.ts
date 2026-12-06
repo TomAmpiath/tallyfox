@@ -139,35 +139,6 @@ export async function getSubtaskProgress(
   return { total, done, remaining: total - done };
 }
 
-/**
- * Per-parent subtask rollup map for a project in a single pass over project
- * tasks (including archived) and columns. Includes only parents with `total > 0`.
- */
-export async function getProjectSubtaskStats(
-  database: NanoboardDB,
-  projectId: string,
-): Promise<Map<string, SubtaskProgress>> {
-  const [finalColumnIds, tasks] = await Promise.all([
-    getFinalColumnIds(database, projectId),
-    database.tasks.where("projectId").equals(projectId).toArray(),
-  ]);
-  const stats = new Map<string, SubtaskProgress>();
-  for (const task of tasks) {
-    if (task.parentId === undefined) continue;
-    let entry = stats.get(task.parentId);
-    if (!entry) {
-      entry = { total: 0, done: 0, remaining: 0 };
-      stats.set(task.parentId, entry);
-    }
-    entry.total += 1;
-    if (finalColumnIds.has(task.columnId)) {
-      entry.done += 1;
-    }
-    entry.remaining = entry.total - entry.done;
-  }
-  return stats;
-}
-
 export interface ParentTaskSummary {
   id: string;
   number: number;
@@ -175,41 +146,84 @@ export interface ParentTaskSummary {
   archived: boolean;
 }
 
+export interface ProjectTaskHierarchy {
+  subtaskStats: Map<string, SubtaskProgress>;
+  parentSummaries: Map<string, ParentTaskSummary>;
+}
+
 /**
- * Single-pass lookup map covering every task referenced as `parentId` in the
- * project (including archived parents), used by work-surface subtask badges.
+ * Single-read, single-pass computation of per-parent subtask rollup stats
+ * and referenced-parent summaries (including archived rows) for a project.
+ */
+export async function getProjectTaskHierarchy(
+  database: NanoboardDB,
+  projectId: string,
+): Promise<ProjectTaskHierarchy> {
+  const [finalColumnIds, tasks] = await Promise.all([
+    getFinalColumnIds(database, projectId),
+    database.tasks.where("projectId").equals(projectId).toArray(),
+  ]);
+  const tasksById = new Map<string, Task>();
+  const subtaskStats = new Map<string, SubtaskProgress>();
+  for (const task of tasks) {
+    tasksById.set(task.id, task);
+    if (task.parentId === undefined) continue;
+    let entry = subtaskStats.get(task.parentId);
+    if (!entry) {
+      entry = { total: 0, done: 0, remaining: 0 };
+      subtaskStats.set(task.parentId, entry);
+    }
+    entry.total += 1;
+    if (finalColumnIds.has(task.columnId)) {
+      entry.done += 1;
+    }
+    entry.remaining = entry.total - entry.done;
+  }
+  const parentSummaries = new Map<string, ParentTaskSummary>();
+  for (const parentId of subtaskStats.keys()) {
+    const parent = tasksById.get(parentId);
+    if (!parent) continue;
+    parentSummaries.set(parentId, {
+      id: parent.id,
+      number: parent.number,
+      title: parent.title,
+      archived: isTaskArchived(parent),
+    });
+  }
+  return { subtaskStats, parentSummaries };
+}
+
+/**
+ * Per-parent subtask rollup map for a project (including archived subtasks).
+ * Includes only parents with `total > 0`.
+ */
+export async function getProjectSubtaskStats(
+  database: NanoboardDB,
+  projectId: string,
+): Promise<Map<string, SubtaskProgress>> {
+  const { subtaskStats } = await getProjectTaskHierarchy(database, projectId);
+  return subtaskStats;
+}
+
+/**
+ * Lookup map covering every task referenced as `parentId` in the project
+ * (including archived parents), used by work-surface subtask badges.
  */
 export async function getProjectParentSummaries(
   database: NanoboardDB,
   projectId: string,
 ): Promise<Map<string, ParentTaskSummary>> {
-  const tasks = await database.tasks
-    .where("projectId")
-    .equals(projectId)
-    .toArray();
-  const referencedParentIds = new Set<string>();
-  for (const task of tasks) {
-    if (task.parentId !== undefined) {
-      referencedParentIds.add(task.parentId);
-    }
-  }
-  const summaries = new Map<string, ParentTaskSummary>();
-  if (referencedParentIds.size === 0) return summaries;
-  for (const task of tasks) {
-    if (!referencedParentIds.has(task.id)) continue;
-    summaries.set(task.id, {
-      id: task.id,
-      number: task.number,
-      title: task.title,
-      archived: isTaskArchived(task),
-    });
-  }
-  return summaries;
+  const { parentSummaries } = await getProjectTaskHierarchy(
+    database,
+    projectId,
+  );
+  return parentSummaries;
 }
 
 /**
  * Active top-level tasks in `projectId` eligible to become parent of `taskId`,
  * ordered by sequential `number` ascending (existing parents remain eligible).
+ * Returns `[]` immediately if `taskId` is archived or already has subtasks.
  */
 export async function getEligibleParentCandidates(
   database: NanoboardDB,
@@ -220,6 +234,13 @@ export async function getEligibleParentCandidates(
     .where("projectId")
     .equals(projectId)
     .toArray();
+  const target = tasks.find((task) => task.id === taskId);
+  if (target && isTaskArchived(target)) {
+    return [];
+  }
+  if (tasks.some((task) => task.parentId === taskId)) {
+    return [];
+  }
   return tasks
     .filter(
       (task) =>
@@ -783,6 +804,7 @@ async function assertParentCompletionAllowed(
   projectId: string,
   transitions: { task: Task; destinationColumn: Column }[],
   columnsById: Map<string, Column>,
+  pendingColumnByTaskId?: ReadonlyMap<string, string>,
 ): Promise<void> {
   const project = await database.projects.get(projectId);
   if (!project?.blockParentCompletion) return;
@@ -795,9 +817,11 @@ async function assertParentCompletionAllowed(
       .where("parentId")
       .equals(task.id)
       .toArray();
-    const remaining = subtasks.filter(
-      (subtask) => !columnsById.get(subtask.columnId)?.isFinal,
-    ).length;
+    const remaining = subtasks.filter((subtask) => {
+      const effectiveColumnId =
+        pendingColumnByTaskId?.get(subtask.id) ?? subtask.columnId;
+      return !columnsById.get(effectiveColumnId)?.isFinal;
+    }).length;
     if (remaining > 0) {
       throw new ParentCompletionBlockedError(remaining);
     }
@@ -954,12 +978,14 @@ export async function reorderTasks(
       const columnsById = new Map(columns.map((column) => [column.id, column]));
       const taskById = new Map(existing.map((task) => [task.id, task]));
       const transitions: { task: Task; destinationColumn: Column }[] = [];
+      const pendingColumnByTaskId = new Map<string, string>();
       for (const item of items) {
         if (item.status === undefined) continue;
         const task = taskById.get(item.id);
         const destinationColumn = columnBySlug.get(item.status);
         if (task && destinationColumn) {
           transitions.push({ task, destinationColumn });
+          pendingColumnByTaskId.set(item.id, destinationColumn.id);
         }
       }
       await assertParentCompletionAllowed(
@@ -967,6 +993,7 @@ export async function reorderTasks(
         projectId,
         transitions,
         columnsById,
+        pendingColumnByTaskId,
       );
 
       for (const item of items) {
@@ -994,9 +1021,10 @@ export async function reorderTasks(
 
 /**
  * Same-column copy with optional validated rename. Copies
- * description/priority/startDate/dueDate (and valid top-level same-project
- * `parentId` when duplicating a subtask, never cloning subtasks of a parent);
- * mints fresh id, number, position, and timestamps. Throws on missing source.
+ * description/priority/startDate/dueDate (and valid active top-level
+ * same-project `parentId` when duplicating a subtask, never cloning subtasks of
+ * a parent); mints fresh id, number, position, and timestamps. Throws on missing
+ * source.
  */
 export async function duplicateTask(
   database: NanoboardDB,
@@ -1032,7 +1060,8 @@ export async function duplicateTask(
         if (
           parent &&
           parent.projectId === source.projectId &&
-          parent.parentId === undefined
+          parent.parentId === undefined &&
+          !isTaskArchived(parent)
         ) {
           parentId = parent.id;
         }

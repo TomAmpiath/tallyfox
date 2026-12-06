@@ -8,8 +8,7 @@ import { getProjectTaskLabels } from "@/lib/db/labels";
 import { getProject } from "@/lib/db/projects";
 import {
   getProjectColumns,
-  getProjectParentSummaries,
-  getProjectSubtaskStats,
+  getProjectTaskHierarchy,
   getProjectTasks,
 } from "@/lib/db/tasks";
 import { projectRouteHead } from "@/lib/seo";
@@ -79,12 +78,8 @@ function RouteComponent() {
     () => getProjectTaskLabels(db, projectId),
     [projectId],
   );
-  const subtaskStatsByParent = useLiveQuery(
-    () => getProjectSubtaskStats(db, projectId),
-    [projectId],
-  );
-  const parentSummaries = useLiveQuery(
-    () => getProjectParentSummaries(db, projectId),
+  const hierarchy = useLiveQuery(
+    () => getProjectTaskHierarchy(db, projectId),
     [projectId],
   );
 
@@ -109,8 +104,7 @@ function RouteComponent() {
     tasks === undefined ||
     labelsByTask === undefined ||
     project === undefined ||
-    subtaskStatsByParent === undefined ||
-    parentSummaries === undefined
+    hierarchy === undefined
   ) {
     return (
       <ProjectLayout projectId={projectId} activeView="board">
@@ -134,8 +128,8 @@ function RouteComponent() {
         columns={columns}
         tasks={tasks}
         labelsByTask={labelsByTask}
-        subtaskStatsByParent={subtaskStatsByParent}
-        parentSummaries={parentSummaries}
+        subtaskStatsByParent={hierarchy.subtaskStats}
+        parentSummaries={hierarchy.parentSummaries}
         onOpenTask={openTask}
       />
       <TaskDrawer

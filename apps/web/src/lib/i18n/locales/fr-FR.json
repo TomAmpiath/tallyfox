@@ -984,7 +984,8 @@
     },
     "subtasks": {
       "title": "Sous-tâches",
-      "progressLabel": "{{done}} sur {{total}} sous-tâches terminées",
+      "progressLabel_one": "{{done}} sur {{count}} sous-tâche terminée",
+      "progressLabel_other": "{{done}} sur {{count}} sous-tâches terminées",
       "addNew": "Ajouter une sous-tâche",
       "addExisting": "Lier existante",
       "quickAddPlaceholder": "Titre de la sous-tâche (Entrée pour ajouter, Échap pour fermer)",

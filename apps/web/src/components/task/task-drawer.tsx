@@ -442,6 +442,7 @@ export default function TaskDrawer({
         )}
         {currentTaskId && (
           <TaskDeleteDialog
+            key={currentTaskId}
             open={deleteOpen}
             onOpenChange={setDeleteOpen}
             taskId={currentTaskId}

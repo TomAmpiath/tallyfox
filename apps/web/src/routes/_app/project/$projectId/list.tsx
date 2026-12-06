@@ -25,8 +25,7 @@ import { getProjectTaskLabels } from "@/lib/db/labels";
 import { getProject } from "@/lib/db/projects";
 import {
   getProjectColumns,
-  getProjectParentSummaries,
-  getProjectSubtaskStats,
+  getProjectTaskHierarchy,
   getProjectTasks,
   type SubtaskProgress,
 } from "@/lib/db/tasks";
@@ -37,7 +36,7 @@ import { resolveLabelColor } from "@/lib/label-color";
 import { getPriorityIcon } from "@/lib/priority";
 import { getChecklistStats } from "@/lib/task-checklist";
 import { formatMediumDate } from "@/lib/format";
-import { taskKey } from "@/lib/task-key";
+import { resolveParentKey, taskKey } from "@/lib/task-key";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/project/$projectId/list")({
@@ -235,12 +234,8 @@ function RouteComponent() {
     () => getProjectTaskLabels(db, projectId),
     [projectId],
   );
-  const subtaskStatsByParent = useLiveQuery(
-    () => getProjectSubtaskStats(db, projectId),
-    [projectId],
-  );
-  const parentSummaries = useLiveQuery(
-    () => getProjectParentSummaries(db, projectId),
+  const hierarchy = useLiveQuery(
+    () => getProjectTaskHierarchy(db, projectId),
     [projectId],
   );
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
@@ -267,8 +262,7 @@ function RouteComponent() {
     project === undefined ||
     columns === undefined ||
     labelsByTask === undefined ||
-    subtaskStatsByParent === undefined ||
-    parentSummaries === undefined
+    hierarchy === undefined
   ) {
     return (
       <ProjectLayout projectId={projectId} activeView="list">
@@ -336,26 +330,22 @@ function RouteComponent() {
                 {isExpanded &&
                   (columnTasks.length > 0 ? (
                     <div className="bg-card">
-                      {columnTasks.map((task) => {
-                        const parentSummary = task.parentId
-                          ? parentSummaries.get(task.parentId)
-                          : undefined;
-                        const parentKey = parentSummary
-                          ? taskKey(project.slug, parentSummary.number)
-                          : undefined;
-                        return (
-                          <TaskRow
-                            key={task.id}
-                            task={task}
-                            projectSlug={project.slug}
-                            labels={labelsByTask.get(task.id) ?? []}
-                            isFinal={column.isFinal}
-                            parentKey={parentKey || undefined}
-                            subtaskProgress={subtaskStatsByParent.get(task.id)}
-                            onOpen={openTask}
-                          />
-                        );
-                      })}
+                      {columnTasks.map((task) => (
+                        <TaskRow
+                          key={task.id}
+                          task={task}
+                          projectSlug={project.slug}
+                          labels={labelsByTask.get(task.id) ?? []}
+                          isFinal={column.isFinal}
+                          parentKey={resolveParentKey(
+                            task.parentId,
+                            hierarchy.parentSummaries,
+                            project.slug,
+                          )}
+                          subtaskProgress={hierarchy.subtaskStats.get(task.id)}
+                          onOpen={openTask}
+                        />
+                      ))}
                     </div>
                   ) : (
                     <div className="px-4 py-6 text-center text-xs text-muted-foreground">
