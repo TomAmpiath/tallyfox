@@ -163,6 +163,28 @@ describe("createBackupDocument", () => {
     await db.close();
   });
 
+  it("carries parentId on subtasks and blockParentCompletion on projects verbatim", async () => {
+    const db = createTestDb();
+    const contents = buildTestContents();
+    contents.projects[0] = {
+      ...contents.projects[0]!,
+      blockParentCompletion: true,
+    };
+    contents.tasks[1] = {
+      ...contents.tasks[1]!,
+      parentId: contents.tasks[0]!.id,
+    };
+    await seedTestDb(db, contents);
+
+    const document = await createBackupDocument(db);
+
+    expect(document.tables.projects[0]?.blockParentCompletion).toBe(true);
+    expect("parentId" in document.tables.tasks[0]!).toBe(false);
+    expect(document.tables.tasks[1]?.parentId).toBe(contents.tasks[0]!.id);
+
+    await db.close();
+  });
+
   it("serializes minified — one line, no formatting whitespace, lossless", async () => {
     const db = createTestDb();
     const contents = buildTestContents();

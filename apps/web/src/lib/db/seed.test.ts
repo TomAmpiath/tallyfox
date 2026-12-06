@@ -7,6 +7,12 @@ import { suggestProjectKey } from "../task-key";
 import { DEFAULT_COLUMNS } from "./schema";
 import { buildSeedRows, resetToSeed } from "./seed";
 import {
+  getEligibleParentCandidates,
+  getEligibleSubtaskCandidates,
+  getSubtaskProgress,
+  getTaskSubtasks,
+} from "./tasks";
+import {
   createMemoryStorage,
   createTestDb,
   makePage,
@@ -40,7 +46,7 @@ describe("demo seed rows", () => {
 
     expect(rows.projects).toHaveLength(2);
     expect(rows.columns).toHaveLength(10);
-    expect(rows.tasks).toHaveLength(9);
+    expect(rows.tasks).toHaveLength(12);
     expect(rows.labels).toHaveLength(7);
     expect(rows.taskLabels).toHaveLength(6);
     expect(rows.pages).toHaveLength(2);
@@ -48,7 +54,9 @@ describe("demo seed rows", () => {
 
     const projectIds = new Set(rows.projects.map((p) => p.id));
     const columnIds = new Set(rows.columns.map((c) => c.id));
+    const columnById = new Map(rows.columns.map((c) => [c.id, c]));
     const taskIds = new Set(rows.tasks.map((t) => t.id));
+    const taskById = new Map(rows.tasks.map((t) => [t.id, t]));
     const labelIds = new Set(rows.labels.map((l) => l.id));
     const pageById = new Map(rows.pages.map((p) => [p.id, p]));
 
@@ -58,6 +66,9 @@ describe("demo seed rows", () => {
     for (const task of rows.tasks) {
       expect(projectIds.has(task.projectId)).toBe(true);
       expect(columnIds.has(task.columnId)).toBe(true);
+      const column = columnById.get(task.columnId)!;
+      expect(column.projectId).toBe(task.projectId);
+      expect(task.status).toBe(column.slug);
     }
     for (const label of rows.labels) {
       expect(projectIds.has(label.projectId)).toBe(true);
@@ -66,6 +77,35 @@ describe("demo seed rows", () => {
       expect(taskIds.has(join.taskId)).toBe(true);
       expect(labelIds.has(join.labelId)).toBe(true);
     }
+
+    // Seeded parent-child subtask invariants: every subtask links to a
+    // top-level, non-archived, same-project parent, and at least one parent
+    // has multiple subtasks spanning completed and active columns.
+    const subtasksByParent = new Map<string, typeof rows.tasks>();
+    for (const task of rows.tasks) {
+      if (task.parentId === undefined) {
+        expect("parentId" in task).toBe(false);
+        continue;
+      }
+      expect(task.parentId).not.toBe(task.id);
+      const parent = taskById.get(task.parentId);
+      expect(parent).toBeDefined();
+      expect(parent!.projectId).toBe(task.projectId);
+      expect(parent!.parentId).toBeUndefined();
+      expect("parentId" in parent!).toBe(false);
+      expect(parent!.archivedAt).toBeUndefined();
+
+      const group = subtasksByParent.get(task.parentId) ?? [];
+      group.push(task);
+      subtasksByParent.set(task.parentId, group);
+    }
+    const mixedParent = Array.from(subtasksByParent.values()).find(
+      (children) =>
+        children.length >= 2 &&
+        children.some((child) => columnById.get(child.columnId)?.isFinal) &&
+        children.some((child) => !columnById.get(child.columnId)?.isFinal),
+    );
+    expect(mixedParent).toBeDefined();
 
     // Exactly 1 active, unlocked sample page per demo project.
     for (const project of rows.projects) {
@@ -264,6 +304,55 @@ describe("demo seed rows", () => {
     expect(
       (await db.whiteboards.where("projectId").equals("project-1").first())?.id,
     ).not.toBe("wb-stale");
+
+    await db.close();
+  });
+
+  it("seeded database satisfies subtask data-layer queries and candidate eligibility", async () => {
+    const db = createTestDb();
+    await resetToSeed(db);
+
+    const allTasks = await db.tasks.toArray();
+    const subtasks = allTasks.filter((task) => task.parentId !== undefined);
+    expect(subtasks.length).toBeGreaterThanOrEqual(2);
+
+    const parentId = subtasks[0]!.parentId!;
+    const parent = await db.tasks.get(parentId);
+    expect(parent).toBeDefined();
+
+    const orderedSubtasks = await getTaskSubtasks(db, parentId);
+    expect(orderedSubtasks.length).toBeGreaterThanOrEqual(2);
+    expect(orderedSubtasks.map((task) => task.number)).toEqual(
+      [...orderedSubtasks.map((task) => task.number)].sort((a, b) => a - b),
+    );
+
+    const progress = await getSubtaskProgress(db, parentId);
+    expect(progress.total).toBe(orderedSubtasks.length);
+    expect(progress.done).toBeGreaterThanOrEqual(1);
+    expect(progress.remaining).toBeGreaterThanOrEqual(1);
+    expect(progress.done + progress.remaining).toBe(progress.total);
+
+    const subtaskCandidates = await getEligibleSubtaskCandidates(
+      db,
+      parent!.projectId,
+      parentId,
+    );
+    const subtaskCandidateIds = new Set(
+      subtaskCandidates.map((candidate) => candidate.id),
+    );
+    expect(subtaskCandidateIds.has(parentId)).toBe(false);
+    for (const child of orderedSubtasks) {
+      expect(subtaskCandidateIds.has(child.id)).toBe(false);
+    }
+
+    const parentCandidates = await getEligibleParentCandidates(
+      db,
+      parent!.projectId,
+      orderedSubtasks[0]!.id,
+    );
+    for (const candidate of parentCandidates) {
+      expect(candidate.parentId).toBeUndefined();
+    }
 
     await db.close();
   });
