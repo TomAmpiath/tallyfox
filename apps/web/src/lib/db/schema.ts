@@ -72,6 +72,8 @@ export interface Task {
   columnId: string;
   /** Mirrors the parent column's slug; always written in sync with columnId. */
   status: ColumnSlug;
+  /** Optional same-project parent task id; absent means top-level / standalone. */
+  parentId?: string;
   title: string;
   description: string;
   position: number;

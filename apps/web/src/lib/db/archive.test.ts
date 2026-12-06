@@ -6,7 +6,12 @@ import {
   getArchivedProjectTasks,
   restoreTask,
 } from "./archive";
-import { countProjectTasks, getProjectTasks } from "./tasks";
+import {
+  countProjectTasks,
+  getProjectSubtaskStats,
+  getProjectTasks,
+  getSubtaskProgress,
+} from "./tasks";
 import { getProjectTaskLabels } from "./labels";
 import { getProjectStats, getProjectsStats } from "./projects";
 import { readProjectTransferSource } from "./transfer";
@@ -281,6 +286,61 @@ describe("archive data layer", () => {
         "task-4",
       ]);
       expect(source.labelsByTask.get("task-3")?.[0]?.id).toBe("label-docs");
+    });
+  });
+
+  describe("parent-child subtasks archive independence", () => {
+    it("preserves parentId across archive, restore, and sweep while active reads exclude archived subtasks and parent progress keeps counting them", async () => {
+      await db.tasks.update("task-3", { parentId: "task-1" });
+      await db.tasks.update("task-4", { parentId: "task-1" });
+
+      // Archiving one subtask leaves its active parent and sibling untouched.
+      await archiveTask(db, "task-3");
+      expect((await db.tasks.get("task-3"))?.parentId).toBe("task-1");
+      expect((await db.tasks.get("task-1"))?.archivedAt).toBeUndefined();
+      expect((await db.tasks.get("task-4"))?.archivedAt).toBeUndefined();
+
+      // Active reads exclude archived subtask; parent rollup keeps counting it.
+      const activeIds = (await getProjectTasks(db, "project-1")).map(
+        (task) => task.id,
+      );
+      expect(activeIds).not.toContain("task-3");
+      expect(activeIds).toContain("task-4");
+      expect(await countProjectTasks(db, "project-1")).toBe(3);
+      expect(await getSubtaskProgress(db, "task-1")).toEqual({
+        total: 2,
+        done: 2,
+        remaining: 0,
+      });
+
+      // Restoring preserves parentId verbatim.
+      await restoreTask(db, "task-3");
+      expect((await db.tasks.get("task-3"))?.archivedAt).toBeUndefined();
+      expect((await db.tasks.get("task-3"))?.parentId).toBe("task-1");
+
+      // Sweep archives final-column subtasks independently of their non-final parent.
+      const swept = await archiveCompletedTasks(db, "project-1");
+      expect(swept).toBe(2);
+      expect((await db.tasks.get("task-3"))?.parentId).toBe("task-1");
+      expect((await db.tasks.get("task-4"))?.parentId).toBe("task-1");
+      expect((await db.tasks.get("task-1"))?.archivedAt).toBeUndefined();
+
+      const subtaskStats = await getProjectSubtaskStats(db, "project-1");
+      expect(subtaskStats.get("task-1")).toEqual({
+        total: 2,
+        done: 2,
+        remaining: 0,
+      });
+    });
+
+    it("archiving a parent preserves active subtasks and their parentId links", async () => {
+      await db.tasks.update("task-1", { parentId: "task-3" });
+
+      await archiveTask(db, "task-3");
+
+      expect((await db.tasks.get("task-3"))?.archivedAt).toBeTypeOf("number");
+      expect((await db.tasks.get("task-1"))?.archivedAt).toBeUndefined();
+      expect((await db.tasks.get("task-1"))?.parentId).toBe("task-3");
     });
   });
 });

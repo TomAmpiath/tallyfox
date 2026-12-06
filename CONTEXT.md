@@ -23,6 +23,14 @@ here rather than to invent new language.
 - **Task** — a work item in a project. Has a per-project sequential
   **`number`** and a human **task key** (`taskKey()`, e.g. `WR-1`).
   `status` mirrors the slug of its parent column and is written in sync.
+- **Parent task** — a top-level **Task** (`parentId` absent) that has one or
+  more **subtasks**. Tracks `done/total` rollup progress across its subtasks
+  (final-column subtasks, active or archived, count as done) and cannot
+  become a subtask while it has subtasks.
+- **Subtask** — a full **Task** linked to a same-project **parent task** via
+  `parentId`. Carries its own task key, column, priority, dates, labels, and
+  resources, and appears on every work surface. Hierarchy is strictly
+  single-level (parent → subtask): a subtask cannot have subtasks of its own.
 - **Work surface** — any surface that shows tasks: board, list, calendar,
   timeline. "Removed from the board and every work surface" is the standard
   phrasing.
