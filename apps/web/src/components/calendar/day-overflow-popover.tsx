@@ -1,3 +1,4 @@
+import { CornerLeftUp, ListTree } from "lucide-react";
 import { type JSX, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -57,9 +58,40 @@ export default function DayOverflowPopover({
                 <span className="w-full truncate text-xs font-medium text-foreground">
                   {task.title}
                 </span>
-                {task.key && (
-                  <span className="truncate text-[10px] text-muted-foreground">
-                    {task.key}
+                {(task.key ||
+                  task.parentKey ||
+                  (task.subtaskProgress && task.subtaskProgress.total > 0)) && (
+                  <span className="flex w-full min-w-0 items-center gap-1.5 text-[10px] text-muted-foreground">
+                    {task.key && <span className="truncate">{task.key}</span>}
+                    {task.parentKey && (
+                      <span
+                        title={t("taskBarParentContext", {
+                          parentKey: task.parentKey,
+                        })}
+                        className="inline-flex shrink-0 items-center gap-0.5 font-mono"
+                      >
+                        <CornerLeftUp
+                          className="size-2.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        {task.parentKey}
+                      </span>
+                    )}
+                    {task.subtaskProgress && task.subtaskProgress.total > 0 && (
+                      <span
+                        title={t("taskBarSubtaskProgress", {
+                          done: task.subtaskProgress.done,
+                          count: task.subtaskProgress.total,
+                        })}
+                        className="inline-flex shrink-0 items-center gap-0.5 tabular-nums"
+                      >
+                        <ListTree
+                          className="size-2.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        {task.subtaskProgress.done}/{task.subtaskProgress.total}
+                      </span>
+                    )}
                   </span>
                 )}
                 <span className="w-full truncate text-[11px] text-muted-foreground">

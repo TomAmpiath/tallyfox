@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  countActiveBoardFilters,
   EMPTY_BOARD_FILTERS,
   normalizeBoardFilters,
+  toggleHideSubtasks,
   type BoardFilters,
 } from "./board-filter-model";
 import {
@@ -158,5 +160,52 @@ describe("syncBoardFiltersStorage", () => {
         storage,
       ),
     ).toEqual(active);
+  });
+
+  it("persists hideSubtasks, falls back to false for legacy entries, and removes key when cleared", () => {
+    const key = boardFiltersStorageKey("proj-1");
+    const legacyRaw = JSON.stringify({ priority: ["urgent"] });
+    const storage = createMemoryStorage({ [key]: legacyRaw });
+
+    const fromLegacy = readBoardFiltersStorage(
+      "proj-1",
+      normalizeBoardFilters,
+      EMPTY_BOARD_FILTERS,
+      storage,
+    );
+    expect(fromLegacy.hideSubtasks).toBe(false);
+    expect(fromLegacy.priority).toEqual(["urgent"]);
+
+    const hideOnly = toggleHideSubtasks(EMPTY_BOARD_FILTERS);
+    syncBoardFiltersStorage(
+      "proj-1",
+      hideOnly,
+      {
+        isEmpty: countActiveBoardFilters(hideOnly) === 0,
+        normalize: normalizeBoardFilters,
+      },
+      storage,
+    );
+
+    expect(
+      readBoardFiltersStorage(
+        "proj-1",
+        normalizeBoardFilters,
+        EMPTY_BOARD_FILTERS,
+        storage,
+      ),
+    ).toEqual(hideOnly);
+
+    const restored = toggleHideSubtasks(hideOnly);
+    syncBoardFiltersStorage(
+      "proj-1",
+      restored,
+      {
+        isEmpty: countActiveBoardFilters(restored) === 0,
+        normalize: normalizeBoardFilters,
+      },
+      storage,
+    );
+    expect(storage.entries.has(key)).toBe(false);
   });
 });
