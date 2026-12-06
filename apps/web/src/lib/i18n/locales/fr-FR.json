@@ -109,6 +109,11 @@
     "taskCount_one": "{{count}} tâche",
     "taskCount_other": "{{count}} tâches",
     "taskCountShown": "{{shown}} sur {{total}} affichées",
+    "card": {
+      "subtaskOf": "Sous-tâche de {{key}}",
+      "subtaskProgress_one": "{{done}} sous-tâche terminée sur {{count}}",
+      "subtaskProgress_other": "{{done}} sous-tâches terminées sur {{count}}"
+    },
     "column": {
       "archiveLabel_one": "Archiver {{count}} tâche terminée dans {{columnName}}",
       "archiveLabel_other": "Archiver {{count}} tâches terminées dans {{columnName}}",
@@ -117,8 +122,8 @@
       "noMatchingTasks": "Aucune tâche correspondante"
     },
     "filter": {
-      "trigger": "Filtrer par statut, priorité, étiquettes ou date d'échéance",
-      "triggerWithActive": "Filtrer par statut, priorité, étiquettes ou date d'échéance, {{count}} actif(s)",
+      "trigger": "Filtrer par statut, priorité, étiquettes, date d'échéance ou sous-tâches",
+      "triggerWithActive": "Filtrer par statut, priorité, étiquettes, date d'échéance ou sous-tâches, {{count}} actif(s)",
       "tooltip": "Filtrer",
       "backToFilters": "Retour aux filtres",
       "matchOperator": "Opérateur de correspondance",
@@ -132,7 +137,8 @@
       "dueDate": "Date d'échéance",
       "dueThisWeek": "Due cette semaine",
       "dueNextWeek": "Due la semaine prochaine",
-      "noDueDate": "Sans date d'échéance"
+      "noDueDate": "Sans date d'échéance",
+      "hideSubtasks": "Masquer les sous-tâches"
     },
     "activeFilters": {
       "label": "Filtres actifs",
@@ -140,6 +146,8 @@
       "clearSearchFor": "Effacer la recherche pour {{query}}",
       "not": "pas",
       "removeFilter": "Retirer le filtre {{label}} {{subject}}",
+      "hideSubtasks": "Masquer les sous-tâches",
+      "removeHideSubtasks": "Retirer le filtre masquer les sous-tâches",
       "clearAll": "Tout effacer"
     },
     "moveTaskFailed": "Échec du déplacement de la tâche",
@@ -150,6 +158,9 @@
     "priority": "Priorité : {{priority}}",
     "addTaskToColumn": "Ajouter une tâche à {{columnName}}",
     "noTasks": "Aucune tâche",
+    "subtaskOf": "Sous-tâche de {{key}}",
+    "subtaskProgress_one": "{{done}} sous-tâche terminée sur {{count}}",
+    "subtaskProgress_other": "{{done}} sous-tâches terminées sur {{count}}",
     "moreLabels_one": "+{{count}}",
     "moreLabels_other": "+{{count}}"
   },
@@ -161,6 +172,9 @@
     "tasksOnDay": "Tâches le {{date}}",
     "taskBarTitle": "{{label}} · {{range}}",
     "taskBarLabel": "{{label}}, {{range}}",
+    "taskBarParentContext": "sous-tâche de {{parentKey}}",
+    "taskBarSubtaskProgress_one": "{{done}}/{{count}} sous-tâche",
+    "taskBarSubtaskProgress_other": "{{done}}/{{count}} sous-tâches",
     "overflowMore_one": "+{{count}} autre",
     "overflowMore_other": "+{{count}} autres"
   },
@@ -227,6 +241,9 @@
     "today": "Aujourd'hui",
     "task": "Tâche",
     "taskBarLabel": "{{label}}, {{range}}",
+    "subtaskOf": "Sous-tâche de {{parentKey}}",
+    "subtaskProgress_one": "{{done}}/{{count}} sous-tâche terminée",
+    "subtaskProgress_other": "{{done}}/{{count}} sous-tâches terminées",
     "scrollToTask": "Aller à {{label}} ({{range}})",
     "undatedNote_one": "{{count}} tâche sans dates n'apparaît pas dans la chronologie.",
     "undatedNote_other": "{{count}} tâches sans dates n'apparaissent pas dans la chronologie.",

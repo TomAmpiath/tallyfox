@@ -6,7 +6,12 @@ import TaskDrawer from "@/components/task/task-drawer";
 import { db } from "@/lib/db/db";
 import { getProjectTaskLabels } from "@/lib/db/labels";
 import { getProject } from "@/lib/db/projects";
-import { getProjectColumns, getProjectTasks } from "@/lib/db/tasks";
+import {
+  getProjectColumns,
+  getProjectParentSummaries,
+  getProjectSubtaskStats,
+  getProjectTasks,
+} from "@/lib/db/tasks";
 import { projectRouteHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/_app/project/$projectId/board")({
@@ -74,6 +79,14 @@ function RouteComponent() {
     () => getProjectTaskLabels(db, projectId),
     [projectId],
   );
+  const subtaskStatsByParent = useLiveQuery(
+    () => getProjectSubtaskStats(db, projectId),
+    [projectId],
+  );
+  const parentSummaries = useLiveQuery(
+    () => getProjectParentSummaries(db, projectId),
+    [projectId],
+  );
 
   function openTask(taskId: string) {
     void navigate({
@@ -95,7 +108,9 @@ function RouteComponent() {
     columns === undefined ||
     tasks === undefined ||
     labelsByTask === undefined ||
-    project === undefined
+    project === undefined ||
+    subtaskStatsByParent === undefined ||
+    parentSummaries === undefined
   ) {
     return (
       <ProjectLayout projectId={projectId} activeView="board">
@@ -119,6 +134,8 @@ function RouteComponent() {
         columns={columns}
         tasks={tasks}
         labelsByTask={labelsByTask}
+        subtaskStatsByParent={subtaskStatsByParent}
+        parentSummaries={parentSummaries}
         onOpenTask={openTask}
       />
       <TaskDrawer

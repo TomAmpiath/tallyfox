@@ -1,5 +1,7 @@
+import { CornerLeftUp, ListTree } from "lucide-react";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
+import type { SubtaskProgress } from "@/lib/db/tasks";
 import { cn } from "@/lib/utils";
 import { formatDayRange } from "@/lib/due-date-status";
 import type { PackableTask, WeekSegment } from "./month-grid-model";
@@ -9,6 +11,8 @@ export type CalendarTask = PackableTask & {
   status: string;
   /** Ticket key (`SLUG-12`); empty until the route resolves the project. */
   key: string;
+  parentKey?: string;
+  subtaskProgress?: SubtaskProgress;
 };
 
 const STATUS_CLASSES: Record<string, string> = {
@@ -51,6 +55,17 @@ export default function CalendarTaskBar({
 
   const range = formatDayRange(task.scheduleStart, task.scheduleEnd);
   const prefix = task.key ? `${task.key} · ${task.title}` : task.title;
+  const hasSubtasks =
+    task.subtaskProgress !== undefined && task.subtaskProgress.total > 0;
+  const hierarchyNote = task.parentKey
+    ? t("taskBarParentContext", { parentKey: task.parentKey })
+    : hasSubtasks
+      ? t("taskBarSubtaskProgress", {
+          done: task.subtaskProgress!.done,
+          count: task.subtaskProgress!.total,
+        })
+      : null;
+  const label = hierarchyNote ? `${prefix} (${hierarchyNote})` : prefix;
 
   return (
     <button
@@ -60,12 +75,12 @@ export default function CalendarTaskBar({
         // Row 1 holds the date numbers, so lanes start at row 2.
         gridRow: lane + 2,
       }}
-      title={t("taskBarTitle", { label: prefix, range })}
-      aria-label={t("taskBarLabel", { label: prefix, range })}
+      title={t("taskBarTitle", { label, range })}
+      aria-label={t("taskBarLabel", { label, range })}
       data-task-status={task.status}
       onClick={() => onOpenTask(task.id)}
       className={cn(
-        "z-10 mb-0.5 flex h-6.5! min-w-0 items-center overflow-hidden border px-1.5 text-left text-[11px] font-medium leading-none text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-5",
+        "z-10 mb-0.5 flex h-6.5! min-w-0 items-center gap-1 overflow-hidden border px-1.5 text-left text-[11px] font-medium leading-none text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-5",
         getCalendarTaskStatusClass(task.status),
         // Bars that run past a week edge lose their cap there so the two halves
         // read as one continuous span across rows.
@@ -73,7 +88,21 @@ export default function CalendarTaskBar({
         continuesAfter ? "rounded-r-none border-r-0" : "mr-1 rounded-r-md",
       )}
     >
-      <span className="truncate">{task.title}</span>
+      {task.parentKey && (
+        <span className="inline-flex shrink-0 items-center gap-0.5 font-mono text-[10px] text-muted-foreground">
+          <CornerLeftUp className="size-2.5 shrink-0" aria-hidden="true" />
+          <span className="hidden sm:inline">{task.parentKey}</span>
+        </span>
+      )}
+      <span className="min-w-0 flex-1 truncate">{task.title}</span>
+      {hasSubtasks && (
+        <span className="inline-flex shrink-0 items-center gap-0.5 text-[10px] tabular-nums text-muted-foreground">
+          <ListTree className="size-2.5 shrink-0" aria-hidden="true" />
+          <span className="hidden sm:inline">
+            {task.subtaskProgress!.done}/{task.subtaskProgress!.total}
+          </span>
+        </span>
+      )}
     </button>
   );
 }
