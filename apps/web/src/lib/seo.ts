@@ -33,7 +33,8 @@ export type ProjectSection =
   | "pages"
   | "archives"
   | "whiteboard"
-  | "timeline";
+  | "timeline"
+  | "settings";
 
 export function projectPageMeta(
   section: ProjectSection,
@@ -83,6 +84,13 @@ export function projectPageMeta(
       });
       return pageMeta(title, description);
     }
+    case "settings": {
+      const title = i18n.t("seo:projectSettingsTitle", { project });
+      const description = i18n.t("seo:projectSettingsDescription", {
+        project,
+      });
+      return pageMeta(title, description);
+    }
   }
 }
 
@@ -115,5 +123,6 @@ export function projectPageDetailRouteHead() {
     loaderData,
   }: {
     loaderData?: { project?: { name?: string }; page?: { title?: string } };
-  }) => projectPageDetailMeta(loaderData?.project?.name, loaderData?.page?.title);
+  }) =>
+    projectPageDetailMeta(loaderData?.project?.name, loaderData?.page?.title);
 }

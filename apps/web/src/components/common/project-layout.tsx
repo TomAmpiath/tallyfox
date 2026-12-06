@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Archive,
   Calendar,
@@ -7,6 +7,7 @@ import {
   ClipboardClock,
   FileText,
   List,
+  Settings,
   SplinePointer,
   SquareKanban,
 } from "lucide-react";
@@ -41,7 +42,8 @@ export type ProjectView =
   | "pages"
   | "whiteboard"
   | "archives"
-  | "timeline";
+  | "timeline"
+  | "settings";
 export type ProjectLayoutView = "backlog" | "whiteboard";
 
 type ViewMeta = { key: ProjectView; title: string; icon: typeof List };
@@ -100,6 +102,7 @@ export function ProjectLayout({
   );
   const isPagesView = activeView === "pages";
   const isArchivesView = activeView === "archives";
+  const isSettingsView = activeView === "settings";
   const mainTab = isBacklogView
     ? "backlog"
     : isPagesView
@@ -111,7 +114,9 @@ export function ProjectLayout({
       ? t("toolbar.pages")
       : isArchivesView
         ? t("toolbar.archives")
-        : t("toolbar.whiteboard");
+        : isSettingsView
+          ? t("toolbar.settings")
+          : t("toolbar.whiteboard");
 
   return (
     <>
@@ -122,9 +127,13 @@ export function ProjectLayout({
             <Breadcrumb className="flex min-w-0 items-center gap-1 text-xs">
               <BreadcrumbList className="flex-nowrap">
                 <BreadcrumbItem className="hidden shrink-0 sm:inline-flex">
-                  <span className="max-w-44 truncate text-xs font-semibold text-card-foreground">
+                  <Link
+                    to="/project/$projectId/board"
+                    params={{ projectId }}
+                    className="max-w-44 truncate text-xs font-semibold text-card-foreground transition-colors hover:text-foreground"
+                  >
                     {project?.name ?? t("toolbar.fallbackProject")}
-                  </span>
+                  </Link>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator className="hidden shrink-0 sm:inline-flex" />
                 <BreadcrumbItem className="shrink-0 md:hidden">
@@ -204,6 +213,18 @@ export function ProjectLayout({
                         <Archive />
                         {t("toolbar.archives")}
                       </DropdownMenuItem>
+                      <DropdownMenuItem
+                        key={"settings"}
+                        onClick={() =>
+                          navigate({
+                            to: `/project/$projectId/settings/general`,
+                            params: { projectId },
+                          })
+                        }
+                      >
+                        <Settings />
+                        {t("toolbar.settings")}
+                      </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </BreadcrumbItem>
@@ -222,6 +243,11 @@ export function ProjectLayout({
                           {archiveCount}
                         </span>
                       )}
+                    </div>
+                  ) : isSettingsView ? (
+                    <div className="inline-flex h-8 items-center gap-1.5 px-2.5 text-sm font-medium text-foreground">
+                      <Settings className="size-3.5" aria-hidden="true" />
+                      <span>{t("toolbar.settings")}</span>
                     </div>
                   ) : (
                     <Tabs
@@ -296,7 +322,7 @@ export function ProjectLayout({
             <div className="flex shrink-0 items-center gap-1">
               {headerActions}
             </div>
-          ) : isArchivesView ? (
+          ) : isArchivesView || isSettingsView ? (
             <div className="flex shrink-0 items-center" />
           ) : null}
         </div>

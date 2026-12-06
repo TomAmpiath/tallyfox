@@ -1,5 +1,4 @@
 import { Switch } from "@/components/ui/switch";
-import { cn } from "@/lib/utils";
 
 /**
  * Toggle block controlling whether parent tasks in a project can move into a
@@ -11,29 +10,19 @@ export function ParentCompletionToggle({
   hint,
   checked,
   onCheckedChange,
-  compact = false,
 }: {
   id: string;
   label: string;
   hint: string;
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
-  compact?: boolean;
 }) {
   return (
-    <div
-      className={cn(
-        "flex items-start justify-between gap-3 border border-border p-3",
-        compact ? "rounded-lg bg-muted/40" : "rounded-xl bg-muted/50",
-      )}
-    >
+    <div className="flex items-start justify-between gap-3 rounded-xl border border-border bg-muted/50 p-3">
       <div className="space-y-0.5">
         <label
           htmlFor={id}
-          className={cn(
-            "block cursor-pointer font-medium text-foreground",
-            compact ? "text-xs" : "text-sm",
-          )}
+          className="block cursor-pointer text-sm font-medium text-foreground"
         >
           {label}
         </label>

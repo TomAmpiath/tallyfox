@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import enUS from "./locales/en-US.json";
 
 describe("project extraction (ticket 10)", () => {
-  it("covers create/edit/delete dialog copy", () => {
+  it("covers create/settings/delete copy", () => {
     const project = enUS.project as unknown as Record<
       string,
       Record<string, unknown>
@@ -11,7 +11,11 @@ describe("project extraction (ticket 10)", () => {
     expect(project.create?.keyHint).toBe(
       "Tasks show as {{example}}-1, {{example}}-2, …",
     );
-    expect(project.edit?.title).toBe("Edit project");
+    const settings = project.settings as Record<
+      string,
+      Record<string, unknown>
+    >;
+    expect(settings.general?.title).toBe("General");
     expect(project.delete?.title).toBe("Delete project?");
     expect(project.delete?.description).toBe(
       "“{{name}}” and all of its columns, tasks, and labels will be permanently deleted. This cannot be undone.",

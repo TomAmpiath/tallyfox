@@ -1,17 +1,15 @@
 import { useNavigate, useParams } from "@tanstack/react-router";
 import {
   Archive,
-  ArrowUpFromLine,
   ChevronRight,
-  FileDown,
   Folder,
   MoreHorizontal,
-  Pencil,
   Plus,
+  Settings,
   Trash2,
 } from "lucide-react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { lazy, Suspense, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   DropdownMenu,
@@ -31,7 +29,6 @@ import {
 } from "@/components/ui/sidebar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import CreateProjectDialog from "@/components/project/create-project-dialog";
-import EditProjectDialog from "@/components/project/edit-project-dialog";
 import ProjectDeleteDialog from "@/components/project/project-delete-dialog";
 import { ProjectProgress } from "@/components/project/project-progress";
 import {
@@ -43,19 +40,6 @@ import { db } from "@/lib/db/db";
 import type { Project } from "@/lib/db/schema";
 import { getProjectIcon } from "@/lib/project-icons";
 import { cn } from "@/lib/utils";
-
-// The transfer dialogs (which pull the crypto envelope module into their
-// chunks) load on first open instead of shipping with the app shell.
-const ExportTasksDialog = lazy(() =>
-  import("@/components/project/tasks-import-export/export-tasks-dialog").then(
-    (m) => ({ default: m.ExportTasksDialog }),
-  ),
-);
-const ImportTasksDialog = lazy(() =>
-  import("@/components/project/tasks-import-export/import-tasks-dialog").then(
-    (m) => ({ default: m.ImportTasksDialog }),
-  ),
-);
 
 function ProjectRow({
   project,
@@ -71,14 +55,7 @@ function ProjectRow({
   const { t } = useTranslation("navigation");
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [importOpen, setImportOpen] = useState(false);
-  const [exportOpen, setExportOpen] = useState(false);
-  // Latched on first open so the lazy dialog chunks load on demand but stay
-  // mounted afterwards (keeping open/close animations).
-  const [hasOpenedImport, setHasOpenedImport] = useState(false);
-  const [hasOpenedExport, setHasOpenedExport] = useState(false);
   const ProjectIcon = getProjectIcon(project.icon);
 
   function openBoard() {
@@ -91,6 +68,13 @@ function ProjectRow({
   function openArchives() {
     void navigate({
       to: "/project/$projectId/archives",
+      params: { projectId: project.id },
+    });
+  }
+
+  function openSettings() {
+    void navigate({
+      to: "/project/$projectId/settings/general",
       params: { projectId: project.id },
     });
   }
@@ -137,40 +121,20 @@ function ProjectRow({
           <DropdownMenuItem
             onClick={() => {
               setMenuOpen(false);
-              setEditOpen(true);
-            }}
-          >
-            <Pencil className="size-4 shrink-0" />
-            <span>{t("projects.edit")}</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={() => {
-              setMenuOpen(false);
-              setHasOpenedExport(true);
-              setExportOpen(true);
-            }}
-          >
-            <ArrowUpFromLine className="size-4 shrink-0" />
-            <span>{t("projects.export")}</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={() => {
-              setMenuOpen(false);
-              setHasOpenedImport(true);
-              setImportOpen(true);
-            }}
-          >
-            <FileDown className="size-4 shrink-0" />
-            <span>{t("projects.import")}</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={() => {
-              setMenuOpen(false);
               openArchives();
             }}
           >
             <Archive className="size-4 shrink-0" />
             <span>{t("projects.archives")}</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => {
+              setMenuOpen(false);
+              openSettings();
+            }}
+          >
+            <Settings className="size-4 shrink-0" />
+            <span>{t("projects.settings")}</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onClick={handleDeleteRequest}>
@@ -187,31 +151,6 @@ function ProjectRow({
         projectName={project.name}
         onDeleted={() => onDeleted(project.id)}
       />
-      <EditProjectDialog
-        projectId={project.id}
-        open={editOpen}
-        onClose={() => setEditOpen(false)}
-      />
-      {hasOpenedImport && (
-        <Suspense fallback={null}>
-          <ImportTasksDialog
-            projectId={project.id}
-            projectName={project.name}
-            open={importOpen}
-            onOpenChange={setImportOpen}
-          />
-        </Suspense>
-      )}
-      {hasOpenedExport && (
-        <Suspense fallback={null}>
-          <ExportTasksDialog
-            projectId={project.id}
-            projectName={project.name}
-            open={exportOpen}
-            onOpenChange={setExportOpen}
-          />
-        </Suspense>
-      )}
     </SidebarMenuItem>
   );
 }
