@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { db } from "@/lib/db/db";
 import { getProject, updateProject } from "@/lib/db/projects";
 import type { Project } from "@/lib/db/schema";
@@ -71,13 +72,17 @@ function EditProjectForm({
   const [slug, setSlug] = useState(project.slug);
   const [icon, setIcon] = useState(project.icon);
   const [description, setDescription] = useState(project.description ?? "");
+  const [blockParentCompletion, setBlockParentCompletion] = useState(
+    Boolean(project.blockParentCompletion),
+  );
   const [saving, setSaving] = useState(false);
 
   const dirty =
     name.trim() !== project.name ||
     slug.trim().toUpperCase() !== project.slug ||
     icon !== project.icon ||
-    (description.trim() || "") !== (project.description ?? "");
+    (description.trim() || "") !== (project.description ?? "") ||
+    blockParentCompletion !== Boolean(project.blockParentCompletion);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -89,6 +94,7 @@ function EditProjectForm({
         slug: slug.trim(),
         icon,
         description: description.trim() ? description.trim() : null,
+        blockParentCompletion,
       });
       onDone();
     } catch (error) {
@@ -153,6 +159,24 @@ function EditProjectForm({
             rows={3}
             placeholder={t("edit.descriptionPlaceholder")}
             className="w-full resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:border-ring"
+          />
+        </div>
+        <div className="flex items-start justify-between gap-3 rounded-lg border border-border bg-muted/40 p-3">
+          <div className="space-y-0.5">
+            <label
+              htmlFor="edit-project-block-parent"
+              className="block cursor-pointer text-xs font-medium text-foreground"
+            >
+              {t("edit.blockParentCompletionLabel")}
+            </label>
+            <p className="text-xs text-muted-foreground">
+              {t("edit.blockParentCompletionHint")}
+            </p>
+          </div>
+          <Switch
+            id="edit-project-block-parent"
+            checked={blockParentCompletion}
+            onCheckedChange={setBlockParentCompletion}
           />
         </div>
       </div>
