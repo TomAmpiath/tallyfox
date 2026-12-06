@@ -323,6 +323,7 @@ export function buildSeedRows(now: number = Date.now()): SeedRows {
     key: string;
     projectId: string;
     column: string;
+    parentKey?: string;
     title: string;
     priority: TaskPriority;
     startDaysFromNow?: number;
@@ -369,6 +370,32 @@ export function buildSeedRows(now: number = Date.now()): SeedRows {
       priority: "low",
     },
     {
+      key: "web-6",
+      projectId: websiteId,
+      column: "done",
+      parentKey: "web-3",
+      title: "Define tier comparison copy",
+      priority: "medium",
+    },
+    {
+      key: "web-7",
+      projectId: websiteId,
+      column: "in-progress",
+      parentKey: "web-3",
+      title: "Build annual billing toggle",
+      priority: "high",
+      startDaysFromNow: -1,
+      dueDaysFromNow: 0,
+    },
+    {
+      key: "web-8",
+      projectId: websiteId,
+      column: "to-do",
+      parentKey: "web-3",
+      title: "Add FAQ accordion below cards",
+      priority: "low",
+    },
+    {
       key: "mob-1",
       projectId: mobileId,
       column: "to-do",
@@ -402,6 +429,7 @@ export function buildSeedRows(now: number = Date.now()): SeedRows {
   ];
 
   const taskIdByKey = new Map<string, string>();
+  const taskByKey = new Map<string, Task>();
   const numberByProject = new Map<string, number>();
   const positionByColumn = new Map<string, number>();
   const tasks: Task[] = taskDefs.map((def) => {
@@ -425,12 +453,25 @@ export function buildSeedRows(now: number = Date.now()): SeedRows {
       createdAt: now,
       updatedAt: now,
     };
+    if (def.parentKey !== undefined) {
+      const parent = taskByKey.get(def.parentKey);
+      if (!parent) {
+        throw new Error(`Demo parent task "${def.parentKey}" was not built.`);
+      }
+      if (parent.projectId !== def.projectId || parent.parentId !== undefined) {
+        throw new Error(
+          `Demo parent task "${def.parentKey}" violates subtask invariants.`,
+        );
+      }
+      task.parentId = parent.id;
+    }
     if (def.startDaysFromNow !== undefined) {
       task.startDate = startDate(isoDaysFromNow(def.startDaysFromNow));
     }
     if (def.dueDaysFromNow !== undefined) {
       task.dueDate = isoDaysFromNow(def.dueDaysFromNow);
     }
+    taskByKey.set(def.key, task);
     return task;
   });
 

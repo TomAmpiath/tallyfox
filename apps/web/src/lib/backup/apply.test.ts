@@ -8,6 +8,7 @@ import {
 import { boardFiltersStorageKey } from "../storage/project-storage";
 import { getWhiteboard, saveWhiteboardScene } from "../db/whiteboards";
 import { serializeBackupDocument } from "./serialize";
+import { assertValidBackupDocument } from "./validate";
 import {
   buildTestContents,
   createMemoryStorage,
@@ -15,6 +16,7 @@ import {
   makePage,
   makePageAsset,
   makePageContent,
+  makeProject,
   makeTask,
   makeWhiteboardPreview,
   seedTestDb,
@@ -329,6 +331,103 @@ describe("applyBackupDocument", () => {
     await target.close();
   });
 
+  it("round-trips tasks.parentId and projects.blockParentCompletion verbatim across create -> validate -> apply", async () => {
+    const source = createTestDb();
+    const contents = buildTestContents();
+    contents.projects = [
+      { ...contents.projects[0]!, blockParentCompletion: true },
+      makeProject({
+        id: "project-2",
+        name: "Casual project",
+        slug: "CP",
+        position: 1,
+        lastTaskNumber: 0,
+        blockParentCompletion: false,
+      }),
+    ];
+    contents.tasks = [
+      contents.tasks[0]!,
+      { ...contents.tasks[1]!, parentId: contents.tasks[0]!.id },
+    ];
+    await seedTestDb(source, contents);
+
+    const exported = await createBackupDocument(source);
+    const parsed = parseBackupDocument(serializeBackupDocument(exported));
+    expect(() => assertValidBackupDocument(parsed)).not.toThrow();
+
+    const target = createTestDb();
+    await seedTestDb(target, buildOtherContents());
+    await applyBackupDocument(target, parsed);
+
+    expect(await readAllTables(target)).toEqual(
+      await normalizeContents(contents),
+    );
+    const restoredParent = await target.tasks.get("task-1");
+    const restoredSubtask = await target.tasks.get("task-2");
+    expect("parentId" in restoredParent!).toBe(false);
+    expect(restoredSubtask?.parentId).toBe("task-1");
+    expect(
+      await target.tasks.where("parentId").equals("task-1").toArray(),
+    ).toEqual([restoredSubtask]);
+    expect(
+      (await target.projects.get("project-1"))?.blockParentCompletion,
+    ).toBe(true);
+    expect(
+      (await target.projects.get("project-2"))?.blockParentCompletion,
+    ).toBe(false);
+
+    const reexported = await createBackupDocument(target);
+    expect(reexported.tables.projects).toEqual(exported.tables.projects);
+    expect(reexported.tables.tasks).toEqual(exported.tables.tasks);
+
+    await source.close();
+    await target.close();
+  });
+
+  it("restores a legacy backup omitting tasks.parentId and projects.blockParentCompletion cleanly", async () => {
+    const source = createTestDb();
+    const contents = buildTestContents();
+    await seedTestDb(source, contents);
+    const document = await createBackupDocument(source);
+
+    const legacyText = JSON.stringify({
+      ...document,
+      tables: {
+        ...document.tables,
+        projects: document.tables.projects.map((project) => {
+          const row = { ...project };
+          delete row.blockParentCompletion;
+          return row;
+        }),
+        tasks: document.tables.tasks.map((task) => {
+          const row = { ...task };
+          delete row.parentId;
+          return row;
+        }),
+      },
+    });
+
+    const parsed = parseBackupDocument(legacyText);
+    expect(() => assertValidBackupDocument(parsed)).not.toThrow();
+
+    const target = createTestDb();
+    await seedTestDb(target, buildOtherContents());
+    await applyBackupDocument(target, parsed);
+
+    expect(await readAllTables(target)).toEqual(
+      await normalizeContents(contents),
+    );
+    for (const task of await target.tasks.toArray()) {
+      expect("parentId" in task).toBe(false);
+    }
+    for (const project of await target.projects.toArray()) {
+      expect(project.blockParentCompletion).toBeUndefined();
+    }
+
+    await source.close();
+    await target.close();
+  });
+
   it("rejects a document with a mistyped archivedAt before writing anything", async () => {
     const source = createTestDb();
     await seedTestDb(source);
@@ -345,6 +444,37 @@ describe("applyBackupDocument", () => {
     );
 
     // The gate runs before the restore transaction: the database is untouched.
+    expect(await readAllTables(target)).toEqual(
+      await normalizeContents(original),
+    );
+
+    await source.close();
+    await target.close();
+  });
+
+  it("rejects a document with a mistyped parentId or blockParentCompletion before writing anything", async () => {
+    const source = createTestDb();
+    await seedTestDb(source);
+
+    const badParentDoc = await createBackupDocument(source);
+    (badParentDoc.tables.tasks[0] as { parentId: unknown }).parentId = 42;
+
+    const badProjectDoc = await createBackupDocument(source);
+    (
+      badProjectDoc.tables.projects[0] as { blockParentCompletion: unknown }
+    ).blockParentCompletion = "true";
+
+    const target = createTestDb();
+    const original = buildOtherContents();
+    await seedTestDb(target, original);
+
+    await expect(applyBackupDocument(target, badParentDoc)).rejects.toThrow(
+      /corrupted[\s\S]*"tasks", row 1[\s\S]*"parentId"/,
+    );
+    await expect(applyBackupDocument(target, badProjectDoc)).rejects.toThrow(
+      /corrupted[\s\S]*"projects", row 1[\s\S]*"blockParentCompletion"/,
+    );
+
     expect(await readAllTables(target)).toEqual(
       await normalizeContents(original),
     );

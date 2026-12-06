@@ -319,6 +319,61 @@ describe("archivedAt on task rows", () => {
   });
 });
 
+describe("parentId on task rows and blockParentCompletion on project rows", () => {
+  it("accepts task rows with string parentId and project rows with boolean blockParentCompletion", () => {
+    const tables = buildValidBackupTables();
+    tables.tasks[1] = { ...tables.tasks[1]!, parentId: tables.tasks[0]!.id };
+    tables.projects[0] = {
+      ...tables.projects[0]!,
+      blockParentCompletion: true,
+    };
+    tables.projects.push({
+      ...tables.projects[0]!,
+      id: "project-2",
+      slug: "P2",
+      position: 1,
+      blockParentCompletion: false,
+    });
+    expect(() => assertValidBackupTables(tables)).not.toThrow();
+  });
+
+  it("accepts legacy task rows without parentId and project rows without blockParentCompletion", () => {
+    const tables = buildValidBackupTables();
+    for (const task of tables.tasks) delete task.parentId;
+    for (const project of tables.projects) delete project.blockParentCompletion;
+    expect(() => assertValidBackupTables(tables)).not.toThrow();
+  });
+
+  it.each([
+    ["a number", 123],
+    ["null", null],
+    ["a boolean", true],
+  ])("rejects a task parentId that is %s as corruption", (_label, value) => {
+    const tables = buildValidBackupTables();
+    (tables.tasks[0] as { parentId: unknown }).parentId = value;
+    expect(() => assertValidBackupTables(tables)).toThrow(
+      /corrupted[\s\S]*"tasks", row 1[\s\S]*"parentId"/,
+    );
+  });
+
+  it.each([
+    ["a string", "true"],
+    ["a number", 1],
+    ["null", null],
+  ])(
+    "rejects a project blockParentCompletion that is %s as corruption",
+    (_label, value) => {
+      const tables = buildValidBackupTables();
+      (
+        tables.projects[0] as { blockParentCompletion: unknown }
+      ).blockParentCompletion = value;
+      expect(() => assertValidBackupTables(tables)).toThrow(
+        /corrupted[\s\S]*"projects", row 1[\s\S]*"blockParentCompletion"/,
+      );
+    },
+  );
+});
+
 describe("the parser gates on the full structural policy", () => {
   it("rejects a file with a newer format version before any row is examined", async () => {
     const document = await seededDocument();
