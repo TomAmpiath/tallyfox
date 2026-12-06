@@ -567,7 +567,7 @@ export function RestoreBackupDialog({
                         id="escape-passphrase"
                         type={escapeShow ? "text" : "password"}
                         autoComplete="new-password"
-                        className="h-9 pr-9 text-sm"
+                        className="pr-9 text-sm"
                         value={escapePassphrase}
                         disabled={downloadingEscape}
                         onChange={(event) =>
@@ -604,7 +604,7 @@ export function RestoreBackupDialog({
                       id="escape-confirm-passphrase"
                       type={escapeShow ? "text" : "password"}
                       autoComplete="new-password"
-                      className="h-9 text-sm"
+                      className="text-sm"
                       value={escapeConfirm}
                       disabled={downloadingEscape}
                       onChange={(event) => setEscapeConfirm(event.target.value)}
