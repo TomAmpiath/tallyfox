@@ -18,6 +18,11 @@ archived rows; views must not).
   otherwise), never UI-only.
 - All reads exclude archived tasks by default; `includeArchived: true` is
   the explicit opt-in, used only by transfer/export paths.
+- Parent subtask rollup and drawer queries (`getTaskSubtasks`,
+  `countTaskSubtasks`, `getSubtaskProgress`, `getProjectTaskHierarchy`)
+  intentionally include archived subtasks: because only final-column tasks
+  can be archived, archived subtasks remain counted as done toward parent
+  completion so sweeping completed work never drops progress.
 - Restore re-inserts in place (original column and position). A bulk
   "Archive completed tasks" sweep exists.
 - `isTaskArchived` is the single shared predicate; archive decisions never

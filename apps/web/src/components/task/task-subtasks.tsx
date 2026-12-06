@@ -254,7 +254,7 @@ export default function TaskSubtasks({
                 <span
                   aria-label={t("subtasks.progressLabel", {
                     done: doneCount,
-                    total: totalCount,
+                    count: totalCount,
                   })}
                   className="inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums"
                 >

@@ -27,7 +27,7 @@ import type { Column, Label, Task } from "@/lib/db/schema";
 import ArchiveCompletedTasksDialog from "@/components/task/archive-completed-tasks-dialog";
 import { i18n } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
-import { taskKey } from "@/lib/task-key";
+import { resolveParentKey, taskKey } from "@/lib/task-key";
 import BoardColumn, { TaskCardView } from "./column";
 import CreateTaskDialog from "@/components/task/create-task-dialog";
 import { BoardActiveFiltersBar } from "./board-active-filters-bar";
@@ -339,12 +339,11 @@ export default function KanbanBoard({
   const activeTask = activeId
     ? (tasks.find((task) => task.id === activeId) ?? null)
     : null;
-  const activeParentSummary = activeTask?.parentId
-    ? parentSummaries.get(activeTask.parentId)
-    : undefined;
-  const activeParentKey = activeParentSummary
-    ? taskKey(projectSlug, activeParentSummary.number)
-    : undefined;
+  const activeParentKey = resolveParentKey(
+    activeTask?.parentId,
+    parentSummaries,
+    projectSlug,
+  );
 
   return (
     <DndContext
@@ -442,7 +441,7 @@ export default function KanbanBoard({
                     ?.isFinal ?? false
                 }
                 taskKey={taskKey(projectSlug, activeTask.number)}
-                parentKey={activeParentKey || undefined}
+                parentKey={activeParentKey}
                 subtaskProgress={subtaskStatsByParent.get(activeTask.id)}
               />
             </div>

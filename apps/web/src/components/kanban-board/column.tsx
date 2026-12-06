@@ -25,7 +25,7 @@ import { getDueDateStatus, parseLocalDate } from "@/lib/due-date-status";
 import { formatShortDate } from "@/lib/format";
 import { getPriorityIcon } from "@/lib/priority";
 import { getChecklistStats } from "@/lib/task-checklist";
-import { taskKey } from "@/lib/task-key";
+import { resolveParentKey, taskKey } from "@/lib/task-key";
 import { cn } from "@/lib/utils";
 import { TaskLabels } from "@/components/task/task-labels";
 
@@ -387,28 +387,24 @@ const BoardColumn = memo(function BoardColumn({
           items={tasks.map((task) => task.id)}
           strategy={verticalListSortingStrategy}
         >
-          {tasks.map((task) => {
-            const parentSummary = task.parentId
-              ? parentSummaries.get(task.parentId)
-              : undefined;
-            const parentKey = parentSummary
-              ? taskKey(projectSlug, parentSummary.number)
-              : undefined;
-            return (
-              <SortableTaskCard
-                key={task.id}
-                task={task}
-                labels={labelsByTask.get(task.id)}
-                isFinal={column.isFinal}
-                disabled={disabled}
-                justDraggedRef={justDraggedRef}
-                onOpen={onOpenTask}
-                taskKey={taskKey(projectSlug, task.number)}
-                parentKey={parentKey || undefined}
-                subtaskProgress={subtaskStatsByParent.get(task.id)}
-              />
-            );
-          })}
+          {tasks.map((task) => (
+            <SortableTaskCard
+              key={task.id}
+              task={task}
+              labels={labelsByTask.get(task.id)}
+              isFinal={column.isFinal}
+              disabled={disabled}
+              justDraggedRef={justDraggedRef}
+              onOpen={onOpenTask}
+              taskKey={taskKey(projectSlug, task.number)}
+              parentKey={resolveParentKey(
+                task.parentId,
+                parentSummaries,
+                projectSlug,
+              )}
+              subtaskProgress={subtaskStatsByParent.get(task.id)}
+            />
+          ))}
         </SortableContext>
         {tasks.length === 0 && (
           <p className="px-1.5 py-1 text-xs text-muted-foreground">

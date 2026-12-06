@@ -12,6 +12,17 @@ export function taskKey(slug: string, number: number): string {
   return `${slug.toUpperCase()}-${number}`;
 }
 
+export function resolveParentKey(
+  parentId: string | undefined,
+  parentSummaries: ReadonlyMap<string, { number: number }> | undefined,
+  projectSlug: string,
+): string | undefined {
+  if (!parentId || !parentSummaries) return undefined;
+  const summary = parentSummaries.get(parentId);
+  if (!summary) return undefined;
+  return taskKey(projectSlug, summary.number) || undefined;
+}
+
 /**
  * Derives the default project key from a display name: initials of the
  * first words (up to the cap), or the first word's prefix for one-word

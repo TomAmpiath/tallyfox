@@ -48,12 +48,16 @@ export default function TaskOptionPopover({
         <TooltipProvider>
           <div>
             {options.map((option, index) => {
+              const hasDisabledTooltip = Boolean(
+                option.disabled && option.disabledTooltip,
+              );
               const item = (
                 <Button
                   variant="ghost"
                   size="sm"
                   disabled={option.disabled}
                   aria-disabled={option.disabled || undefined}
+                  tabIndex={hasDisabledTooltip ? -1 : undefined}
                   className={cn(
                     "h-8 w-full justify-start gap-2 rounded-none px-2",
                     index === 0 && "rounded-t-md",
@@ -74,14 +78,16 @@ export default function TaskOptionPopover({
                 </Button>
               );
 
-              if (option.disabled && option.disabledTooltip) {
+              if (hasDisabledTooltip) {
                 return (
                   <Tooltip key={option.key}>
                     <TooltipTrigger
                       render={
                         <span
+                          role="button"
+                          aria-disabled="true"
                           tabIndex={0}
-                          className="block w-full cursor-not-allowed outline-none"
+                          className="block w-full cursor-not-allowed outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                         />
                       }
                     >
