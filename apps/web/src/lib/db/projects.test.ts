@@ -198,6 +198,28 @@ describe("project CRUD, ordering, and stats", () => {
     );
   });
 
+  it("defaults blockParentCompletion to absent and persists boolean toggles via create and update", async () => {
+    const defaultId = await createProject(db, { name: "Default", slug: "DEF" });
+    const defaultProject = await getProject(db, defaultId);
+    expect(defaultProject?.blockParentCompletion).toBeUndefined();
+    expect("blockParentCompletion" in defaultProject!).toBe(false);
+
+    const strictId = await createProject(db, {
+      name: "Strict",
+      slug: "STR",
+      blockParentCompletion: true,
+    });
+    expect((await getProject(db, strictId))?.blockParentCompletion).toBe(true);
+
+    await updateProject(db, defaultId, { blockParentCompletion: true });
+    expect((await getProject(db, defaultId))?.blockParentCompletion).toBe(true);
+
+    await updateProject(db, defaultId, { blockParentCompletion: false });
+    expect((await getProject(db, defaultId))?.blockParentCompletion).toBe(
+      false,
+    );
+  });
+
   it("reorders projects densely and validates full unique coverage", async () => {
     const a = await createProject(db, { name: "A", slug: "A" });
     const b = await createProject(db, { name: "B", slug: "B" });

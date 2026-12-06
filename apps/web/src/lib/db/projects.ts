@@ -109,6 +109,7 @@ export interface CreateProjectInput {
   name: string;
   slug?: string;
   icon?: string;
+  blockParentCompletion?: boolean;
 }
 
 export async function createProject(
@@ -151,6 +152,9 @@ export async function createProject(
         icon,
         position,
         lastTaskNumber: 0,
+        ...(input.blockParentCompletion !== undefined
+          ? { blockParentCompletion: input.blockParentCompletion }
+          : {}),
         createdAt: now,
         updatedAt: now,
       });
@@ -177,6 +181,7 @@ export interface UpdateProjectInput {
   slug?: string;
   icon?: string;
   description?: string | null;
+  blockParentCompletion?: boolean;
 }
 
 /** Field patch; slug conflicts exclude the project itself. */
@@ -202,6 +207,9 @@ export async function updateProject(
   }
   if (patch.description !== undefined) {
     next.description = patch.description?.trim() || undefined;
+  }
+  if (patch.blockParentCompletion !== undefined) {
+    next.blockParentCompletion = patch.blockParentCompletion;
   }
   await database.projects.update(id, next);
 }

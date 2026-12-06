@@ -142,7 +142,9 @@
       "removeFilter": "Remove {{label}} {{subject}} filter",
       "clearAll": "Clear all"
     },
-    "moveTaskFailed": "Failed to move task"
+    "moveTaskFailed": "Failed to move task",
+    "parentCompletionBlocked_one": "Complete or remove {{count}} remaining subtask before marking this task done.",
+    "parentCompletionBlocked_other": "Complete or remove {{count}} remaining subtasks before marking this task done."
   },
   "list": {
     "priority": "Priority: {{priority}}",
@@ -293,6 +295,8 @@
     },
     "create": {
       "appName": "NANOBOARD",
+      "blockParentCompletionHint": "Prevent moving a parent task to a completed column while any subtask is unfinished.",
+      "blockParentCompletionLabel": "Block completing parent task until all subtasks are done",
       "cancel": "Cancel",
       "creating": "Creating",
       "description": "Create a new project",
@@ -318,6 +322,8 @@
       "title": "Delete project?"
     },
     "edit": {
+      "blockParentCompletionHint": "Prevent moving a parent task to a completed column while any subtask is unfinished.",
+      "blockParentCompletionLabel": "Block completing parent task until all subtasks are done",
       "cancel": "Cancel",
       "description": "Rename {{name}}, change its slug, icon, or description",
       "descriptionLabel": "Description",
@@ -869,6 +875,8 @@
       "error": "Failed to update priority"
     },
     "column": {
+      "blockedParentTooltip_one": "Complete or remove {{count}} remaining subtask first",
+      "blockedParentTooltip_other": "Complete or remove {{count}} remaining subtasks first",
       "error": "Failed to move task"
     },
     "dates": {

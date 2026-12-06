@@ -13,6 +13,7 @@ import {
   getTask,
   getTaskSubtasks,
   moveTaskToColumn,
+  ParentCompletionBlockedError,
   reorderTasks,
   rescheduleTask,
   setTaskParent,
@@ -1240,5 +1241,258 @@ describe("subtasks & parent-child invariants", () => {
       "task-2",
       "standalone-5",
     ]);
+  });
+});
+
+describe("parent completion blocking", () => {
+  let db: NanoboardDB;
+
+  beforeEach(async () => {
+    db = createTestDb();
+    await seedTestDb(db, buildTestContents());
+  });
+
+  afterEach(async () => {
+    vi.useRealTimers();
+    await db.close();
+  });
+
+  it("moveTaskToColumn blocks non-final to final when enabled and incomplete subtasks remain, leaving state untouched", async () => {
+    await db.projects.update("project-1", {
+      blockParentCompletion: true,
+      lastTaskNumber: 4,
+    });
+    await db.tasks.add(
+      makeTask({
+        id: "sub-1",
+        parentId: "task-1",
+        columnId: "column-1",
+        status: columnSlug("backlog"),
+        number: 3,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "sub-2",
+        parentId: "task-1",
+        columnId: "column-2",
+        status: columnSlug("in-progress"),
+        number: 4,
+      }),
+    );
+
+    const beforeParent = await getTask(db, "task-1");
+
+    await expect(
+      moveTaskToColumn(db, "task-1", columnSlug("done")),
+    ).rejects.toSatisfy(
+      (error: unknown) =>
+        error instanceof ParentCompletionBlockedError &&
+        error.remainingSubtasks === 2,
+    );
+
+    expect(await getTask(db, "task-1")).toEqual(beforeParent);
+  });
+
+  it("moveTaskToColumn permits completion when blocking is off, subtasks are final (active or archived), or detached/deleted", async () => {
+    // 1. Blocking disabled (absent or false): allowed even with incomplete subtask.
+    await db.tasks.add(
+      makeTask({
+        id: "sub-open",
+        parentId: "task-1",
+        columnId: "column-1",
+        status: columnSlug("backlog"),
+        number: 3,
+      }),
+    );
+    await moveTaskToColumn(db, "task-1", columnSlug("done"));
+    expect((await getTask(db, "task-1"))?.columnId).toBe("column-3");
+
+    // Reset task-1 back to backlog and enable blocking.
+    await moveTaskToColumn(db, "task-1", columnSlug("backlog"));
+    await db.projects.update("project-1", {
+      blockParentCompletion: true,
+      lastTaskNumber: 4,
+    });
+    await db.tasks.add(
+      makeTask({
+        id: "sub-archived-done",
+        parentId: "task-1",
+        columnId: "column-3",
+        status: columnSlug("done"),
+        number: 4,
+        archivedAt: TEST_NOW,
+      }),
+    );
+
+    // Still blocked by sub-open (sub-archived-done counts as done).
+    await expect(
+      moveTaskToColumn(db, "task-1", columnSlug("done")),
+    ).rejects.toSatisfy(
+      (error: unknown) =>
+        error instanceof ParentCompletionBlockedError &&
+        error.remainingSubtasks === 1,
+    );
+
+    // Non-final -> non-final move on parent stays allowed while blocked.
+    await moveTaskToColumn(db, "task-1", columnSlug("in-progress"));
+    expect((await getTask(db, "task-1"))?.columnId).toBe("column-2");
+
+    // Moving sub-open to final column unblocks parent.
+    await moveTaskToColumn(db, "sub-open", columnSlug("done"));
+    await moveTaskToColumn(db, "task-1", columnSlug("done"));
+    expect((await getTask(db, "task-1"))?.columnId).toBe("column-3");
+
+    // Unblocking via detaching or deleting an incomplete subtask.
+    await moveTaskToColumn(db, "task-1", columnSlug("backlog"));
+    await moveTaskToColumn(db, "sub-open", columnSlug("backlog"));
+    await setTaskParent(db, "sub-open", null);
+    await moveTaskToColumn(db, "task-1", columnSlug("done"));
+    expect((await getTask(db, "task-1"))?.columnId).toBe("column-3");
+
+    await moveTaskToColumn(db, "task-1", columnSlug("backlog"));
+    const tempSubId = await createTask(db, {
+      projectId: "project-1",
+      columnId: "column-1",
+      parentId: "task-1",
+      title: "Temporary subtask",
+    });
+    await expect(
+      moveTaskToColumn(db, "task-1", columnSlug("done")),
+    ).rejects.toBeInstanceOf(ParentCompletionBlockedError);
+    await deleteTask(db, tempSubId);
+    await moveTaskToColumn(db, "task-1", columnSlug("done"));
+    expect((await getTask(db, "task-1"))?.columnId).toBe("column-3");
+  });
+
+  it("moveTaskToColumn allows standalone tasks and subtasks to complete when blocking is enabled", async () => {
+    await db.projects.update("project-1", {
+      blockParentCompletion: true,
+      lastTaskNumber: 4,
+    });
+    const subId = await createTask(db, {
+      projectId: "project-1",
+      columnId: "column-1",
+      parentId: "task-1",
+      title: "Completable subtask",
+    });
+
+    await moveTaskToColumn(db, "task-2", columnSlug("done"));
+    await moveTaskToColumn(db, subId, columnSlug("done"));
+    expect((await getTask(db, "task-2"))?.columnId).toBe("column-3");
+    expect((await getTask(db, subId))?.columnId).toBe("column-3");
+  });
+
+  it("reorderTasks blocks parent completion atomically with zero partial writes across the batch", async () => {
+    await db.projects.update("project-1", {
+      blockParentCompletion: true,
+      lastTaskNumber: 3,
+    });
+    await db.tasks.add(
+      makeTask({
+        id: "sub-open",
+        parentId: "task-1",
+        columnId: "column-1",
+        status: columnSlug("backlog"),
+        number: 3,
+        position: 1,
+      }),
+    );
+
+    const beforeTask1 = await getTask(db, "task-1");
+    const beforeTask2 = await getTask(db, "task-2");
+    const beforeSub = await getTask(db, "sub-open");
+
+    await expect(
+      reorderTasks(db, "project-1", [
+        { id: "task-2", position: 0, status: columnSlug("done") },
+        { id: "sub-open", position: 5 },
+        { id: "task-1", position: 1, status: columnSlug("done") },
+      ]),
+    ).rejects.toSatisfy(
+      (error: unknown) =>
+        error instanceof ParentCompletionBlockedError &&
+        error.remainingSubtasks === 1,
+    );
+
+    expect(await getTask(db, "task-1")).toEqual(beforeTask1);
+    expect(await getTask(db, "task-2")).toEqual(beforeTask2);
+    expect(await getTask(db, "sub-open")).toEqual(beforeSub);
+  });
+
+  it("reorderTasks permits completion when blocking is off or all subtasks are final", async () => {
+    await db.tasks.add(
+      makeTask({
+        id: "sub-1",
+        parentId: "task-1",
+        columnId: "column-1",
+        status: columnSlug("backlog"),
+        number: 3,
+      }),
+    );
+    await db.projects.update("project-1", { lastTaskNumber: 3 });
+
+    // Blocking off: reorder into final column succeeds.
+    await reorderTasks(db, "project-1", [
+      { id: "task-1", position: 0, status: columnSlug("done") },
+    ]);
+    expect((await getTask(db, "task-1"))?.columnId).toBe("column-3");
+
+    // Reset parent, enable blocking, move subtask to final, then complete parent via reorderTasks.
+    await moveTaskToColumn(db, "task-1", columnSlug("backlog"));
+    await db.projects.update("project-1", { blockParentCompletion: true });
+    await moveTaskToColumn(db, "sub-1", columnSlug("done"));
+
+    await reorderTasks(db, "project-1", [
+      { id: "task-1", position: 1, status: columnSlug("done") },
+    ]);
+    expect((await getTask(db, "task-1"))?.columnId).toBe("column-3");
+  });
+
+  it("is transition-only: allows reordering within or across final columns and reopening/adding subtasks under an already-final parent", async () => {
+    await db.columns.add(
+      makeColumn({
+        id: "column-4-final",
+        projectId: "project-1",
+        name: "Released",
+        slug: columnSlug("released"),
+        position: 3,
+        isFinal: true,
+      }),
+    );
+    await db.projects.update("project-1", { blockParentCompletion: true });
+
+    // Parent enters final column while it has no incomplete subtasks.
+    await moveTaskToColumn(db, "task-1", columnSlug("done"));
+    const subId = await createTask(db, {
+      projectId: "project-1",
+      columnId: "column-3",
+      parentId: "task-1",
+      title: "Done subtask",
+    });
+
+    // Reopening the subtask and adding a new unfinished subtask succeeds without moving the parent.
+    await moveTaskToColumn(db, subId, columnSlug("in-progress"));
+    const newSubId = await createTask(db, {
+      projectId: "project-1",
+      columnId: "column-1",
+      parentId: "task-1",
+      title: "Follow-up subtask",
+    });
+    expect((await getTask(db, "task-1"))?.columnId).toBe("column-3");
+    expect((await getTask(db, subId))?.columnId).toBe("column-2");
+    expect((await getTask(db, newSubId))?.columnId).toBe("column-1");
+
+    // Reordering inside the same final column and moving to another final column stay permitted.
+    await reorderTasks(db, "project-1", [
+      { id: "task-1", position: 2, status: columnSlug("done") },
+    ]);
+    expect((await getTask(db, "task-1"))?.position).toBe(2);
+
+    await reorderTasks(db, "project-1", [{ id: "task-1", position: 0 }]);
+    expect((await getTask(db, "task-1"))?.position).toBe(0);
+
+    await moveTaskToColumn(db, "task-1", columnSlug("released"));
+    expect((await getTask(db, "task-1"))?.columnId).toBe("column-4-final");
   });
 });
