@@ -17,7 +17,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { countArchivableTasksByFinalColumn } from "@/lib/db/archive";
 import { db } from "@/lib/db/db";
-import { reorderTasks } from "@/lib/db/tasks";
+import {
+  reorderTasks,
+  type ParentTaskSummary,
+  type SubtaskProgress,
+} from "@/lib/db/tasks";
 import type { Column, Label, Task } from "@/lib/db/schema";
 import ArchiveCompletedTasksDialog from "@/components/task/archive-completed-tasks-dialog";
 import { i18n } from "@/lib/i18n";
@@ -81,12 +85,17 @@ const dropAnimation: DropAnimation = {
   easing: "cubic-bezier(0.23, 1, 0.32, 1)",
 };
 
+const EMPTY_SUBTASK_STATS = new Map<string, SubtaskProgress>();
+const EMPTY_PARENT_SUMMARIES = new Map<string, ParentTaskSummary>();
+
 export default function KanbanBoard({
   projectId,
   projectSlug,
   columns,
   tasks,
   labelsByTask,
+  subtaskStatsByParent = EMPTY_SUBTASK_STATS,
+  parentSummaries = EMPTY_PARENT_SUMMARIES,
   onOpenTask,
   disableDragDrop = false,
 }: {
@@ -95,6 +104,8 @@ export default function KanbanBoard({
   columns: Column[];
   tasks: Task[];
   labelsByTask: Map<string, Label[]>;
+  subtaskStatsByParent?: Map<string, SubtaskProgress>;
+  parentSummaries?: Map<string, ParentTaskSummary>;
   onOpenTask: (taskId: string) => void;
   disableDragDrop?: boolean;
 }) {
@@ -322,6 +333,12 @@ export default function KanbanBoard({
   const activeTask = activeId
     ? (tasks.find((task) => task.id === activeId) ?? null)
     : null;
+  const activeParentSummary = activeTask?.parentId
+    ? parentSummaries.get(activeTask.parentId)
+    : undefined;
+  const activeParentKey = activeParentSummary
+    ? taskKey(projectSlug, activeParentSummary.number)
+    : undefined;
 
   return (
     <DndContext
@@ -342,6 +359,8 @@ export default function KanbanBoard({
           <BoardFilterMenu
             subjects={subjects}
             activeCount={view.activeFilterCount}
+            hideSubtasks={view.hideSubtasks}
+            onToggleHideSubtasks={view.toggleHideSubtasks}
           />
           <BoardTaskCount
             shown={shownCount}
@@ -351,6 +370,8 @@ export default function KanbanBoard({
         </div>
         <BoardActiveFiltersBar
           subjects={subjects}
+          hideSubtasks={view.hideSubtasks}
+          onClearHideSubtasks={view.toggleHideSubtasks}
           searchQuery={view.search}
           onClearSearch={() => view.setSearch("")}
           onClearAll={view.clearFilters}
@@ -366,6 +387,8 @@ export default function KanbanBoard({
                   column={column}
                   tasks={shownGrouping.get(column.id) ?? []}
                   labelsByTask={labelsByTask}
+                  subtaskStatsByParent={subtaskStatsByParent}
+                  parentSummaries={parentSummaries}
                   filterActive={filterActive}
                   disabled={disableDragDrop}
                   justDraggedRef={justDraggedRef}
@@ -413,6 +436,8 @@ export default function KanbanBoard({
                     ?.isFinal ?? false
                 }
                 taskKey={taskKey(projectSlug, activeTask.number)}
+                parentKey={activeParentKey || undefined}
+                subtaskProgress={subtaskStatsByParent.get(activeTask.id)}
               />
             </div>
           </div>

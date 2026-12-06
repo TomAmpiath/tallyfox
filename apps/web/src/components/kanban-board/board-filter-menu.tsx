@@ -1,4 +1,10 @@
-import { Check, ChevronLeft, ChevronRight, ListFilter } from "lucide-react";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  ListFilter,
+  ListTree,
+} from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -143,9 +149,13 @@ function SubjectPanel({
 export function BoardFilterMenu({
   subjects,
   activeCount,
+  hideSubtasks,
+  onToggleHideSubtasks,
 }: {
   subjects: BoardFilterSubjectDef[];
   activeCount: number;
+  hideSubtasks: boolean;
+  onToggleHideSubtasks: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [subjectId, setSubjectId] = useState<BoardFilterSubject | null>(null);
@@ -218,6 +228,20 @@ export function BoardFilterMenu({
                 />
               </MenuRow>
             ))}
+            <div className="my-1 border-t border-border" />
+            <MenuRow ariaPressed={hideSubtasks} onClick={onToggleHideSubtasks}>
+              <span className="flex shrink-0 items-center text-muted-foreground [&_svg]:size-3.5">
+                <ListTree aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1 truncate">
+                {t("filter.hideSubtasks")}
+              </span>
+              <span className="flex w-3 shrink-0 justify-center">
+                {hideSubtasks && (
+                  <Check className="h-3 w-3" aria-hidden="true" />
+                )}
+              </span>
+            </MenuRow>
           </div>
         )}
       </PopoverContent>

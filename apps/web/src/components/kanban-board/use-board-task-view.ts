@@ -5,6 +5,7 @@ import {
   EMPTY_BOARD_FILTERS,
   normalizeBoardFilters,
   toggleBoardFilterValue,
+  toggleHideSubtasks,
   type BoardFilterContext,
   type BoardFilters,
   type BoardFilterSubject,
@@ -86,6 +87,9 @@ export function useBoardTaskView(projectId: string) {
       negated: withoutNegation(prev.negated, subject),
     }));
 
+  const handleToggleHideSubtasks = () =>
+    setFilters((prev) => toggleHideSubtasks(prev));
+
   const clearFilters = () => {
     // Clearing restores the full board: search narrows too, so it resets
     // alongside the persisted filters.
@@ -112,6 +116,8 @@ export function useBoardTaskView(projectId: string) {
     search,
     setSearch,
     filters,
+    hideSubtasks: filters.hideSubtasks,
+    toggleHideSubtasks: handleToggleHideSubtasks,
     toggleFilter,
     setNegated,
     clearSubject,

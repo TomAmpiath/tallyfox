@@ -10,12 +10,15 @@ import {
   Calendar,
   CalendarClock,
   CalendarX,
+  CornerLeftUp,
+  ListTree,
   Plus,
   SquareCheckBig,
 } from "lucide-react";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import type { Column, Label, Task } from "@/lib/db/schema";
+import type { ParentTaskSummary, SubtaskProgress } from "@/lib/db/tasks";
 import { Badge } from "@/components/ui/badge";
 import { getColumnIcon } from "@/lib/column";
 import { getDueDateStatus, parseLocalDate } from "@/lib/due-date-status";
@@ -52,15 +55,20 @@ export const TaskCardView = memo(function TaskCardView({
   isFinal = false,
   dimmed,
   taskKey,
+  parentKey,
+  subtaskProgress,
 }: {
   task: Task;
   labels?: Label[];
   isFinal?: boolean;
   dimmed?: boolean;
   taskKey: string;
+  parentKey?: string;
+  subtaskProgress?: SubtaskProgress;
 }) {
   const dueDateStatus = getDueDateStatus(task.dueDate, isFinal);
   const isOverdue = dueDateStatus === "overdue";
+  const { t } = useTranslation("board");
   const { t: tCommon } = useTranslation("common");
   const priorityLabels: Record<Task["priority"], string> = {
     urgent: tCommon("priority.urgent"),
@@ -71,6 +79,9 @@ export const TaskCardView = memo(function TaskCardView({
   };
   const priorityText = priorityLabels[task.priority];
   const checklist = getChecklistStats(task.description);
+  const hasSubtasks =
+    subtaskProgress !== undefined && subtaskProgress.total > 0;
+  const showFooter = !isFinal || Boolean(checklist) || hasSubtasks;
 
   return (
     <article
@@ -85,10 +96,20 @@ export const TaskCardView = memo(function TaskCardView({
             : "border-border/80 hover:bg-background hover:shadow-sm"),
       )}
     >
-      <div className="mb-2 font-medium text-[11px] text-muted-foreground/90">
-        {taskKey}
+      <div className="mb-2 flex items-center gap-1.5 font-medium text-[11px] text-muted-foreground/90">
+        <span className="truncate">{taskKey}</span>
+        {parentKey && (
+          <span
+            title={t("card.subtaskOf", { key: parentKey })}
+            aria-label={t("card.subtaskOf", { key: parentKey })}
+            className="inline-flex min-w-0 items-center gap-0.5 rounded bg-muted/70 px-1 py-0.5 font-mono text-[10px] font-medium text-muted-foreground"
+          >
+            <CornerLeftUp className="size-2.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{parentKey}</span>
+          </span>
+        )}
       </div>
-      <div className={cn((!isFinal || checklist) && "mb-2.5")}>
+      <div className={cn(showFooter && "mb-2.5")}>
         <div
           className={cn(
             "overflow-hidden wrap-break-word font-medium text-[15px] leading-5",
@@ -112,7 +133,7 @@ export const TaskCardView = memo(function TaskCardView({
         </div>
       )}
 
-      {(!isFinal || checklist) && (
+      {showFooter && (
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
           {!isFinal && (
             <Badge
@@ -145,6 +166,27 @@ export const TaskCardView = memo(function TaskCardView({
               <span>{formatShortDate(parseLocalDate(task.dueDate))}</span>
             </div>
           )}
+          {hasSubtasks && (
+            <span
+              title={t("card.subtaskProgress", {
+                done: subtaskProgress.done,
+                count: subtaskProgress.total,
+              })}
+              aria-label={t("card.subtaskProgress", {
+                done: subtaskProgress.done,
+                count: subtaskProgress.total,
+              })}
+              className={cn(
+                "inline-flex h-5 shrink-0 cursor-default items-center gap-1 rounded-md px-1.5 text-[10px] font-medium tabular-nums",
+                subtaskProgress.done === subtaskProgress.total
+                  ? "bg-success/10 text-success-foreground"
+                  : "bg-muted text-muted-foreground",
+              )}
+            >
+              <ListTree className="size-3 shrink-0" aria-hidden="true" />
+              {subtaskProgress.done}/{subtaskProgress.total}
+            </span>
+          )}
           {checklist && (
             <span className="inline-flex h-5 shrink-0 cursor-default items-center gap-1 rounded-md px-1 text-[10px] tabular-nums">
               <SquareCheckBig className="size-3" aria-hidden="true" />
@@ -165,6 +207,8 @@ function SortableTaskCard({
   justDraggedRef,
   onOpen,
   taskKey,
+  parentKey,
+  subtaskProgress,
 }: {
   task: Task;
   labels?: Label[];
@@ -173,6 +217,8 @@ function SortableTaskCard({
   justDraggedRef: React.RefObject<boolean>;
   onOpen: (taskId: string) => void;
   taskKey: string;
+  parentKey?: string;
+  subtaskProgress?: SubtaskProgress;
 }) {
   const {
     attributes,
@@ -205,6 +251,8 @@ function SortableTaskCard({
         isFinal={isFinal}
         dimmed={isDragging}
         taskKey={taskKey}
+        parentKey={parentKey}
+        subtaskProgress={subtaskProgress}
       />
     </div>
   );
@@ -231,6 +279,8 @@ function boardColumnPropsEqual(
     prev.column === next.column &&
     sameTaskList(prev.tasks, next.tasks) &&
     prev.labelsByTask === next.labelsByTask &&
+    prev.subtaskStatsByParent === next.subtaskStatsByParent &&
+    prev.parentSummaries === next.parentSummaries &&
     prev.filterActive === next.filterActive &&
     prev.disabled === next.disabled &&
     prev.justDraggedRef === next.justDraggedRef &&
@@ -246,6 +296,8 @@ interface BoardColumnProps {
   column: Column;
   tasks: Task[];
   labelsByTask: Map<string, Label[]>;
+  subtaskStatsByParent: Map<string, SubtaskProgress>;
+  parentSummaries: Map<string, ParentTaskSummary>;
   filterActive: boolean;
   disabled: boolean;
   justDraggedRef: React.RefObject<boolean>;
@@ -262,6 +314,8 @@ const BoardColumn = memo(function BoardColumn({
   column,
   tasks,
   labelsByTask,
+  subtaskStatsByParent,
+  parentSummaries,
   filterActive,
   disabled,
   justDraggedRef,
@@ -333,18 +387,28 @@ const BoardColumn = memo(function BoardColumn({
           items={tasks.map((task) => task.id)}
           strategy={verticalListSortingStrategy}
         >
-          {tasks.map((task) => (
-            <SortableTaskCard
-              key={task.id}
-              task={task}
-              labels={labelsByTask.get(task.id)}
-              isFinal={column.isFinal}
-              disabled={disabled}
-              justDraggedRef={justDraggedRef}
-              onOpen={onOpenTask}
-              taskKey={taskKey(projectSlug, task.number)}
-            />
-          ))}
+          {tasks.map((task) => {
+            const parentSummary = task.parentId
+              ? parentSummaries.get(task.parentId)
+              : undefined;
+            const parentKey = parentSummary
+              ? taskKey(projectSlug, parentSummary.number)
+              : undefined;
+            return (
+              <SortableTaskCard
+                key={task.id}
+                task={task}
+                labels={labelsByTask.get(task.id)}
+                isFinal={column.isFinal}
+                disabled={disabled}
+                justDraggedRef={justDraggedRef}
+                onOpen={onOpenTask}
+                taskKey={taskKey(projectSlug, task.number)}
+                parentKey={parentKey || undefined}
+                subtaskProgress={subtaskStatsByParent.get(task.id)}
+              />
+            );
+          })}
         </SortableContext>
         {tasks.length === 0 && (
           <p className="px-1.5 py-1 text-xs text-muted-foreground">

@@ -1,6 +1,12 @@
 import { differenceInCalendarDays } from "date-fns";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, CalendarDays, ChartGantt } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarDays,
+  ChartGantt,
+  CornerLeftUp,
+  ListTree,
+} from "lucide-react";
 import {
   type JSX,
   type PointerEvent as ReactPointerEvent,
@@ -12,7 +18,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { db } from "@/lib/db/db";
-import { rescheduleTask } from "@/lib/db/tasks";
+import { rescheduleTask, type SubtaskProgress } from "@/lib/db/tasks";
 import type { ColumnSlug, TaskPriority } from "@/lib/db/schema";
 import { toast } from "@/lib/toast";
 import { getColumnIcon } from "@/lib/column";
@@ -64,6 +70,8 @@ export type TimelineGanttTask = TimelineTaskInput & {
   priority: TaskPriority;
   /** Ticket key (`SLUG-12`); empty until the route resolves the project. */
   key: string;
+  parentKey?: string;
+  subtaskProgress?: SubtaskProgress;
 };
 
 const MONTH_ROW_HEIGHT = 28;
@@ -824,6 +832,19 @@ function TimelineRow({
   const { task } = row;
   const range = formatDayRange(task.chartStart, task.chartEnd);
   const label = task.key ? `${task.key} · ${task.title}` : task.title;
+  const hasSubtasks =
+    task.subtaskProgress !== undefined && task.subtaskProgress.total > 0;
+  const hierarchyLabel = task.parentKey
+    ? t("subtaskOf", { parentKey: task.parentKey })
+    : hasSubtasks
+      ? t("subtaskProgress", {
+          done: task.subtaskProgress!.done,
+          count: task.subtaskProgress!.total,
+        })
+      : null;
+  const accessibleLabel = hierarchyLabel
+    ? `${label} (${hierarchyLabel})`
+    : label;
   const priorityLabels: Record<TaskPriority, string> = {
     urgent: tCommon("priority.urgent"),
     high: tCommon("priority.high"),
@@ -881,6 +902,35 @@ function TimelineRow({
               <span className="min-w-0 flex-1 truncate text-xs text-foreground">
                 {task.title}
               </span>
+              {task.parentKey && (
+                <span
+                  title={t("subtaskOf", { parentKey: task.parentKey })}
+                  className="inline-flex shrink-0 items-center gap-0.5 rounded bg-muted/70 px-1 py-0.5 font-mono text-[10px] font-medium text-muted-foreground"
+                >
+                  <CornerLeftUp
+                    className="size-2.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  {task.parentKey}
+                </span>
+              )}
+              {hasSubtasks && (
+                <span
+                  title={t("subtaskProgress", {
+                    done: task.subtaskProgress!.done,
+                    count: task.subtaskProgress!.total,
+                  })}
+                  className={cn(
+                    "inline-flex shrink-0 items-center gap-0.5 rounded px-1 py-0.5 text-[10px] font-medium tabular-nums",
+                    task.subtaskProgress!.done === task.subtaskProgress!.total
+                      ? "bg-success/10 text-success-foreground"
+                      : "bg-muted text-muted-foreground",
+                  )}
+                >
+                  <ListTree className="size-2.5 shrink-0" aria-hidden="true" />
+                  {task.subtaskProgress!.done}/{task.subtaskProgress!.total}
+                </span>
+              )}
             </button>
           </div>
           <div
@@ -893,8 +943,11 @@ function TimelineRow({
             {offscreenSide && (
               <button
                 type="button"
-                aria-label={t("scrollToTask", { label, range })}
-                title={t("scrollToTask", { label, range })}
+                aria-label={t("scrollToTask", {
+                  label: accessibleLabel,
+                  range,
+                })}
+                title={t("scrollToTask", { label: accessibleLabel, range })}
                 onClick={() => onScrollToRow(row)}
                 className="sticky z-10 flex cursor-pointer items-center justify-center rounded-md border border-border bg-background/95 text-muted-foreground shadow-xs transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 style={{
@@ -936,7 +989,10 @@ function TimelineRow({
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    aria-label={t("taskBarLabel", { label, range })}
+                    aria-label={t("taskBarLabel", {
+                      label: accessibleLabel,
+                      range,
+                    })}
                     data-task-status={task.status}
                     onPointerDown={(event) => {
                       setPreviewOpen(false);
@@ -983,6 +1039,31 @@ function TimelineRow({
                       />
                       <span>{range}</span>
                     </div>
+                    {task.parentKey && (
+                      <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                        <CornerLeftUp
+                          className="size-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {t("subtaskOf", { parentKey: task.parentKey })}
+                        </span>
+                      </div>
+                    )}
+                    {hasSubtasks && (
+                      <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                        <ListTree
+                          className="size-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span className="tabular-nums">
+                          {t("subtaskProgress", {
+                            done: task.subtaskProgress!.done,
+                            count: task.subtaskProgress!.total,
+                          })}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </TooltipContent>
               </Tooltip>
