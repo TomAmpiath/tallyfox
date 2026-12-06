@@ -5,11 +5,15 @@ import type { BoardFilterSubjectDef } from "./use-board-filter-subjects";
 
 export function BoardActiveFiltersBar({
   subjects,
+  hideSubtasks = false,
+  onClearHideSubtasks,
   searchQuery = "",
   onClearSearch,
   onClearAll,
 }: {
   subjects: BoardFilterSubjectDef[];
+  hideSubtasks?: boolean;
+  onClearHideSubtasks?: () => void;
   searchQuery?: string;
   onClearSearch?: () => void;
   onClearAll: () => void;
@@ -18,7 +22,8 @@ export function BoardActiveFiltersBar({
   const active = subjects.filter((subject) => subject.selected.length > 0);
   const query = searchQuery.trim();
   const searching = query !== "" && onClearSearch !== undefined;
-  if (active.length === 0 && !searching) return null;
+  const hidingSubtasks = hideSubtasks && onClearHideSubtasks !== undefined;
+  if (active.length === 0 && !searching && !hidingSubtasks) return null;
 
   const labelFor = (subject: BoardFilterSubjectDef, value: string) =>
     subject.options.find((option) => option.value === value)?.label ?? value;
@@ -41,6 +46,21 @@ export function BoardActiveFiltersBar({
               type="button"
               onClick={onClearSearch}
               aria-label={t("activeFilters.clearSearchFor", { query })}
+              className="flex shrink-0 items-center rounded outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X className="size-3.5" aria-hidden="true" />
+            </button>
+          </span>
+        )}
+        {hidingSubtasks && (
+          <span className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-md border border-border bg-background px-1.5 text-xs text-foreground">
+            <span className="min-w-0 truncate">
+              {t("activeFilters.hideSubtasks")}
+            </span>
+            <button
+              type="button"
+              onClick={onClearHideSubtasks}
+              aria-label={t("activeFilters.removeHideSubtasks")}
               className="flex shrink-0 items-center rounded outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="size-3.5" aria-hidden="true" />

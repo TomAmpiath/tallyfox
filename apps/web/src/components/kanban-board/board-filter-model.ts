@@ -48,6 +48,7 @@ export interface BoardFilters {
   labels: string[] | null;
   dueDate: DueDateFilterValue[] | null;
   negated: BoardFilterSubject[] | null;
+  hideSubtasks: boolean;
 }
 
 export const EMPTY_BOARD_FILTERS: BoardFilters = {
@@ -56,6 +57,7 @@ export const EMPTY_BOARD_FILTERS: BoardFilters = {
   labels: null,
   dueDate: null,
   negated: null,
+  hideSubtasks: false,
 };
 
 export interface BoardFilterContext {
@@ -66,8 +68,10 @@ export interface BoardFilterContext {
 
 /** Badge count: active subjects, not values; negation never inflates it. */
 export function countActiveBoardFilters(filters: BoardFilters): number {
-  return BOARD_FILTER_SUBJECTS.filter((key) => (filters[key]?.length ?? 0) > 0)
-    .length;
+  return (
+    BOARD_FILTER_SUBJECTS.filter((key) => (filters[key]?.length ?? 0) > 0)
+      .length + (filters.hideSubtasks ? 1 : 0)
+  );
 }
 
 function stringList(value: unknown): string[] | null {
@@ -96,6 +100,7 @@ export function normalizeBoardFilters(raw: unknown): BoardFilters {
     labels: stringList(candidate.labels),
     dueDate: stringListIn(candidate.dueDate, DUE_DATE_VALUES),
     negated: stringListIn(candidate.negated, BOARD_FILTER_SUBJECTS),
+    hideSubtasks: candidate.hideSubtasks === true,
   };
 }
 
@@ -109,6 +114,13 @@ export function toggleBoardFilterValue(
     return next.length > 0 ? next : null;
   }
   return [...ids, id];
+}
+
+export function toggleHideSubtasks(filters: BoardFilters): BoardFilters {
+  return {
+    ...filters,
+    hideSubtasks: !filters.hideSubtasks,
+  };
 }
 
 function matchesDueDateValue(
@@ -156,6 +168,7 @@ export function taskMatchesBoardFilters(
   filters: BoardFilters,
   context: BoardFilterContext,
 ): boolean {
+  if (filters.hideSubtasks && task.parentId !== undefined) return false;
   const query = context.query.trim().toLowerCase();
   if (query && !(task.title?.toLowerCase() ?? "").includes(query)) return false;
 

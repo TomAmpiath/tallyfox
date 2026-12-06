@@ -10,7 +10,11 @@ import { buildMonthWeeks } from "@/components/calendar/month-grid-model";
 import { useWeekStartsOn } from "@/components/calendar/use-week-starts-on";
 import TaskDrawer from "@/components/task/task-drawer";
 import { getProject } from "@/lib/db/projects";
-import { getProjectTasks } from "@/lib/db/tasks";
+import {
+  getProjectParentSummaries,
+  getProjectSubtaskStats,
+  getProjectTasks,
+} from "@/lib/db/tasks";
 import { projectRouteHead } from "@/lib/seo";
 import { db } from "@/lib/db/db";
 import { parseLocalDate } from "@/lib/due-date-status";
@@ -55,6 +59,14 @@ function RouteComponent() {
   const navigate = useNavigate();
   const tasks = useLiveQuery(() => getProjectTasks(db, projectId), [projectId]);
   const project = useLiveQuery(() => getProject(db, projectId), [projectId]);
+  const subtaskStatsByParent = useLiveQuery(
+    () => getProjectSubtaskStats(db, projectId),
+    [projectId],
+  );
+  const parentSummaries = useLiveQuery(
+    () => getProjectParentSummaries(db, projectId),
+    [projectId],
+  );
   const slug = project?.slug ?? "";
   const maxLanes = useMaxLanes();
   const [visibleMonth, setVisibleMonth] = useState(() =>
@@ -76,18 +88,26 @@ function RouteComponent() {
           scheduleStart <= scheduleEnd ? scheduleStart : scheduleEnd;
         const later =
           scheduleStart <= scheduleEnd ? scheduleEnd : scheduleStart;
+        const parentSummary = task.parentId
+          ? parentSummaries?.get(task.parentId)
+          : undefined;
+        const parentKey = parentSummary
+          ? taskKey(slug, parentSummary.number)
+          : undefined;
         return [
           {
             id: task.id,
             title: task.title,
             status: task.status,
             key: taskKey(slug, task.number),
+            parentKey: parentKey || undefined,
+            subtaskProgress: subtaskStatsByParent?.get(task.id),
             scheduleStart: earlier,
             scheduleEnd: later,
           },
         ];
       }),
-    [tasks, slug],
+    [tasks, slug, parentSummaries, subtaskStatsByParent],
   );
 
   const weeks = useMemo(

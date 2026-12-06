@@ -1,6 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ChevronRight, Plus, SquareCheck } from "lucide-react";
+import {
+  ChevronRight,
+  CornerLeftUp,
+  ListTree,
+  Plus,
+  SquareCheck,
+} from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ProjectLayout } from "@/components/common/project-layout";
@@ -17,7 +23,13 @@ import {
 } from "@/lib/due-date-status";
 import { getProjectTaskLabels } from "@/lib/db/labels";
 import { getProject } from "@/lib/db/projects";
-import { getProjectColumns, getProjectTasks } from "@/lib/db/tasks";
+import {
+  getProjectColumns,
+  getProjectParentSummaries,
+  getProjectSubtaskStats,
+  getProjectTasks,
+  type SubtaskProgress,
+} from "@/lib/db/tasks";
 import { projectRouteHead } from "@/lib/seo";
 import { db } from "@/lib/db/db";
 import type { Column, Label, Task } from "@/lib/db/schema";
@@ -68,12 +80,16 @@ function TaskRow({
   projectSlug,
   labels,
   isFinal,
+  parentKey,
+  subtaskProgress,
   onOpen,
 }: {
   task: Task;
   projectSlug: string;
   labels: Label[];
   isFinal: boolean;
+  parentKey?: string;
+  subtaskProgress?: SubtaskProgress;
   onOpen: (taskId: string) => void;
 }) {
   const { t } = useTranslation("list");
@@ -113,7 +129,40 @@ function TaskRow({
       </span>
 
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <span className="truncate text-sm text-foreground">{task.title}</span>
+        <span className="min-w-0 truncate text-sm text-foreground">
+          {task.title}
+        </span>
+        {parentKey && (
+          <span
+            title={t("subtaskOf", { key: parentKey })}
+            aria-label={t("subtaskOf", { key: parentKey })}
+            className="inline-flex shrink-0 items-center gap-0.5 rounded bg-muted/70 px-1.5 py-0.5 font-mono text-[11px] font-medium text-muted-foreground"
+          >
+            <CornerLeftUp className="size-3 shrink-0" aria-hidden="true" />
+            {parentKey}
+          </span>
+        )}
+        {subtaskProgress && subtaskProgress.total > 0 && (
+          <span
+            title={t("subtaskProgress", {
+              done: subtaskProgress.done,
+              count: subtaskProgress.total,
+            })}
+            aria-label={t("subtaskProgress", {
+              done: subtaskProgress.done,
+              count: subtaskProgress.total,
+            })}
+            className={cn(
+              "inline-flex h-5 shrink-0 cursor-default items-center gap-1 rounded-md px-1.5 text-xs font-medium tabular-nums",
+              subtaskProgress.done === subtaskProgress.total
+                ? "bg-success/10 text-success-foreground"
+                : "bg-muted text-muted-foreground",
+            )}
+          >
+            <ListTree className="size-3 shrink-0" aria-hidden="true" />
+            {subtaskProgress.done}/{subtaskProgress.total}
+          </span>
+        )}
         {stats && (
           <span className="inline-flex h-5 shrink-0 cursor-default items-center gap-1 rounded-md px-1 text-xs tabular-nums text-muted-foreground">
             <SquareCheck className="size-3" aria-hidden="true" />
@@ -186,6 +235,14 @@ function RouteComponent() {
     () => getProjectTaskLabels(db, projectId),
     [projectId],
   );
+  const subtaskStatsByParent = useLiveQuery(
+    () => getProjectSubtaskStats(db, projectId),
+    [projectId],
+  );
+  const parentSummaries = useLiveQuery(
+    () => getProjectParentSummaries(db, projectId),
+    [projectId],
+  );
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [createColumn, setCreateColumn] = useState<Column | null>(null);
 
@@ -209,7 +266,9 @@ function RouteComponent() {
     tasks === undefined ||
     project === undefined ||
     columns === undefined ||
-    labelsByTask === undefined
+    labelsByTask === undefined ||
+    subtaskStatsByParent === undefined ||
+    parentSummaries === undefined
   ) {
     return (
       <ProjectLayout projectId={projectId} activeView="list">
@@ -277,16 +336,26 @@ function RouteComponent() {
                 {isExpanded &&
                   (columnTasks.length > 0 ? (
                     <div className="bg-card">
-                      {columnTasks.map((task) => (
-                        <TaskRow
-                          key={task.id}
-                          task={task}
-                          projectSlug={project.slug}
-                          labels={labelsByTask.get(task.id) ?? []}
-                          isFinal={column.isFinal}
-                          onOpen={openTask}
-                        />
-                      ))}
+                      {columnTasks.map((task) => {
+                        const parentSummary = task.parentId
+                          ? parentSummaries.get(task.parentId)
+                          : undefined;
+                        const parentKey = parentSummary
+                          ? taskKey(project.slug, parentSummary.number)
+                          : undefined;
+                        return (
+                          <TaskRow
+                            key={task.id}
+                            task={task}
+                            projectSlug={project.slug}
+                            labels={labelsByTask.get(task.id) ?? []}
+                            isFinal={column.isFinal}
+                            parentKey={parentKey || undefined}
+                            subtaskProgress={subtaskStatsByParent.get(task.id)}
+                            onOpen={openTask}
+                          />
+                        );
+                      })}
                     </div>
                   ) : (
                     <div className="px-4 py-6 text-center text-xs text-muted-foreground">

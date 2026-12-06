@@ -12,7 +12,12 @@ import {
 } from "@/components/timeline/timeline-model";
 import TaskDrawer from "@/components/task/task-drawer";
 import { getProject } from "@/lib/db/projects";
-import { getProjectColumns, getProjectTasks } from "@/lib/db/tasks";
+import {
+  getProjectColumns,
+  getProjectParentSummaries,
+  getProjectSubtaskStats,
+  getProjectTasks,
+} from "@/lib/db/tasks";
 import { projectRouteHead } from "@/lib/seo";
 import { db } from "@/lib/db/db";
 import { taskKey } from "@/lib/task-key";
@@ -37,6 +42,14 @@ function RouteComponent() {
     [projectId],
   );
   const project = useLiveQuery(() => getProject(db, projectId), [projectId]);
+  const subtaskStatsByParent = useLiveQuery(
+    () => getProjectSubtaskStats(db, projectId),
+    [projectId],
+  );
+  const parentSummaries = useLiveQuery(
+    () => getProjectParentSummaries(db, projectId),
+    [projectId],
+  );
   const slug = project?.slug ?? "";
 
   const timelineTasks: TimelineGanttTask[] = useMemo(() => {
@@ -45,6 +58,12 @@ function RouteComponent() {
     );
     return (tasks ?? []).map((task) => {
       const column = columnsBySlug.get(String(task.status));
+      const parentSummary = task.parentId
+        ? parentSummaries?.get(task.parentId)
+        : undefined;
+      const parentKey = parentSummary
+        ? taskKey(slug, parentSummary.number)
+        : undefined;
       return {
         id: task.id,
         title: task.title,
@@ -53,12 +72,14 @@ function RouteComponent() {
         isFinal: column?.isFinal ?? false,
         priority: task.priority,
         key: taskKey(slug, task.number),
+        parentKey: parentKey || undefined,
+        subtaskProgress: subtaskStatsByParent?.get(task.id),
         startDate: task.startDate,
         dueDate: task.dueDate,
         position: task.position,
       };
     });
-  }, [tasks, columns, slug]);
+  }, [tasks, columns, slug, parentSummaries, subtaskStatsByParent]);
 
   const [rangeState, setRangeState] = useState(() => ({
     projectId,
