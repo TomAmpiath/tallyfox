@@ -50,6 +50,8 @@ export interface Project {
   icon: string;
   position: number;
   lastTaskNumber: number;
+  /** When true, blocks moving a parent task into a final column while subtasks remain incomplete. */
+  blockParentCompletion?: boolean;
   createdAt: number;
   updatedAt: number;
 }

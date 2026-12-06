@@ -763,10 +763,52 @@ export async function updateTaskDueDate(
 }
 
 /**
+ * Thrown when a project enables parent completion blocking and a non-final
+ * parent task is moved into a final column while subtasks remain incomplete.
+ */
+export class ParentCompletionBlockedError extends Error {
+  readonly remainingSubtasks: number;
+
+  constructor(remainingSubtasks: number) {
+    super(
+      `Cannot mark task done while ${remainingSubtasks} ${remainingSubtasks === 1 ? "subtask remains" : "subtasks remain"} incomplete.`,
+    );
+    this.name = "ParentCompletionBlockedError";
+    this.remainingSubtasks = remainingSubtasks;
+  }
+}
+
+async function assertParentCompletionAllowed(
+  database: NanoboardDB,
+  projectId: string,
+  transitions: { task: Task; destinationColumn: Column }[],
+  columnsById: Map<string, Column>,
+): Promise<void> {
+  const project = await database.projects.get(projectId);
+  if (!project?.blockParentCompletion) return;
+
+  for (const { task, destinationColumn } of transitions) {
+    const sourceColumn = columnsById.get(task.columnId);
+    if (sourceColumn?.isFinal || !destinationColumn.isFinal) continue;
+
+    const subtasks = await database.tasks
+      .where("parentId")
+      .equals(task.id)
+      .toArray();
+    const remaining = subtasks.filter(
+      (subtask) => !columnsById.get(subtask.columnId)?.isFinal,
+    ).length;
+    if (remaining > 0) {
+      throw new ParentCompletionBlockedError(remaining);
+    }
+  }
+}
+
+/**
  * Same-project column move primitive (the future drag-and-drop drop
  * handler calls exactly this). Resolves the column by slug, syncs
- * `status` + `columnId`, appends `max+1`. Throws on missing task or
- * unknown slug.
+ * `status` + `columnId`, appends `max+1`. Throws on missing task,
+ * unknown slug, or blocked parent completion.
  */
 export async function moveTaskToColumn(
   database: NanoboardDB,
@@ -777,19 +819,27 @@ export async function moveTaskToColumn(
     "rw",
     database.tasks,
     database.columns,
+    database.projects,
     async () => {
       const task = await database.tasks.get(id);
       if (!task) {
         throw new Error("Task not found.");
       }
-      const destination = await database.columns
+      const columns = await database.columns
         .where("projectId")
         .equals(task.projectId)
-        .filter((candidate) => candidate.slug === slug)
-        .first();
+        .toArray();
+      const destination = columns.find((candidate) => candidate.slug === slug);
       if (!destination) {
         throw new Error(`Unknown column "${slug}" in this project.`);
       }
+      const columnsById = new Map(columns.map((column) => [column.id, column]));
+      await assertParentCompletionAllowed(
+        database,
+        task.projectId,
+        [{ task, destinationColumn: destination }],
+        columnsById,
+      );
       const position = await nextColumnPosition(
         database,
         task.projectId,
@@ -876,6 +926,7 @@ export async function reorderTasks(
     "rw",
     database.tasks,
     database.columns,
+    database.projects,
     async () => {
       const columns = await database.columns
         .where("projectId")
@@ -899,6 +950,24 @@ export async function reorderTasks(
           throw new Error("Tasks must belong to the requested project.");
         }
       }
+
+      const columnsById = new Map(columns.map((column) => [column.id, column]));
+      const taskById = new Map(existing.map((task) => [task.id, task]));
+      const transitions: { task: Task; destinationColumn: Column }[] = [];
+      for (const item of items) {
+        if (item.status === undefined) continue;
+        const task = taskById.get(item.id);
+        const destinationColumn = columnBySlug.get(item.status);
+        if (task && destinationColumn) {
+          transitions.push({ task, destinationColumn });
+        }
+      }
+      await assertParentCompletionAllowed(
+        database,
+        projectId,
+        transitions,
+        columnsById,
+      );
 
       for (const item of items) {
         if (item.status === undefined) {

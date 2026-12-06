@@ -142,7 +142,9 @@
       "removeFilter": "Retirer le filtre {{label}} {{subject}}",
       "clearAll": "Tout effacer"
     },
-    "moveTaskFailed": "Échec du déplacement de la tâche"
+    "moveTaskFailed": "Échec du déplacement de la tâche",
+    "parentCompletionBlocked_one": "Terminez ou retirez {{count}} sous-tâche restante avant de marquer cette tâche comme terminée.",
+    "parentCompletionBlocked_other": "Terminez ou retirez {{count}} sous-tâches restantes avant de marquer cette tâche comme terminée."
   },
   "list": {
     "priority": "Priorité : {{priority}}",
@@ -293,6 +295,8 @@
     },
     "create": {
       "appName": "NANOBOARD",
+      "blockParentCompletionHint": "Empêche de déplacer une tâche parente vers une colonne terminée tant qu'une sous-tâche reste inachevée.",
+      "blockParentCompletionLabel": "Bloquer la finalisation d'une tâche parente tant que ses sous-tâches ne sont pas terminées",
       "cancel": "Annuler",
       "creating": "Création",
       "description": "Créer un nouveau projet",
@@ -318,6 +322,8 @@
       "title": "Supprimer le projet ?"
     },
     "edit": {
+      "blockParentCompletionHint": "Empêche de déplacer une tâche parente vers une colonne terminée tant qu'une sous-tâche reste inachevée.",
+      "blockParentCompletionLabel": "Bloquer la finalisation d'une tâche parente tant que ses sous-tâches ne sont pas terminées",
       "cancel": "Annuler",
       "description": "Renommer {{name}}, modifier son slug, son icône ou sa description",
       "descriptionLabel": "Description",
@@ -869,6 +875,8 @@
       "error": "Échec de la mise à jour de la priorité"
     },
     "column": {
+      "blockedParentTooltip_one": "Terminez ou retirez d'abord {{count}} sous-tâche restante",
+      "blockedParentTooltip_other": "Terminez ou retirez d'abord {{count}} sous-tâches restantes",
       "error": "Échec du déplacement de la tâche"
     },
     "dates": {

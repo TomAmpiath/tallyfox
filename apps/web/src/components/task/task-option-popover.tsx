@@ -1,15 +1,24 @@
 import { Check } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 
 export interface PopoverOption {
   key: string;
   label: React.ReactNode;
+  disabled?: boolean;
+  disabledTooltip?: string;
 }
 
 /**
@@ -36,26 +45,59 @@ export default function TaskOptionPopover({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
       <PopoverContent className="w-48 p-0" align={align}>
-        <div>
-          {options.map((option) => (
-            <Button
-              key={option.key}
-              variant="ghost"
-              size="sm"
-              className="h-8 w-full justify-start gap-2 rounded-none px-2 first:rounded-t-md last:rounded-b-md"
-              onClick={() => {
-                void onSelect(option.key).then((ok) => {
-                  if (ok) setOpen(false);
-                });
-              }}
-            >
-              {option.label}
-              {selectedKey === option.key && (
-                <Check className="ml-auto h-4 w-4" />
-              )}
-            </Button>
-          ))}
-        </div>
+        <TooltipProvider>
+          <div>
+            {options.map((option, index) => {
+              const item = (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={option.disabled}
+                  aria-disabled={option.disabled || undefined}
+                  className={cn(
+                    "h-8 w-full justify-start gap-2 rounded-none px-2",
+                    index === 0 && "rounded-t-md",
+                    index === options.length - 1 && "rounded-b-md",
+                    option.disabled && "text-muted-foreground opacity-50",
+                  )}
+                  onClick={() => {
+                    if (option.disabled) return;
+                    void onSelect(option.key).then((ok) => {
+                      if (ok) setOpen(false);
+                    });
+                  }}
+                >
+                  {option.label}
+                  {selectedKey === option.key && (
+                    <Check className="ml-auto h-4 w-4" />
+                  )}
+                </Button>
+              );
+
+              if (option.disabled && option.disabledTooltip) {
+                return (
+                  <Tooltip key={option.key}>
+                    <TooltipTrigger
+                      render={
+                        <span
+                          tabIndex={0}
+                          className="block w-full cursor-not-allowed outline-none"
+                        />
+                      }
+                    >
+                      {item}
+                    </TooltipTrigger>
+                    <TooltipContent side="right">
+                      {option.disabledTooltip}
+                    </TooltipContent>
+                  </Tooltip>
+                );
+              }
+
+              return <Fragment key={option.key}>{item}</Fragment>;
+            })}
+          </div>
+        </TooltipProvider>
       </PopoverContent>
     </Popover>
   );
