@@ -137,7 +137,7 @@ export function ExportBackupDialog({
                       id="backup-export-passphrase"
                       type={showPassphrase ? "text" : "password"}
                       autoComplete="new-password"
-                      className="h-9 pr-9 text-sm"
+                      className="pr-9 text-sm"
                       value={passphrase}
                       disabled={!cryptoAvailable || exporting}
                       onChange={(event) => setPassphrase(event.target.value)}
@@ -172,7 +172,7 @@ export function ExportBackupDialog({
                     id="backup-export-confirm-passphrase"
                     type={showPassphrase ? "text" : "password"}
                     autoComplete="new-password"
-                    className="h-9 text-sm"
+                    className="text-sm"
                     value={confirmPassphrase}
                     disabled={!cryptoAvailable || exporting}
                     onChange={(event) =>

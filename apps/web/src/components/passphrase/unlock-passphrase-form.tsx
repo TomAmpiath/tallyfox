@@ -101,7 +101,7 @@ export function UnlockPassphraseForm({
               id={inputId}
               type={showPassphrase ? "text" : "password"}
               autoComplete="off"
-              className="h-9 pr-9 text-sm"
+              className="pr-9 text-sm"
               value={passphrase}
               disabled={busy || !cryptoAvailable}
               onChange={(event) => onPassphraseChange(event.target.value)}
