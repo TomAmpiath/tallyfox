@@ -55,11 +55,9 @@
       "add": "Ajouter un projet",
       "archives": "Archives",
       "delete": "Supprimer le projet",
-      "edit": "Modifier le projet",
-      "export": "Exporter les tâches",
-      "import": "Importer des tâches",
       "label": "Projets",
       "moreActions": "Plus d'actions pour {{name}}",
+      "settings": "Paramètres du projet",
       "view": "Voir le projet"
     },
     "settings": "Paramètres",
@@ -338,22 +336,52 @@
       "submit": "Supprimer",
       "title": "Supprimer le projet ?"
     },
-    "edit": {
-      "blockParentCompletionHint": "Empêche de déplacer une tâche parente vers une colonne terminée tant qu'une sous-tâche reste inachevée.",
-      "blockParentCompletionLabel": "Bloquer la finalisation d'une tâche parente tant que ses sous-tâches ne sont pas terminées",
-      "cancel": "Annuler",
-      "description": "Renommer {{name}}, modifier son slug, son icône ou sa description",
-      "descriptionLabel": "Description",
-      "descriptionPlaceholder": "De quoi parle ce projet ?",
-      "errors": {
-        "update": "Échec de la mise à jour du projet"
-      },
-      "fallbackName": "projet",
-      "nameLabel": "Nom",
-      "saving": "Enregistrement",
-      "slugLabel": "Slug (lettres et chiffres, 5 max, commence par une lettre)",
-      "submit": "Enregistrer",
-      "title": "Modifier le projet"
+    "settings": {
+      "general": {
+        "behavior": {
+          "blockParentCompletionHint": "Empêche de déplacer une tâche parente vers une colonne terminée tant qu'une sous-tâche reste inachevée.",
+          "blockParentCompletionLabel": "Bloquer la finalisation d'une tâche parente tant que ses sous-tâches ne sont pas terminées",
+          "description": "Définissez les règles de finalisation des tâches dans ce projet.",
+          "title": "Comportement des tâches"
+        },
+        "dangerZone": {
+          "deleteButton": "Supprimer le projet",
+          "deleteDescription": "Supprime définitivement ce projet ainsi que toutes ses colonnes, tâches, étiquettes, pages et son tableau blanc. Cette action est irréversible.",
+          "deleteTitle": "Supprimer le projet",
+          "description": "Actions irréversibles pour ce projet.",
+          "title": "Zone de danger"
+        },
+        "description": "Gérez les informations du projet, le comportement des tâches, le transfert de tâches et la suppression.",
+        "details": {
+          "description": "Modifiez l'icône, le nom, la clé et la description de ce projet.",
+          "descriptionLabel": "Description",
+          "descriptionPlaceholder": "De quoi parle ce projet ?",
+          "iconLabel": "Icône",
+          "keyHint": "Lettres et chiffres, 5 max, commence par une lettre. Les tâches s'affichent comme {{example}}-1.",
+          "keyLabel": "Clé",
+          "nameLabel": "Nom",
+          "namePlaceholder": "Nom du projet",
+          "reset": "Réinitialiser",
+          "save": "Enregistrer",
+          "saved": "Paramètres du projet enregistrés.",
+          "saving": "Enregistrement",
+          "title": "Détails du projet"
+        },
+        "errors": {
+          "update": "Échec de la mise à jour du projet"
+        },
+        "title": "Général",
+        "transfer": {
+          "description": "Exportez les tâches de ce projet ou importez des tâches depuis un fichier JSON.",
+          "exportButton": "Exporter les tâches",
+          "exportDescription": "Téléchargez les tâches de ce projet dans un fichier JSON, éventuellement protégé par une phrase secrète.",
+          "exportTitle": "Exporter les tâches",
+          "importButton": "Importer les tâches",
+          "importDescription": "Ajoutez des tâches depuis un export JSON dans ce projet.",
+          "importTitle": "Importer les tâches",
+          "title": "Transfert de tâches"
+        }
+      }
     },
     "export": {
       "title": "Exporter les tâches",
@@ -436,6 +464,7 @@
       "fallbackProject": "Projet",
       "list": "Liste",
       "pages": "Pages",
+      "settings": "Paramètres",
       "timeline": "Chronologie",
       "whiteboard": "Tableau blanc"
     }
@@ -1211,6 +1240,8 @@
     "pagesDirectoryDescription": "Toutes les pages de vos projets dans un seul répertoire — parcourez, recherchez et ouvrez vos documents en local.",
     "pagesDirectoryTitle": "Pages · Nanoboard",
     "pagesTitle": "Pages — {{project}} · Nanoboard",
+    "projectSettingsDescription": "Paramètres du projet {{project}} — gérez les informations, le comportement des tâches, le transfert de tâches et la suppression en local.",
+    "projectSettingsTitle": "Paramètres — {{project}} · Nanoboard",
     "projectWhiteboardDescription": "Tableau blanc de {{project}} — esquissez librement, stocké localement dans votre navigateur.",
     "projectWhiteboardTitle": "Tableau blanc — {{project}} · Nanoboard",
     "stickiesDescription": "Consignez et parcourez vos post-it — rapide, privé, 100 % dans votre navigateur.",

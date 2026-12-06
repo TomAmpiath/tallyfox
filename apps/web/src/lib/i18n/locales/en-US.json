@@ -55,11 +55,9 @@
       "add": "Add project",
       "archives": "Archives",
       "delete": "Delete project",
-      "edit": "Edit project",
-      "export": "Export tasks",
-      "import": "Import tasks",
       "label": "Projects",
       "moreActions": "More actions for {{name}}",
+      "settings": "Project settings",
       "view": "View project"
     },
     "settings": "Settings",
@@ -338,22 +336,52 @@
       "submit": "Delete",
       "title": "Delete project?"
     },
-    "edit": {
-      "blockParentCompletionHint": "Prevent moving a parent task to a completed column while any subtask is unfinished.",
-      "blockParentCompletionLabel": "Block completing parent task until all subtasks are done",
-      "cancel": "Cancel",
-      "description": "Rename {{name}}, change its slug, icon, or description",
-      "descriptionLabel": "Description",
-      "descriptionPlaceholder": "What is this project about?",
-      "errors": {
-        "update": "Failed to update project"
-      },
-      "fallbackName": "project",
-      "nameLabel": "Name",
-      "saving": "Saving",
-      "slugLabel": "Slug (letters and numbers, max 5, starts with a letter)",
-      "submit": "Save",
-      "title": "Edit project"
+    "settings": {
+      "general": {
+        "behavior": {
+          "blockParentCompletionHint": "Prevent moving a parent task to a completed column while any subtask is unfinished.",
+          "blockParentCompletionLabel": "Block completing parent task until all subtasks are done",
+          "description": "Control completion rules for tasks in this project.",
+          "title": "Task behavior"
+        },
+        "dangerZone": {
+          "deleteButton": "Delete project",
+          "deleteDescription": "Permanently delete this project and all of its columns, tasks, labels, pages, and whiteboard. This cannot be undone.",
+          "deleteTitle": "Delete project",
+          "description": "Irreversible actions for this project.",
+          "title": "Danger zone"
+        },
+        "description": "Manage project details, task behavior, task transfer, and deletion.",
+        "details": {
+          "description": "Update the icon, name, key, and description for this project.",
+          "descriptionLabel": "Description",
+          "descriptionPlaceholder": "What is this project about?",
+          "iconLabel": "Icon",
+          "keyHint": "Letters and numbers, max 5, starts with a letter. Tasks show as {{example}}-1.",
+          "keyLabel": "Key",
+          "nameLabel": "Name",
+          "namePlaceholder": "Project name",
+          "reset": "Reset",
+          "save": "Save changes",
+          "saved": "Project settings saved.",
+          "saving": "Saving",
+          "title": "Project details"
+        },
+        "errors": {
+          "update": "Failed to update project"
+        },
+        "title": "General",
+        "transfer": {
+          "description": "Export tasks from this project or import tasks from a JSON file.",
+          "exportButton": "Export tasks",
+          "exportDescription": "Download this project's tasks as a JSON file, optionally protected with a passphrase.",
+          "exportTitle": "Export tasks",
+          "importButton": "Import tasks",
+          "importDescription": "Add tasks from a JSON export into this project.",
+          "importTitle": "Import tasks",
+          "title": "Task transfer"
+        }
+      }
     },
     "export": {
       "title": "Export tasks",
@@ -436,6 +464,7 @@
       "fallbackProject": "Project",
       "list": "List",
       "pages": "Pages",
+      "settings": "Settings",
       "timeline": "Timeline",
       "whiteboard": "Whiteboard"
     }
@@ -1211,6 +1240,8 @@
     "pagesDirectoryDescription": "Every project's pages in one directory — browse, search, and open docs locally.",
     "pagesDirectoryTitle": "Pages · Nanoboard",
     "pagesTitle": "Pages — {{project}} · Nanoboard",
+    "projectSettingsDescription": "Project settings for {{project}} — manage details, task behavior, task transfer, and deletion locally.",
+    "projectSettingsTitle": "Settings — {{project}} · Nanoboard",
     "projectWhiteboardDescription": "Whiteboard for {{project}} — sketch freely, stored locally in your browser.",
     "projectWhiteboardTitle": "Whiteboard — {{project}} · Nanoboard",
     "stickiesDescription": "Capture and browse sticky notes — fast, private, 100% in your browser.",

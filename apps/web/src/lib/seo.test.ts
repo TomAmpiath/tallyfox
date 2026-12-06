@@ -126,6 +126,34 @@ describe("projectRouteHead", () => {
     });
     await i18n.changeLanguage("en-US");
   });
+
+  it("composes project settings metadata in en-US and fr-FR", async () => {
+    const head = projectRouteHead("settings");
+    expect(head({ loaderData: { name: "Academic" } })).toEqual({
+      meta: [
+        { title: "Settings — Academic · Nanoboard" },
+        {
+          name: "description",
+          content:
+            "Project settings for Academic — manage details, task behavior, task transfer, and deletion locally.",
+        },
+      ],
+    });
+
+    await i18n.changeLanguage("fr-FR");
+    const frResult = projectPageMeta("settings", "Academic");
+    expect(frResult).toEqual({
+      meta: [
+        { title: "Paramètres — Academic · Nanoboard" },
+        {
+          name: "description",
+          content:
+            "Paramètres du projet Academic — gérez les informations, le comportement des tâches, le transfert de tâches et la suppression en local.",
+        },
+      ],
+    });
+    await i18n.changeLanguage("en-US");
+  });
 });
 
 describe("projectPageDetailMeta & projectPageDetailRouteHead", () => {

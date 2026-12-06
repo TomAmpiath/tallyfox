@@ -23,6 +23,8 @@ import { Route as AppProjectProjectIdTimelineRouteImport } from './routes/_app/p
 import { Route as AppProjectProjectIdWhiteboardRouteImport } from './routes/_app/project/$projectId/whiteboard'
 import { Route as AppProjectProjectIdPagesIndexRouteImport } from './routes/_app/project/$projectId/pages/index'
 import { Route as AppProjectProjectIdPagesPageIdRouteImport } from './routes/_app/project/$projectId/pages/$pageId'
+import { Route as AppProjectProjectIdSettingsIndexRouteImport } from './routes/_app/project/$projectId/settings/index'
+import { Route as AppProjectProjectIdSettingsGeneralRouteImport } from './routes/_app/project/$projectId/settings/general'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -101,6 +103,18 @@ const AppProjectProjectIdPagesPageIdRoute =
     path: '/project/$projectId/pages/$pageId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppProjectProjectIdSettingsIndexRoute =
+  AppProjectProjectIdSettingsIndexRouteImport.update({
+    id: '/project/$projectId/settings/',
+    path: '/project/$projectId/settings/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppProjectProjectIdSettingsGeneralRoute =
+  AppProjectProjectIdSettingsGeneralRouteImport.update({
+    id: '/project/$projectId/settings/general',
+    path: '/project/$projectId/settings/general',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -115,7 +129,9 @@ export interface FileRoutesByFullPath {
   '/project/$projectId/whiteboard': typeof AppProjectProjectIdWhiteboardRoute
   '/project/$projectId/': typeof AppProjectProjectIdIndexRoute
   '/project/$projectId/pages/$pageId': typeof AppProjectProjectIdPagesPageIdRoute
+  '/project/$projectId/settings/general': typeof AppProjectProjectIdSettingsGeneralRoute
   '/project/$projectId/pages/': typeof AppProjectProjectIdPagesIndexRoute
+  '/project/$projectId/settings/': typeof AppProjectProjectIdSettingsIndexRoute
 }
 export interface FileRoutesByTo {
   '/pages': typeof AppPagesRoute
@@ -130,7 +146,9 @@ export interface FileRoutesByTo {
   '/project/$projectId/whiteboard': typeof AppProjectProjectIdWhiteboardRoute
   '/project/$projectId': typeof AppProjectProjectIdIndexRoute
   '/project/$projectId/pages/$pageId': typeof AppProjectProjectIdPagesPageIdRoute
+  '/project/$projectId/settings/general': typeof AppProjectProjectIdSettingsGeneralRoute
   '/project/$projectId/pages': typeof AppProjectProjectIdPagesIndexRoute
+  '/project/$projectId/settings': typeof AppProjectProjectIdSettingsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -147,7 +165,9 @@ export interface FileRoutesById {
   '/_app/project/$projectId/whiteboard': typeof AppProjectProjectIdWhiteboardRoute
   '/_app/project/$projectId/': typeof AppProjectProjectIdIndexRoute
   '/_app/project/$projectId/pages/$pageId': typeof AppProjectProjectIdPagesPageIdRoute
+  '/_app/project/$projectId/settings/general': typeof AppProjectProjectIdSettingsGeneralRoute
   '/_app/project/$projectId/pages/': typeof AppProjectProjectIdPagesIndexRoute
+  '/_app/project/$projectId/settings/': typeof AppProjectProjectIdSettingsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -164,7 +184,9 @@ export interface FileRouteTypes {
     | '/project/$projectId/whiteboard'
     | '/project/$projectId/'
     | '/project/$projectId/pages/$pageId'
+    | '/project/$projectId/settings/general'
     | '/project/$projectId/pages/'
+    | '/project/$projectId/settings/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/pages'
@@ -179,7 +201,9 @@ export interface FileRouteTypes {
     | '/project/$projectId/whiteboard'
     | '/project/$projectId'
     | '/project/$projectId/pages/$pageId'
+    | '/project/$projectId/settings/general'
     | '/project/$projectId/pages'
+    | '/project/$projectId/settings'
   id:
     | '__root__'
     | '/_app'
@@ -195,7 +219,9 @@ export interface FileRouteTypes {
     | '/_app/project/$projectId/whiteboard'
     | '/_app/project/$projectId/'
     | '/_app/project/$projectId/pages/$pageId'
+    | '/_app/project/$projectId/settings/general'
     | '/_app/project/$projectId/pages/'
+    | '/_app/project/$projectId/settings/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -302,6 +328,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProjectProjectIdPagesPageIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/project/$projectId/settings/': {
+      id: '/_app/project/$projectId/settings/'
+      path: '/project/$projectId/settings'
+      fullPath: '/project/$projectId/settings/'
+      preLoaderRoute: typeof AppProjectProjectIdSettingsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/project/$projectId/settings/general': {
+      id: '/_app/project/$projectId/settings/general'
+      path: '/project/$projectId/settings/general'
+      fullPath: '/project/$projectId/settings/general'
+      preLoaderRoute: typeof AppProjectProjectIdSettingsGeneralRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -318,7 +358,9 @@ interface AppRouteChildren {
   AppProjectProjectIdWhiteboardRoute: typeof AppProjectProjectIdWhiteboardRoute
   AppProjectProjectIdIndexRoute: typeof AppProjectProjectIdIndexRoute
   AppProjectProjectIdPagesPageIdRoute: typeof AppProjectProjectIdPagesPageIdRoute
+  AppProjectProjectIdSettingsGeneralRoute: typeof AppProjectProjectIdSettingsGeneralRoute
   AppProjectProjectIdPagesIndexRoute: typeof AppProjectProjectIdPagesIndexRoute
+  AppProjectProjectIdSettingsIndexRoute: typeof AppProjectProjectIdSettingsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -334,7 +376,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppProjectProjectIdWhiteboardRoute: AppProjectProjectIdWhiteboardRoute,
   AppProjectProjectIdIndexRoute: AppProjectProjectIdIndexRoute,
   AppProjectProjectIdPagesPageIdRoute: AppProjectProjectIdPagesPageIdRoute,
+  AppProjectProjectIdSettingsGeneralRoute:
+    AppProjectProjectIdSettingsGeneralRoute,
   AppProjectProjectIdPagesIndexRoute: AppProjectProjectIdPagesIndexRoute,
+  AppProjectProjectIdSettingsIndexRoute: AppProjectProjectIdSettingsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
