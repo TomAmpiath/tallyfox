@@ -1,3 +1,4 @@
+import Dexie from "dexie";
 import { describe, expect, it } from "vitest";
 import { NanoboardDB } from "./db";
 import {
@@ -152,5 +153,51 @@ describe("NanoboardDB on fake-indexeddb", () => {
     await expect(db.whiteboardPreviews.add(duplicatePreview)).rejects.toThrow();
 
     await db.close();
+  });
+
+  it("upgrades v8 databases to v9 with indexed parentId and preserves existing rows without parentId", async () => {
+    const dbName = "nanoboard-v8-upgrade-test";
+    const legacyDb = new Dexie(dbName);
+    legacyDb.version(8).stores({
+      projects: "&id, slug, position",
+      columns: "&id, projectId, [projectId+position]",
+      tasks:
+        "&id, projectId, columnId, status, dueDate, [projectId+columnId+position], &[projectId+number]",
+      labels: "&id, projectId, &[projectId+name]",
+      taskLabels: "&[taskId+labelId], taskId, labelId",
+      taskResources: "&id, taskId",
+      stickies: "&id, position, createdAt, updatedAt",
+      whiteboards: "&id, projectId, &[projectId]",
+      whiteboardPreviews: "&projectId, updatedAt",
+      pages: "&id, projectId, [projectId+updatedAt]",
+      pageContents: "&pageId, projectId",
+      pageAssets: "&id, pageId, projectId",
+    });
+    await legacyDb.open();
+    await legacyDb.table("tasks").add(makeTask({ id: "legacy-parent" }));
+    await legacyDb.close();
+
+    const upgradedDb = new NanoboardDB(dbName);
+    await upgradedDb.open();
+    expect(upgradedDb.verno).toBe(9);
+    const parent = await upgradedDb.tasks.get("legacy-parent");
+    expect(parent?.parentId).toBeUndefined();
+    expect("parentId" in parent!).toBe(false);
+
+    await upgradedDb.tasks.add(
+      makeTask({
+        id: "new-child",
+        parentId: "legacy-parent",
+        number: 2,
+      }),
+    );
+    const children = await upgradedDb.tasks
+      .where("parentId")
+      .equals("legacy-parent")
+      .toArray();
+    expect(children.map((task) => task.id)).toEqual(["new-child"]);
+
+    await upgradedDb.close();
+    await Dexie.delete(dbName);
   });
 });

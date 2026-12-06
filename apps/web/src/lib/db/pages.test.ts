@@ -44,7 +44,7 @@ describe("Dexie v8 Pages schema on fake-indexeddb", () => {
     const db = createTestDb();
     await db.open();
 
-    expect(db.verno).toBe(8);
+    expect(db.verno).toBeGreaterThanOrEqual(8);
     expect(await db.pages.count()).toBe(0);
     expect(await db.pageContents.count()).toBe(0);
     expect(await db.pageAssets.count()).toBe(0);
@@ -101,7 +101,7 @@ describe("Dexie v8 Pages schema on fake-indexeddb", () => {
     const upgraded = new NanoboardDB(dbName);
     await upgraded.open();
 
-    expect(upgraded.verno).toBe(8);
+    expect(upgraded.verno).toBeGreaterThanOrEqual(8);
     expect(await upgraded.projects.get("legacy-project")).toMatchObject({
       id: "legacy-project",
       name: "Legacy",

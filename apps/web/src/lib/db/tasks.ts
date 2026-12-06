@@ -68,6 +68,199 @@ export function countProjectTasks(
     .count();
 }
 
+/**
+ * All subtasks (active and archived) belonging to `parentId`, ordered
+ * deterministically by sequential task `number` ascending.
+ */
+export async function getTaskSubtasks(
+  database: NanoboardDB,
+  parentId: string,
+): Promise<Task[]> {
+  const subtasks = await database.tasks
+    .where("parentId")
+    .equals(parentId)
+    .toArray();
+  return subtasks.sort((a, b) => a.number - b.number);
+}
+
+/** Total subtasks (active and archived) belonging to `parentId`. */
+export function countTaskSubtasks(
+  database: NanoboardDB,
+  parentId: string,
+): Promise<number> {
+  return database.tasks.where("parentId").equals(parentId).count();
+}
+
+export interface SubtaskProgress {
+  total: number;
+  done: number;
+  remaining: number;
+}
+
+async function getFinalColumnIds(
+  database: NanoboardDB,
+  projectId: string,
+): Promise<Set<string>> {
+  const columns = await database.columns
+    .where("projectId")
+    .equals(projectId)
+    .toArray();
+  return new Set(
+    columns.filter((column) => column.isFinal).map((column) => column.id),
+  );
+}
+
+/**
+ * Rollup completion counts for a single parent task. Final-column subtasks
+ * (including archived subtasks) count as `done`.
+ */
+export async function getSubtaskProgress(
+  database: NanoboardDB,
+  parentId: string,
+): Promise<SubtaskProgress> {
+  const subtasks = await database.tasks
+    .where("parentId")
+    .equals(parentId)
+    .toArray();
+  if (subtasks.length === 0) {
+    return { total: 0, done: 0, remaining: 0 };
+  }
+  const finalColumnIds = await getFinalColumnIds(
+    database,
+    subtasks[0]!.projectId,
+  );
+  let done = 0;
+  for (const subtask of subtasks) {
+    if (finalColumnIds.has(subtask.columnId)) {
+      done += 1;
+    }
+  }
+  const total = subtasks.length;
+  return { total, done, remaining: total - done };
+}
+
+/**
+ * Per-parent subtask rollup map for a project in a single pass over project
+ * tasks (including archived) and columns. Includes only parents with `total > 0`.
+ */
+export async function getProjectSubtaskStats(
+  database: NanoboardDB,
+  projectId: string,
+): Promise<Map<string, SubtaskProgress>> {
+  const [finalColumnIds, tasks] = await Promise.all([
+    getFinalColumnIds(database, projectId),
+    database.tasks.where("projectId").equals(projectId).toArray(),
+  ]);
+  const stats = new Map<string, SubtaskProgress>();
+  for (const task of tasks) {
+    if (task.parentId === undefined) continue;
+    let entry = stats.get(task.parentId);
+    if (!entry) {
+      entry = { total: 0, done: 0, remaining: 0 };
+      stats.set(task.parentId, entry);
+    }
+    entry.total += 1;
+    if (finalColumnIds.has(task.columnId)) {
+      entry.done += 1;
+    }
+    entry.remaining = entry.total - entry.done;
+  }
+  return stats;
+}
+
+export interface ParentTaskSummary {
+  id: string;
+  number: number;
+  title: string;
+  archived: boolean;
+}
+
+/**
+ * Single-pass lookup map covering every task referenced as `parentId` in the
+ * project (including archived parents), used by work-surface subtask badges.
+ */
+export async function getProjectParentSummaries(
+  database: NanoboardDB,
+  projectId: string,
+): Promise<Map<string, ParentTaskSummary>> {
+  const tasks = await database.tasks
+    .where("projectId")
+    .equals(projectId)
+    .toArray();
+  const referencedParentIds = new Set<string>();
+  for (const task of tasks) {
+    if (task.parentId !== undefined) {
+      referencedParentIds.add(task.parentId);
+    }
+  }
+  const summaries = new Map<string, ParentTaskSummary>();
+  if (referencedParentIds.size === 0) return summaries;
+  for (const task of tasks) {
+    if (!referencedParentIds.has(task.id)) continue;
+    summaries.set(task.id, {
+      id: task.id,
+      number: task.number,
+      title: task.title,
+      archived: isTaskArchived(task),
+    });
+  }
+  return summaries;
+}
+
+/**
+ * Active top-level tasks in `projectId` eligible to become parent of `taskId`,
+ * ordered by sequential `number` ascending (existing parents remain eligible).
+ */
+export async function getEligibleParentCandidates(
+  database: NanoboardDB,
+  projectId: string,
+  taskId: string,
+): Promise<Task[]> {
+  const tasks = await database.tasks
+    .where("projectId")
+    .equals(projectId)
+    .toArray();
+  return tasks
+    .filter(
+      (task) =>
+        task.id !== taskId &&
+        !isTaskArchived(task) &&
+        task.parentId === undefined,
+    )
+    .sort((a, b) => a.number - b.number);
+}
+
+/**
+ * Active standalone tasks in `projectId` (neither a subtask nor already a
+ * parent of active/archived subtasks) eligible to be attached under `parentId`,
+ * ordered by sequential `number` ascending.
+ */
+export async function getEligibleSubtaskCandidates(
+  database: NanoboardDB,
+  projectId: string,
+  parentId: string,
+): Promise<Task[]> {
+  const tasks = await database.tasks
+    .where("projectId")
+    .equals(projectId)
+    .toArray();
+  const parentIdsWithChildren = new Set<string>();
+  for (const task of tasks) {
+    if (task.parentId !== undefined) {
+      parentIdsWithChildren.add(task.parentId);
+    }
+  }
+  return tasks
+    .filter(
+      (task) =>
+        task.id !== parentId &&
+        !isTaskArchived(task) &&
+        task.parentId === undefined &&
+        !parentIdsWithChildren.has(task.id),
+    )
+    .sort((a, b) => a.number - b.number);
+}
+
 /** An open task with the project key joined on, as the week strip needs it. */
 export interface OpenTask extends Task {
   projectSlug: string;
@@ -184,6 +377,45 @@ async function requireTask(database: NanoboardDB, id: string): Promise<Task> {
   return task;
 }
 
+async function assertValidParentLink(
+  database: NanoboardDB,
+  {
+    projectId,
+    parentId,
+    taskId,
+  }: {
+    projectId: string;
+    parentId: string;
+    taskId?: string;
+  },
+): Promise<void> {
+  if (taskId !== undefined && parentId === taskId) {
+    throw new Error("A task cannot be its own parent.");
+  }
+  const parent = await database.tasks.get(parentId);
+  if (!parent) {
+    throw new Error("Parent task not found.");
+  }
+  if (parent.projectId !== projectId) {
+    throw new Error("Parent task and subtask must belong to the same project.");
+  }
+  if (parent.parentId !== undefined) {
+    throw new Error("Subtasks cannot have subtasks.");
+  }
+  if (isTaskArchived(parent)) {
+    throw new Error("Cannot link subtasks to an archived task.");
+  }
+  if (taskId !== undefined) {
+    const childCount = await database.tasks
+      .where("parentId")
+      .equals(taskId)
+      .count();
+    if (childCount > 0) {
+      throw new Error("A task with subtasks cannot become a subtask.");
+    }
+  }
+}
+
 async function nextColumnPosition(
   database: NanoboardDB,
   projectId: string,
@@ -202,6 +434,7 @@ async function nextColumnPosition(
 export interface CreateTaskInput {
   projectId: string;
   columnId: string;
+  parentId?: string | null;
   title: string;
   description?: string;
   priority?: TaskPriority;
@@ -277,12 +510,20 @@ export async function createTask(
         input.columnId,
       );
       const number = project.lastTaskNumber + 1;
+      const parentId = input.parentId ?? undefined;
+      if (parentId !== undefined) {
+        await assertValidParentLink(database, {
+          projectId: input.projectId,
+          parentId,
+        });
+      }
 
       await database.tasks.add({
         id,
         projectId: input.projectId,
         columnId: input.columnId,
         status: column.slug,
+        ...(parentId !== undefined ? { parentId } : {}),
         title,
         description: input.description ?? "",
         position,
@@ -334,6 +575,38 @@ export async function updateTaskPriority(
   assertValidPriority(priority);
   await requireTask(database, id);
   await database.tasks.update(id, { priority, updatedAt: Date.now() });
+}
+
+/**
+ * Attaches, changes, or clears `parentId` transactionally. Passing `null`
+ * removes the optional property rather than storing `null` and is permitted
+ * on active subtasks even when the current parent is archived.
+ */
+export async function setTaskParent(
+  database: NanoboardDB,
+  taskId: string,
+  parentId: string | null,
+): Promise<void> {
+  await database.transaction("rw", database.tasks, async () => {
+    const task = await requireTask(database, taskId);
+    if (isTaskArchived(task)) {
+      throw new Error("Archived tasks cannot be modified.");
+    }
+    if (parentId === null) {
+      if (task.parentId === undefined) return;
+      const next: Task = { ...task, updatedAt: Date.now() };
+      delete next.parentId;
+      await database.tasks.put(next);
+      return;
+    }
+    if (task.parentId === parentId) return;
+    await assertValidParentLink(database, {
+      projectId: task.projectId,
+      parentId,
+      taskId,
+    });
+    await database.tasks.update(taskId, { parentId, updatedAt: Date.now() });
+  });
 }
 
 const MS_PER_DAY = 86_400_000;
@@ -533,8 +806,10 @@ export async function moveTaskToColumn(
 }
 
 /**
- * Hard delete. Position gaps stay, the project counter never rewinds —
- * ticket numbers stay historically unique. Throws on missing task.
+ * Hard delete. Atomically detaches any subtasks (active or archived) into
+ * standalone tasks before removing the task and its joins/resources. Position
+ * gaps stay, the project counter never rewinds — ticket numbers stay
+ * historically unique. Throws on missing task.
  */
 export async function deleteTask(
   database: NanoboardDB,
@@ -547,6 +822,20 @@ export async function deleteTask(
     database.taskResources,
     async () => {
       await requireTask(database, id);
+      const children = await database.tasks
+        .where("parentId")
+        .equals(id)
+        .toArray();
+      if (children.length > 0) {
+        const now = Date.now();
+        await database.tasks.bulkPut(
+          children.map((child) => {
+            const detached: Task = { ...child, updatedAt: now };
+            delete detached.parentId;
+            return detached;
+          }),
+        );
+      }
       await database.taskLabels.where("taskId").equals(id).delete();
       await database.taskResources.where("taskId").equals(id).delete();
       await database.tasks.delete(id);
@@ -636,8 +925,9 @@ export async function reorderTasks(
 
 /**
  * Same-column copy with optional validated rename. Copies
- * description/priority/startDate/dueDate; mints fresh id, number, position, and
- * timestamps. Throws on missing source.
+ * description/priority/startDate/dueDate (and valid top-level same-project
+ * `parentId` when duplicating a subtask, never cloning subtasks of a parent);
+ * mints fresh id, number, position, and timestamps. Throws on missing source.
  */
 export async function duplicateTask(
   database: NanoboardDB,
@@ -667,6 +957,18 @@ export async function duplicateTask(
         throw new Error("Project not found.");
       }
 
+      let parentId: string | undefined;
+      if (source.parentId !== undefined) {
+        const parent = await database.tasks.get(source.parentId);
+        if (
+          parent &&
+          parent.projectId === source.projectId &&
+          parent.parentId === undefined
+        ) {
+          parentId = parent.id;
+        }
+      }
+
       const position = await nextColumnPosition(
         database,
         source.projectId,
@@ -679,6 +981,7 @@ export async function duplicateTask(
         projectId: source.projectId,
         columnId: source.columnId,
         status: source.status,
+        ...(parentId !== undefined ? { parentId } : {}),
         title: trimmed ?? source.title,
         description: source.description,
         position,

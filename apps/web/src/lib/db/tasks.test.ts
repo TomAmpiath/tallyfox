@@ -1,13 +1,21 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  countTaskSubtasks,
   createTask,
   deleteTask,
   duplicateTask,
+  getEligibleParentCandidates,
+  getEligibleSubtaskCandidates,
   getOpenTasks,
+  getProjectParentSummaries,
+  getProjectSubtaskStats,
+  getSubtaskProgress,
   getTask,
+  getTaskSubtasks,
   moveTaskToColumn,
   reorderTasks,
   rescheduleTask,
+  setTaskParent,
   updateTaskDescription,
   updateTaskDueDate,
   updateTaskPriority,
@@ -89,6 +97,7 @@ describe("getOpenTasks", () => {
   });
 
   afterEach(async () => {
+    vi.useRealTimers();
     await db.close();
   });
 
@@ -162,6 +171,7 @@ describe("rescheduleTask", () => {
   });
 
   afterEach(async () => {
+    vi.useRealTimers();
     await db.close();
   });
 
@@ -346,6 +356,7 @@ describe("updateTaskStartDate & updateTaskDueDate", () => {
   });
 
   afterEach(async () => {
+    vi.useRealTimers();
     await db.close();
   });
 
@@ -378,6 +389,7 @@ describe("task CRUD, moving, reordering, duplicating, and deleting", () => {
   });
 
   afterEach(async () => {
+    vi.useRealTimers();
     await db.close();
   });
 
@@ -524,5 +536,709 @@ describe("task CRUD, moving, reordering, duplicating, and deleting", () => {
     ).toBe(0);
     // Project task counter never rewinds.
     expect((await db.projects.get("project-1"))?.lastTaskNumber).toBe(3);
+  });
+});
+
+describe("subtasks & parent-child invariants", () => {
+  let db: NanoboardDB;
+
+  beforeEach(async () => {
+    db = createTestDb();
+    await seedTestDb(db, buildTestContents());
+  });
+
+  afterEach(async () => {
+    vi.useRealTimers();
+    await db.close();
+  });
+
+  it("creates a subtask with an indexed parentId and omits parentId when unset or null", async () => {
+    const childId = await createTask(db, {
+      projectId: "project-1",
+      columnId: "column-2",
+      parentId: "task-1",
+      title: "Subtask one",
+    });
+    const standaloneFromNullId = await createTask(db, {
+      projectId: "project-1",
+      columnId: "column-1",
+      parentId: null,
+      title: "Standalone null parent",
+    });
+    const standaloneDefaultId = await createTask(db, {
+      projectId: "project-1",
+      columnId: "column-1",
+      title: "Standalone default",
+    });
+
+    const child = await getTask(db, childId);
+    const standaloneNull = await getTask(db, standaloneFromNullId);
+    const standaloneDefault = await getTask(db, standaloneDefaultId);
+
+    expect(child?.parentId).toBe("task-1");
+    expect(standaloneNull).toBeDefined();
+    expect("parentId" in standaloneNull!).toBe(false);
+    expect(standaloneDefault).toBeDefined();
+    expect("parentId" in standaloneDefault!).toBe(false);
+
+    const indexedChildren = await db.tasks
+      .where("parentId")
+      .equals("task-1")
+      .toArray();
+    expect(indexedChildren.map((task) => task.id)).toEqual([childId]);
+  });
+
+  it("rejects invalid parentId on createTask (missing, cross-project, nested, archived) without side effects", async () => {
+    await db.projects.add(
+      makeProject({ id: "project-2", name: "Other", slug: "OT", position: 1 }),
+    );
+    await db.columns.add(
+      makeColumn({
+        id: "column-p2",
+        projectId: "project-2",
+        name: "Backlog",
+        slug: columnSlug("backlog"),
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "foreign-parent",
+        projectId: "project-2",
+        columnId: "column-p2",
+        number: 1,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "existing-subtask",
+        parentId: "task-1",
+        number: 3,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "archived-parent",
+        columnId: "column-3",
+        status: columnSlug("done"),
+        number: 4,
+        archivedAt: TEST_NOW,
+      }),
+    );
+    await db.projects.update("project-1", { lastTaskNumber: 4 });
+
+    const taskCountBefore = await db.tasks.count();
+
+    await expect(
+      createTask(db, {
+        projectId: "project-1",
+        columnId: "column-1",
+        parentId: "missing-parent",
+        title: "Orphan child",
+      }),
+    ).rejects.toThrow("Parent task not found.");
+
+    await expect(
+      createTask(db, {
+        projectId: "project-1",
+        columnId: "column-1",
+        parentId: "foreign-parent",
+        title: "Cross project child",
+      }),
+    ).rejects.toThrow(/same project/i);
+
+    await expect(
+      createTask(db, {
+        projectId: "project-1",
+        columnId: "column-1",
+        parentId: "existing-subtask",
+        title: "Grandchild attempt",
+      }),
+    ).rejects.toThrow();
+
+    await expect(
+      createTask(db, {
+        projectId: "project-1",
+        columnId: "column-1",
+        parentId: "archived-parent",
+        title: "Child of archived",
+      }),
+    ).rejects.toThrow("Cannot link subtasks to an archived task.");
+
+    expect(await db.tasks.count()).toBe(taskCountBefore);
+    expect((await db.projects.get("project-1"))?.lastTaskNumber).toBe(4);
+  });
+
+  it("setTaskParent attaches, reparents, detaches (removing parentId property), and skips no-ops", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(TEST_NOW + 1000);
+
+    // No-op detach on already standalone task leaves updatedAt untouched.
+    await setTaskParent(db, "task-2", null);
+    expect((await getTask(db, "task-2"))?.updatedAt).toBe(TEST_NOW);
+
+    // Attach to task-1.
+    await setTaskParent(db, "task-2", "task-1");
+    let updated = await getTask(db, "task-2");
+    expect(updated?.parentId).toBe("task-1");
+    expect(updated?.updatedAt).toBe(TEST_NOW + 1000);
+
+    // No-op attach to same parent leaves updatedAt untouched.
+    vi.setSystemTime(TEST_NOW + 2000);
+    await setTaskParent(db, "task-2", "task-1");
+    expect((await getTask(db, "task-2"))?.updatedAt).toBe(TEST_NOW + 1000);
+
+    // Reparent to another top-level task (including one that already has a subtask).
+    await db.tasks.add(
+      makeTask({ id: "parent-2", title: "Second parent", number: 3 }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "parent-2-child",
+        parentId: "parent-2",
+        title: "Existing child",
+        number: 4,
+      }),
+    );
+    vi.setSystemTime(TEST_NOW + 3000);
+    await setTaskParent(db, "task-2", "parent-2");
+    updated = await getTask(db, "task-2");
+    expect(updated?.parentId).toBe("parent-2");
+    expect(updated?.updatedAt).toBe(TEST_NOW + 3000);
+
+    // Detaching an active subtask is allowed even if its current parent is archived.
+    await db.tasks.update("parent-2", { archivedAt: TEST_NOW + 3500 });
+    vi.setSystemTime(TEST_NOW + 4000);
+    await setTaskParent(db, "task-2", null);
+    updated = await getTask(db, "task-2");
+    expect(updated).toBeDefined();
+    expect("parentId" in updated!).toBe(false);
+    expect(updated?.updatedAt).toBe(TEST_NOW + 4000);
+  });
+
+  it("setTaskParent rejects missing task, archived task, self-parent, cross-project, depth > 1, archived parent, and existing parent", async () => {
+    await db.projects.add(
+      makeProject({ id: "project-2", name: "Other", slug: "OT", position: 1 }),
+    );
+    await db.columns.add(
+      makeColumn({
+        id: "column-p2",
+        projectId: "project-2",
+        name: "Backlog",
+        slug: columnSlug("backlog"),
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "foreign-task",
+        projectId: "project-2",
+        columnId: "column-p2",
+        number: 1,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "parent-with-active-child",
+        number: 3,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "active-child",
+        parentId: "parent-with-active-child",
+        number: 4,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "parent-with-archived-child",
+        number: 5,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "archived-child",
+        parentId: "parent-with-archived-child",
+        columnId: "column-3",
+        status: columnSlug("done"),
+        number: 6,
+        archivedAt: TEST_NOW,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "archived-standalone",
+        columnId: "column-3",
+        status: columnSlug("done"),
+        number: 7,
+        archivedAt: TEST_NOW,
+      }),
+    );
+
+    await expect(setTaskParent(db, "missing-task", "task-1")).rejects.toThrow(
+      "Task not found.",
+    );
+
+    await expect(
+      setTaskParent(db, "archived-standalone", "task-1"),
+    ).rejects.toThrow("Archived tasks cannot be modified.");
+    await expect(setTaskParent(db, "archived-child", null)).rejects.toThrow(
+      "Archived tasks cannot be modified.",
+    );
+    await expect(
+      setTaskParent(db, "archived-child", "parent-with-archived-child"),
+    ).rejects.toThrow("Archived tasks cannot be modified.");
+
+    await expect(setTaskParent(db, "task-1", "task-1")).rejects.toThrow();
+    await expect(setTaskParent(db, "task-1", "no-such-parent")).rejects.toThrow(
+      "Parent task not found.",
+    );
+    await expect(setTaskParent(db, "task-1", "foreign-task")).rejects.toThrow(
+      /same project/i,
+    );
+    await expect(setTaskParent(db, "task-1", "active-child")).rejects.toThrow();
+    await expect(
+      setTaskParent(db, "task-1", "archived-standalone"),
+    ).rejects.toThrow("Cannot link subtasks to an archived task.");
+
+    await expect(
+      setTaskParent(db, "parent-with-active-child", "task-1"),
+    ).rejects.toThrow();
+    await expect(
+      setTaskParent(db, "parent-with-archived-child", "task-1"),
+    ).rejects.toThrow();
+
+    expect((await getTask(db, "task-1"))?.parentId).toBeUndefined();
+    expect(
+      (await getTask(db, "parent-with-active-child"))?.parentId,
+    ).toBeUndefined();
+    expect(
+      (await getTask(db, "parent-with-archived-child"))?.parentId,
+    ).toBeUndefined();
+    expect((await getTask(db, "archived-child"))?.parentId).toBe(
+      "parent-with-archived-child",
+    );
+  });
+
+  it("deleteTask atomically detaches all active and archived subtasks without deleting them", async () => {
+    await db.tasks.add(
+      makeTask({
+        id: "active-child",
+        parentId: "task-1",
+        number: 3,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "archived-child",
+        parentId: "task-1",
+        columnId: "column-3",
+        status: columnSlug("done"),
+        number: 4,
+        archivedAt: TEST_NOW,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "other-child",
+        parentId: "task-2",
+        number: 5,
+      }),
+    );
+
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(TEST_NOW + 5000);
+
+    await deleteTask(db, "task-1");
+
+    expect(await getTask(db, "task-1")).toBeUndefined();
+    const activeChild = await getTask(db, "active-child");
+    const archivedChild = await getTask(db, "archived-child");
+    expect(activeChild).toBeDefined();
+    expect("parentId" in activeChild!).toBe(false);
+    expect(activeChild?.updatedAt).toBe(TEST_NOW + 5000);
+
+    expect(archivedChild).toBeDefined();
+    expect("parentId" in archivedChild!).toBe(false);
+    expect(archivedChild?.archivedAt).toBe(TEST_NOW);
+    expect(archivedChild?.updatedAt).toBe(TEST_NOW + 5000);
+
+    // Unrelated parent/child unaffected.
+    const otherChild = await getTask(db, "other-child");
+    expect(otherChild?.parentId).toBe("task-2");
+    expect(otherChild?.updatedAt).toBe(TEST_NOW);
+
+    // Deleting a subtask leaves its parent intact.
+    await deleteTask(db, "other-child");
+    expect(await getTask(db, "other-child")).toBeUndefined();
+    expect((await getTask(db, "task-2"))?.updatedAt).toBe(TEST_NOW);
+  });
+
+  it("duplicateTask preserves valid parentId on subtask copies, omits stale parentId, and never clones subtasks of a parent", async () => {
+    await db.tasks.add(
+      makeTask({
+        id: "sub-1",
+        parentId: "task-1",
+        title: "First subtask",
+        number: 3,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "sub-2",
+        parentId: "task-1",
+        title: "Second subtask",
+        number: 4,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "stale-sub",
+        parentId: "missing-parent",
+        title: "Dangling link",
+        number: 5,
+      }),
+    );
+    await db.projects.update("project-1", { lastTaskNumber: 5 });
+
+    // Duplicating a parent creates a standalone copy without cloning children.
+    const parentCopyId = await duplicateTask(db, "task-1", "Parent copy");
+    const parentCopy = await getTask(db, parentCopyId);
+    expect(parentCopy).toBeDefined();
+    expect("parentId" in parentCopy!).toBe(false);
+    expect(await db.tasks.where("parentId").equals(parentCopyId).count()).toBe(
+      0,
+    );
+    expect(await db.tasks.where("parentId").equals("task-1").count()).toBe(2);
+
+    // Duplicating a subtask preserves its parentId.
+    const subCopyId = await duplicateTask(db, "sub-1", "Subtask copy");
+    const subCopy = await getTask(db, subCopyId);
+    expect(subCopy?.parentId).toBe("task-1");
+    expect(await db.tasks.where("parentId").equals("task-1").count()).toBe(3);
+
+    // Duplicating a row with a missing parent omits parentId.
+    const staleCopyId = await duplicateTask(db, "stale-sub");
+    const staleCopy = await getTask(db, staleCopyId);
+    expect(staleCopy).toBeDefined();
+    expect("parentId" in staleCopy!).toBe(false);
+  });
+
+  it("getTaskSubtasks and countTaskSubtasks return active and archived subtasks ordered by number ascending", async () => {
+    await db.tasks.add(
+      makeTask({
+        id: "sub-5",
+        parentId: "task-1",
+        number: 5,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "sub-3",
+        parentId: "task-1",
+        number: 3,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "sub-4-archived",
+        parentId: "task-1",
+        columnId: "column-3",
+        status: columnSlug("done"),
+        number: 4,
+        archivedAt: TEST_NOW,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "other-parent-sub",
+        parentId: "task-2",
+        number: 6,
+      }),
+    );
+
+    const subtasks = await getTaskSubtasks(db, "task-1");
+    expect(subtasks.map((task) => task.id)).toEqual([
+      "sub-3",
+      "sub-4-archived",
+      "sub-5",
+    ]);
+    expect(await countTaskSubtasks(db, "task-1")).toBe(3);
+
+    expect(await getTaskSubtasks(db, "sub-3")).toEqual([]);
+    expect(await countTaskSubtasks(db, "sub-3")).toBe(0);
+  });
+
+  it("getSubtaskProgress and getProjectSubtaskStats count final-column active and archived subtasks as done", async () => {
+    await db.projects.add(
+      makeProject({ id: "project-2", name: "Other", slug: "OT", position: 1 }),
+    );
+    await db.columns.add(
+      makeColumn({
+        id: "column-p2-final",
+        projectId: "project-2",
+        name: "Done",
+        slug: columnSlug("done"),
+        isFinal: true,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "task-3",
+        title: "Standalone task",
+        number: 3,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "sub-open",
+        parentId: "task-1",
+        columnId: "column-2",
+        status: columnSlug("in-progress"),
+        number: 4,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "sub-done-active",
+        parentId: "task-1",
+        columnId: "column-3",
+        status: columnSlug("done"),
+        number: 5,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "sub-done-archived",
+        parentId: "task-1",
+        columnId: "column-3",
+        status: columnSlug("done"),
+        number: 6,
+        archivedAt: TEST_NOW,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "sub-p2-open",
+        parentId: "task-2",
+        columnId: "column-1",
+        status: columnSlug("backlog"),
+        number: 7,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "foreign-parent",
+        projectId: "project-2",
+        columnId: "column-p2-final",
+        status: columnSlug("done"),
+        number: 1,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "foreign-child",
+        projectId: "project-2",
+        columnId: "column-p2-final",
+        status: columnSlug("done"),
+        parentId: "foreign-parent",
+        number: 2,
+      }),
+    );
+
+    expect(await getSubtaskProgress(db, "task-1")).toEqual({
+      total: 3,
+      done: 2,
+      remaining: 1,
+    });
+    expect(await getSubtaskProgress(db, "task-2")).toEqual({
+      total: 1,
+      done: 0,
+      remaining: 1,
+    });
+    expect(await getSubtaskProgress(db, "task-3")).toEqual({
+      total: 0,
+      done: 0,
+      remaining: 0,
+    });
+
+    const stats = await getProjectSubtaskStats(db, "project-1");
+    expect([...stats.keys()].sort()).toEqual(["task-1", "task-2"]);
+    expect(stats.get("task-1")).toEqual({ total: 3, done: 2, remaining: 1 });
+    expect(stats.get("task-2")).toEqual({ total: 1, done: 0, remaining: 1 });
+  });
+
+  it("getProjectParentSummaries builds a lookup map of all referenced parents including archived ones", async () => {
+    await db.projects.add(
+      makeProject({ id: "project-2", name: "Other", slug: "OT", position: 1 }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "foreign-parent",
+        projectId: "project-2",
+        columnId: "column-p2",
+        number: 1,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "foreign-sub",
+        projectId: "project-2",
+        columnId: "column-p2",
+        parentId: "foreign-parent",
+        number: 2,
+      }),
+    );
+
+    expect((await getProjectParentSummaries(db, "project-1")).size).toBe(0);
+
+    await db.tasks.add(
+      makeTask({
+        id: "archived-parent",
+        columnId: "column-3",
+        status: columnSlug("done"),
+        title: "Archived parent",
+        number: 3,
+        archivedAt: TEST_NOW,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "active-parent-archived-child",
+        title: "Active parent with archived child",
+        number: 4,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "sub-1",
+        parentId: "task-1",
+        number: 5,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "sub-2",
+        parentId: "archived-parent",
+        number: 6,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "sub-3-archived",
+        parentId: "active-parent-archived-child",
+        columnId: "column-3",
+        status: columnSlug("done"),
+        number: 7,
+        archivedAt: TEST_NOW,
+      }),
+    );
+
+    const summaries = await getProjectParentSummaries(db, "project-1");
+    expect([...summaries.keys()].sort()).toEqual([
+      "active-parent-archived-child",
+      "archived-parent",
+      "task-1",
+    ]);
+    expect(summaries.get("task-1")).toEqual({
+      id: "task-1",
+      number: 1,
+      title: "Test task",
+      archived: false,
+    });
+    expect(summaries.get("archived-parent")).toEqual({
+      id: "archived-parent",
+      number: 3,
+      title: "Archived parent",
+      archived: true,
+    });
+    expect(summaries.get("active-parent-archived-child")).toEqual({
+      id: "active-parent-archived-child",
+      number: 4,
+      title: "Active parent with archived child",
+      archived: false,
+    });
+  });
+
+  it("getEligibleParentCandidates and getEligibleSubtaskCandidates filter project, archive, depth, and self sorted by number", async () => {
+    await db.projects.add(
+      makeProject({ id: "project-2", name: "Other", slug: "OT", position: 1 }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "foreign-standalone",
+        projectId: "project-2",
+        columnId: "column-p2",
+        number: 1,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "standalone-5",
+        title: "Standalone five",
+        number: 5,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "parent-with-active",
+        title: "Parent four",
+        number: 4,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "parent-with-archived-only",
+        title: "Parent six",
+        number: 6,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "sub-active",
+        parentId: "parent-with-active",
+        number: 7,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "sub-archived",
+        parentId: "parent-with-archived-only",
+        columnId: "column-3",
+        status: columnSlug("done"),
+        number: 8,
+        archivedAt: TEST_NOW,
+      }),
+    );
+    await db.tasks.add(
+      makeTask({
+        id: "archived-standalone",
+        columnId: "column-3",
+        status: columnSlug("done"),
+        number: 9,
+        archivedAt: TEST_NOW,
+      }),
+    );
+
+    const parentCandidates = await getEligibleParentCandidates(
+      db,
+      "project-1",
+      "task-2",
+    );
+    expect(parentCandidates.map((task) => task.id)).toEqual([
+      "task-1",
+      "parent-with-active",
+      "standalone-5",
+      "parent-with-archived-only",
+    ]);
+
+    const subtaskCandidates = await getEligibleSubtaskCandidates(
+      db,
+      "project-1",
+      "task-1",
+    );
+    expect(subtaskCandidates.map((task) => task.id)).toEqual([
+      "task-2",
+      "standalone-5",
+    ]);
   });
 });

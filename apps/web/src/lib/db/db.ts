@@ -147,6 +147,24 @@ export class NanoboardDB extends Dexie {
       pageContents: "&pageId, projectId",
       pageAssets: "&id, pageId, projectId",
     });
+    // v9: index `parentId` on `tasks` for single-level parent-child subtask
+    // lookups, detach-on-delete, and rollup reads. `parentId` is optional, so
+    // pre-existing rows read it as absent and need no upgrade hook.
+    this.version(9).stores({
+      projects: "&id, slug, position",
+      columns: "&id, projectId, [projectId+position]",
+      tasks:
+        "&id, projectId, columnId, status, dueDate, parentId, [projectId+columnId+position], &[projectId+number]",
+      labels: "&id, projectId, &[projectId+name]",
+      taskLabels: "&[taskId+labelId], taskId, labelId",
+      taskResources: "&id, taskId",
+      stickies: "&id, position, createdAt, updatedAt",
+      whiteboards: "&id, projectId, &[projectId]",
+      whiteboardPreviews: "&projectId, updatedAt",
+      pages: "&id, projectId, [projectId+updatedAt]",
+      pageContents: "&pageId, projectId",
+      pageAssets: "&id, pageId, projectId",
+    });
     // Fresh databases are seeded with the demo workspace so first-time
     // visitors can interact with the app right away (see seed.ts). Gating
     // on MODE keeps the hook unregistered under vitest (MODE is "test"),
