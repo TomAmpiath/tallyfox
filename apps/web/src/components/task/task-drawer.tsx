@@ -8,6 +8,7 @@ import {
   CalendarX,
   Check,
   Copy,
+  CornerLeftUp,
   Link2,
   Loader2,
   Plus,
@@ -28,7 +29,13 @@ import {
 import { isTaskArchived, restoreTask } from "@/lib/db/archive";
 import { getTaskLabels } from "@/lib/db/labels";
 import { getProject } from "@/lib/db/projects";
-import { duplicateTask, getProjectColumns, getTask } from "@/lib/db/tasks";
+import {
+  countTaskSubtasks,
+  duplicateTask,
+  getProjectColumns,
+  getTask,
+  setTaskParent,
+} from "@/lib/db/tasks";
 import { getColumnIcon } from "@/lib/column";
 import { getDueDateStatus, parseLocalDate } from "@/lib/due-date-status";
 import { db } from "@/lib/db/db";
@@ -48,9 +55,12 @@ import TaskDescription, {
 } from "./task-description";
 import TaskDueDatePopover from "./task-due-date-popover";
 import TaskLabelsPopover from "./task-labels-popover";
+import TaskParentPicker from "./task-parent-picker";
+import TaskParentPill from "./task-parent-pill";
 import TaskPriorityPopover from "./task-priority-popover";
 import TaskResources from "./task-resources";
 import TaskStartDatePopover from "./task-start-date-popover";
+import TaskSubtasks from "./task-subtasks";
 import TaskTitle from "./task-title";
 
 const DUE_ICON_CLASS: Record<string, string> = {
@@ -204,8 +214,20 @@ export default function TaskDrawer({
     () => (currentTaskId ? getTaskLabels(db, currentTaskId) : undefined),
     [currentTaskId],
   );
-
+  const subtaskCountState = useLiveQuery(
+    async () =>
+      task && !task.parentId
+        ? { taskId: task.id, count: await countTaskSubtasks(db, task.id) }
+        : undefined,
+    [task?.id, task?.parentId],
+  );
   const archived = task !== undefined && isTaskArchived(task);
+  const canAddParent =
+    task !== undefined &&
+    !archived &&
+    !task.parentId &&
+    subtaskCountState?.taskId === task.id &&
+    subtaskCountState.count === 0;
 
   useEffect(() => {
     if (archived) setArchiveOpen(false);
@@ -592,7 +614,49 @@ export default function TaskDrawer({
                       status={descriptionStatus}
                       onRetry={() => descriptionRetryRef.current?.()}
                     />
+                    {canAddParent && (
+                      <TaskParentPicker
+                        mode="parent"
+                        projectId={task.projectId}
+                        projectSlug={project.slug}
+                        taskId={task.id}
+                        columns={columns}
+                        onSelect={async (parentId) => {
+                          try {
+                            await setTaskParent(db, task.id, parentId);
+                            return true;
+                          } catch (error) {
+                            toast.error(
+                              error instanceof Error
+                                ? error.message
+                                : i18n.t("task:parentPill.errors.add"),
+                            );
+                            return false;
+                          }
+                        }}
+                      >
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="xs"
+                          className="ml-1 h-5.5 gap-1 px-1.5 text-xs font-normal text-muted-foreground hover:text-foreground"
+                        >
+                          <CornerLeftUp className="size-3" aria-hidden="true" />
+                          <span>{t("parentPill.addParent")}</span>
+                        </Button>
+                      </TaskParentPicker>
+                    )}
                   </div>
+                )}
+                {task.parentId && project && (
+                  <TaskParentPill
+                    task={task}
+                    parentId={task.parentId}
+                    projectSlug={project.slug}
+                    columns={columns}
+                    disabled={archived}
+                    onSelectTask={onSelectTask}
+                  />
                 )}
                 <TaskTitle task={task} disabled={archived} />
                 <TaskDescription
@@ -601,6 +665,15 @@ export default function TaskDrawer({
                   onStatusChange={setDescriptionStatus}
                   retryRef={descriptionRetryRef}
                 />
+                {!task.parentId && project && (
+                  <TaskSubtasks
+                    task={task}
+                    projectSlug={project.slug}
+                    columns={columns}
+                    disabled={archived}
+                    onSelectTask={onSelectTask}
+                  />
+                )}
                 <TaskResources taskId={task.id} disabled={archived} />
               </div>
             </div>

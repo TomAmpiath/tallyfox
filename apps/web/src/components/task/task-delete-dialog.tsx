@@ -1,3 +1,4 @@
+import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -11,7 +12,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { db } from "@/lib/db/db";
-import { deleteTask } from "@/lib/db/tasks";
+import { countTaskSubtasks, deleteTask } from "@/lib/db/tasks";
 import { i18n } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
 
@@ -30,6 +31,10 @@ export default function TaskDeleteDialog({
 }) {
   const { t } = useTranslation("task");
   const [pending, setPending] = useState(false);
+  const subtaskCount = useLiveQuery(
+    () => (open ? countTaskSubtasks(db, taskId) : 0),
+    [open, taskId],
+  );
 
   async function handleDelete() {
     if (pending) return;
@@ -57,6 +62,11 @@ export default function TaskDeleteDialog({
           <AlertDialogDescription>
             {t("deleteDialog.description", { title: taskTitle })}
           </AlertDialogDescription>
+          {subtaskCount !== undefined && subtaskCount > 0 && (
+            <p className="rounded-md border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+              {t("deleteDialog.subtaskNotice", { count: subtaskCount })}
+            </p>
+          )}
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogClose

@@ -938,10 +938,49 @@
     "deleteDialog": {
       "title": "Supprimer la tâche ?",
       "description": "« {{title}} » sera définitivement supprimée. Cette action est irréversible.",
+      "subtaskNotice_one": "Cette tâche comporte {{count}} sous-tâche. Sa suppression la détachera en tâche autonome.",
+      "subtaskNotice_other": "Cette tâche comporte {{count}} sous-tâches. Sa suppression les détachera en tâches autonomes.",
       "cancel": "Annuler",
       "delete": "Supprimer",
       "deleting": "Suppression",
       "error": "Échec de la suppression de la tâche"
+    },
+    "parentPill": {
+      "addParent": "Ajouter un parent",
+      "openParent": "Ouvrir la tâche parente {{key}}",
+      "actions": "Actions de la tâche parente",
+      "changeParent": "Changer de parent",
+      "removeParent": "Retirer le parent",
+      "errors": {
+        "add": "Échec de l'attribution de la tâche parente",
+        "change": "Échec du changement de tâche parente",
+        "remove": "Échec de la suppression du parent"
+      }
+    },
+    "subtasks": {
+      "title": "Sous-tâches",
+      "progressLabel": "{{done}} sur {{total}} sous-tâches terminées",
+      "addNew": "Ajouter une sous-tâche",
+      "addExisting": "Lier existante",
+      "quickAddPlaceholder": "Titre de la sous-tâche (Entrée pour ajouter, Échap pour fermer)",
+      "quickAddAriaLabel": "Titre de la nouvelle sous-tâche",
+      "empty": "Aucune sous-tâche pour le moment.",
+      "changeColumn": "Changer la colonne de {{title}}",
+      "rowActions": "Actions de la sous-tâche",
+      "detach": "Détacher du parent",
+      "delete": "Supprimer",
+      "picker": {
+        "searchPlaceholder": "Rechercher par clé ou titre...",
+        "emptyParent": "Aucune tâche parente éligible dans ce projet.",
+        "emptySubtask": "Aucune tâche autonome éligible dans ce projet.",
+        "noMatches": "Aucune tâche correspondante."
+      },
+      "errors": {
+        "create": "Échec de la création de la sous-tâche",
+        "attach": "Échec de la liaison de la sous-tâche",
+        "detach": "Échec du détachement de la sous-tâche",
+        "titleLength": "Le titre doit contenir entre {{min}} et {{max}} caractères."
+      }
     },
     "resources": {
       "title": "Ressources",
