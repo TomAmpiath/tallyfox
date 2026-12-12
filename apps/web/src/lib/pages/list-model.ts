@@ -136,7 +136,8 @@ export function filterAndSortPages(
         contentTextByPageId,
         untitledLabel,
       });
-    scoreByPageId = searchPagesIndex(index, searchQuery);
+    const allowedIds = new Set(candidates.map((page) => page.id));
+    scoreByPageId = searchPagesIndex(index, searchQuery, allowedIds);
   }
 
   const matched =
@@ -227,10 +228,13 @@ export function buildPagesDirectoryTree(
   const isFiltering = hasSearchQuery || hasActivePageFilters(filters);
   const resolvedSearchIndex = hasSearchQuery
     ? (searchIndex ??
-      createPagesSearchIndex(pages, {
-        contentTextByPageId,
-        untitledLabel,
-      }))
+      createPagesSearchIndex(
+        pages.filter((page) => page.archivedAt === undefined),
+        {
+          contentTextByPageId,
+          untitledLabel,
+        },
+      ))
     : undefined;
 
   const sortedProjects = [...projects].sort(
@@ -345,7 +349,8 @@ export function filterSwitcherPages(
       untitledLabel,
     });
 
-  const scoreByPageId = searchPagesIndex(resolvedIndex, query);
+  const allowedIds = new Set(pages.map((page) => page.id));
+  const scoreByPageId = searchPagesIndex(resolvedIndex, query, allowedIds);
   if (scoreByPageId === null) {
     return [...pages];
   }

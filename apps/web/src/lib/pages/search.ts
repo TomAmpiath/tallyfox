@@ -17,6 +17,7 @@ interface NormalizedSearchDoc {
 export interface PagesSearchIndex {
   miniSearch: MiniSearch<{ id: string; title: string; body?: string }>;
   docs: NormalizedSearchDoc[];
+  docById: Map<string, NormalizedSearchDoc>;
   includeBody: boolean;
 }
 
@@ -26,6 +27,17 @@ export function normalizePageSearchText(text: string): string {
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
+}
+
+function docContainsTerm(
+  doc: NormalizedSearchDoc,
+  term: string,
+  includeBody: boolean,
+): boolean {
+  return (
+    doc.normalizedTitle.includes(term) ||
+    (includeBody && doc.normalizedBody.includes(term))
+  );
 }
 
 /** Builds a reusable MiniSearch index and pre-normalized document records for pages. */
@@ -54,6 +66,7 @@ export function createPagesSearchIndex(
   });
 
   const docs: NormalizedSearchDoc[] = [];
+  const docById = new Map<string, NormalizedSearchDoc>();
   const indexedDocs: { id: string; title: string; body?: string }[] = [];
 
   for (const page of pages) {
@@ -61,11 +74,13 @@ export function createPagesSearchIndex(
       (titleOverrides?.get(page.id) ?? page.title).trim() || untitledLabel;
     const body = includeBody ? (contentTextByPageId?.get(page.id) ?? "") : "";
 
-    docs.push({
+    const docRecord: NormalizedSearchDoc = {
       id: page.id,
       normalizedTitle: normalizePageSearchText(title),
       normalizedBody: includeBody ? normalizePageSearchText(body) : "",
-    });
+    };
+    docs.push(docRecord);
+    docById.set(page.id, docRecord);
 
     indexedDocs.push(
       includeBody ? { id: page.id, title, body } : { id: page.id, title },
@@ -77,6 +92,7 @@ export function createPagesSearchIndex(
   return {
     miniSearch,
     docs,
+    docById,
     includeBody,
   };
 }
@@ -85,6 +101,7 @@ export function createPagesSearchIndex(
 export function searchPagesIndex(
   index: PagesSearchIndex,
   query: string,
+  allowedIds?: ReadonlySet<string>,
 ): Map<string, number> | null {
   const trimmed = query.trim();
   if (!trimmed) {
@@ -102,13 +119,24 @@ export function searchPagesIndex(
     /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(
       trimmed,
     );
-  const hasSymbolOnlyTerm = whitespaceTerms.some(
+  const symbolOnlyTerms = whitespaceTerms.filter(
     (term) => !/[\p{L}\p{N}]/u.test(term),
   );
+  const hasSymbolToken = whitespaceTerms.some((term) =>
+    /[^\p{L}\p{N}]/u.test(term),
+  );
+  const hasAlphanumericTerm = whitespaceTerms.some((term) =>
+    /[\p{L}\p{N}]/u.test(term),
+  );
 
-  const scores = new Map<string, number>();
+  const miniSearchMatches: {
+    id: string;
+    score: number;
+    isTitleHit: boolean;
+    allSymbolsInTitle: boolean;
+  }[] = [];
 
-  if (!hasSymbolOnlyTerm) {
+  if (hasAlphanumericTerm) {
     const results = index.miniSearch.search(trimmed, {
       combineWith: "AND",
       prefix: true,
@@ -116,25 +144,53 @@ export function searchPagesIndex(
       boost: index.includeBody ? { title: 3, body: 1 } : { title: 1 },
     });
     for (const result of results) {
-      scores.set(String(result.id), result.score);
+      const id = String(result.id);
+      if (allowedIds && !allowedIds.has(id)) {
+        continue;
+      }
+      const doc = index.docById.get(id);
+      if (!doc) {
+        continue;
+      }
+      if (
+        symbolOnlyTerms.length > 0 &&
+        !symbolOnlyTerms.every((sym) =>
+          docContainsTerm(doc, sym, index.includeBody),
+        )
+      ) {
+        continue;
+      }
+      const isTitleHit = Object.values(result.match).some((fields) =>
+        fields.includes("title"),
+      );
+      const allSymbolsInTitle =
+        symbolOnlyTerms.length === 0 ||
+        symbolOnlyTerms.every((sym) => doc.normalizedTitle.includes(sym));
+      miniSearchMatches.push({
+        id,
+        score: result.score,
+        isTitleHit,
+        allSymbolsInTitle,
+      });
     }
   }
 
-  const miniSearchHitCount = scores.size;
-  if (hasSymbolOnlyTerm || miniSearchHitCount === 0 || hasCjk) {
-    let fallbackScale = 1;
-    if (miniSearchHitCount > 0) {
-      let minMiniSearchScore = Number.POSITIVE_INFINITY;
-      for (const score of scores.values()) {
-        if (score < minMiniSearchScore) {
-          minMiniSearchScore = score;
-        }
-      }
-      fallbackScale = minMiniSearchScore / 4;
-    }
+  const maxScore = Math.max(0, ...miniSearchMatches.map((m) => m.score));
+  const bandUnit = maxScore + 10;
+  const scores = new Map<string, number>();
 
+  for (const match of miniSearchMatches) {
+    const bandScore = match.isTitleHit
+      ? match.allSymbolsInTitle
+        ? 4 * bandUnit + match.score
+        : 2 * bandUnit + match.score
+      : 1 * bandUnit + match.score;
+    scores.set(match.id, bandScore);
+  }
+
+  if (miniSearchMatches.length === 0 || hasCjk || hasSymbolToken) {
     for (const doc of index.docs) {
-      if (scores.has(doc.id)) {
+      if ((allowedIds && !allowedIds.has(doc.id)) || scores.has(doc.id)) {
         continue;
       }
 
@@ -158,7 +214,7 @@ export function searchPagesIndex(
 
       const tier =
         titleHits === whitespaceTerms.length ? 3 : titleHits > 0 ? 2 : 1;
-      scores.set(doc.id, tier * fallbackScale);
+      scores.set(doc.id, tier * bandUnit);
     }
   }
 
