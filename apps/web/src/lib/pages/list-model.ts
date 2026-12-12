@@ -1,4 +1,11 @@
 import type { Page, Project } from "../db/schema";
+import {
+  createPagesSearchIndex,
+  searchPagesIndex,
+  type PagesSearchIndex,
+} from "./search";
+
+export { createPagesSearchIndex, type PagesSearchIndex } from "./search";
 
 export type PagesListTab = "all" | "archived";
 
@@ -38,6 +45,8 @@ export interface FilterAndSortPagesOptions {
   tab: PagesListTab;
   searchQuery: string;
   contentTextByPageId?: ReadonlyMap<string, string>;
+  searchIndex?: PagesSearchIndex;
+  preferRelevance?: boolean;
   sort: PageListSort;
   filters: PageListFilters;
   /** Display fallback used when searching or sorting untitled pages. */
@@ -89,19 +98,20 @@ export function filterAndSortPages(
     tab,
     searchQuery,
     contentTextByPageId,
+    searchIndex,
+    preferRelevance = true,
     sort,
     filters,
     untitledLabel = "",
     locale,
     now = Date.now(),
   } = options;
-  const normalizedQuery = searchQuery.trim().toLowerCase();
   const createdCutoff =
     filters.createdDateRange !== null
       ? createdDateCutoff(filters.createdDateRange, now)
       : null;
 
-  const filtered = pages.filter((page) => {
+  const candidates = pages.filter((page) => {
     const archived = page.archivedAt !== undefined;
     if (tab === "archived" ? !archived : archived) {
       return false;
@@ -115,28 +125,41 @@ export function filterAndSortPages(
       return false;
     }
 
-    if (normalizedQuery.length > 0) {
-      const displayTitle = (page.title.trim() || untitledLabel).toLowerCase();
-      if (displayTitle.includes(normalizedQuery)) {
-        return true;
-      }
-      const bodyText = contentTextByPageId?.get(page.id);
-      if (bodyText && bodyText.toLowerCase().includes(normalizedQuery)) {
-        return true;
-      }
-      return false;
-    }
-
     return true;
   });
+
+  let scoreByPageId: Map<string, number> | null = null;
+  if (searchQuery.trim().length > 0 && candidates.length > 0) {
+    const index =
+      searchIndex ??
+      createPagesSearchIndex(candidates, {
+        contentTextByPageId,
+        untitledLabel,
+      });
+    scoreByPageId = searchPagesIndex(index, searchQuery);
+  }
+
+  const matched =
+    scoreByPageId === null
+      ? candidates
+      : candidates.filter((page) => scoreByPageId.has(page.id));
 
   const factor = sort.direction === "asc" ? 1 : -1;
   const collator =
     sort.key === "name"
       ? new Intl.Collator(locale, { sensitivity: "base", numeric: true })
       : null;
+  const relevanceScores = preferRelevance ? scoreByPageId : null;
 
-  return filtered.sort((a, b) => {
+  return matched.sort((a, b) => {
+    if (relevanceScores !== null) {
+      const scoreDiff =
+        (relevanceScores.get(b.id) ?? 0) - (relevanceScores.get(a.id) ?? 0);
+      if (Math.abs(scoreDiff) > 1e-9) {
+        return scoreDiff;
+      }
+    }
+
     let primary: number;
     if (sort.key === "name" && collator) {
       const aName = a.title.trim() || untitledLabel;
