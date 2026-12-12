@@ -284,3 +284,92 @@ export function buildPagesDirectoryTree(
     isFiltering,
   };
 }
+
+export interface CreatePageSwitcherSearchIndexOptions {
+  currentPageId?: string;
+  displayTitle?: string;
+  /** Display fallback used when indexing untitled pages. */
+  untitledLabel?: string;
+}
+
+/**
+ * Builds a title-only MiniSearch index for the breadcrumb page switcher,
+ * overriding `currentPageId`'s title with live unsaved `displayTitle` when provided.
+ */
+export function createPageSwitcherSearchIndex(
+  pages: readonly Pick<Page, "id" | "title">[],
+  options: CreatePageSwitcherSearchIndexOptions = {},
+): PagesSearchIndex {
+  const { currentPageId, displayTitle, untitledLabel } = options;
+  const titleOverrides =
+    currentPageId !== undefined && displayTitle !== undefined
+      ? new Map([[currentPageId, displayTitle]])
+      : undefined;
+
+  return createPagesSearchIndex(pages, {
+    includeBody: false,
+    untitledLabel,
+    titleOverrides,
+  });
+}
+
+export interface FilterSwitcherPagesOptions {
+  query: string;
+  currentPageId?: string;
+  displayTitle?: string;
+  /** Display fallback used when indexing untitled pages. */
+  untitledLabel?: string;
+  searchIndex?: PagesSearchIndex;
+}
+
+/**
+ * Filters and ranks pages for the breadcrumb page switcher using title-only search.
+ * Blank queries return a shallow copy in original input order unchanged.
+ */
+export function filterSwitcherPages(
+  pages: readonly Page[],
+  options: FilterSwitcherPagesOptions,
+): Page[] {
+  const { query, currentPageId, displayTitle, untitledLabel, searchIndex } =
+    options;
+
+  if (query.trim().length === 0) {
+    return [...pages];
+  }
+
+  const resolvedIndex =
+    searchIndex ??
+    createPageSwitcherSearchIndex(pages, {
+      currentPageId,
+      displayTitle,
+      untitledLabel,
+    });
+
+  const scoreByPageId = searchPagesIndex(resolvedIndex, query);
+  if (scoreByPageId === null) {
+    return [...pages];
+  }
+
+  const matches: { page: Page; score: number; originalIndex: number }[] = [];
+  for (
+    let originalIndex = 0;
+    originalIndex < pages.length;
+    originalIndex += 1
+  ) {
+    const page = pages[originalIndex]!;
+    const score = scoreByPageId.get(page.id);
+    if (score !== undefined) {
+      matches.push({ page, score, originalIndex });
+    }
+  }
+
+  matches.sort((a, b) => {
+    const scoreDiff = b.score - a.score;
+    if (Math.abs(scoreDiff) > 1e-9) {
+      return scoreDiff;
+    }
+    return a.originalIndex - b.originalIndex;
+  });
+
+  return matches.map((entry) => entry.page);
+}
