@@ -13,18 +13,16 @@ import { PagesFiltersPopover } from "@/components/pages/list/pages-filters-popov
 import { PagesNoMatchesEmpty } from "@/components/pages/list/pages-no-matches-empty";
 import { PagesSearchInput } from "@/components/pages/list/pages-search-input";
 import { PagesSortDropdown } from "@/components/pages/list/pages-sort-dropdown";
+import { usePagesSearch } from "@/components/pages/list/use-pages-search";
 import { Button } from "@/components/ui/button";
 import { db } from "@/lib/db/db";
-import { listAllPageContentTexts, listPagesDirectory } from "@/lib/db/pages";
+import { listPagesDirectory } from "@/lib/db/pages";
 import { getActiveLocale } from "@/lib/format";
 import { i18n } from "@/lib/i18n";
 import {
   buildPagesDirectoryTree,
-  createPagesSearchIndex,
   DEFAULT_PAGE_LIST_FILTERS,
-  DEFAULT_PAGE_SORT,
   type PageListFilters,
-  type PageListSort,
 } from "@/lib/pages/list-model";
 import { pageMeta } from "@/lib/seo";
 
@@ -46,10 +44,6 @@ function RouteComponent() {
   const [openOverrides, setOpenOverrides] = useState<Map<string, boolean>>(
     () => new Map(),
   );
-  const [searchQuery, setSearchQuery] = useState("");
-  const [sort, setSort] = useState<PageListSort>(DEFAULT_PAGE_SORT);
-  const [sortOverriddenDuringSearch, setSortOverriddenDuringSearch] =
-    useState(false);
   const [filters, setFilters] = useState<PageListFilters>(
     DEFAULT_PAGE_LIST_FILTERS,
   );
@@ -58,28 +52,20 @@ function RouteComponent() {
     undefined,
   );
 
-  // Scan `pageContents` on demand ONLY while a non-empty search query is entered
-  // so idle directory visits never read or structured-clone document ASTs.
-  const isSearchActive = searchQuery.trim().length > 0;
-  const contentTextByPageId = useLiveQuery(
-    async () => (isSearchActive ? listAllPageContentTexts(db) : undefined),
-    [isSearchActive],
-  );
-
   const untitledLabel = t("untitled");
   const activeLocale = getActiveLocale();
-  const directoryPages = directory?.pages;
-
-  const searchIndex = useMemo(
-    () =>
-      !directoryPages || !isSearchActive
-        ? undefined
-        : createPagesSearchIndex(directoryPages, {
-            contentTextByPageId,
-            untitledLabel,
-          }),
-    [directoryPages, isSearchActive, contentTextByPageId, untitledLabel],
-  );
+  const {
+    searchQuery,
+    sort,
+    sortOverriddenDuringSearch,
+    contentTextByPageId,
+    searchIndex,
+    handleSearchChange,
+    handleSortChange,
+  } = usePagesSearch({
+    pages: directory?.pages,
+    untitledLabel,
+  });
 
   const tree = useMemo(() => {
     if (!directory) return null;
@@ -106,20 +92,6 @@ function RouteComponent() {
     untitledLabel,
     activeLocale,
   ]);
-
-  function handleSearchChange(nextValue: string) {
-    setSearchQuery(nextValue);
-    if (nextValue.trim().length === 0) {
-      setSortOverriddenDuringSearch(false);
-    }
-  }
-
-  function handleSortChange(nextSort: PageListSort) {
-    setSort(nextSort);
-    if (isSearchActive) {
-      setSortOverriddenDuringSearch(true);
-    }
-  }
 
   function handleToggleFolder(projectId: string, open: boolean) {
     // Matching folders auto-expand while search or filters are active; ignore
