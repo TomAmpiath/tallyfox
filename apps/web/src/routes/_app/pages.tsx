@@ -20,6 +20,7 @@ import { getActiveLocale } from "@/lib/format";
 import { i18n } from "@/lib/i18n";
 import {
   buildPagesDirectoryTree,
+  createPagesSearchIndex,
   DEFAULT_PAGE_LIST_FILTERS,
   DEFAULT_PAGE_SORT,
   type PageListFilters,
@@ -47,6 +48,8 @@ function RouteComponent() {
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [sort, setSort] = useState<PageListSort>(DEFAULT_PAGE_SORT);
+  const [sortOverriddenDuringSearch, setSortOverriddenDuringSearch] =
+    useState(false);
   const [filters, setFilters] = useState<PageListFilters>(
     DEFAULT_PAGE_LIST_FILTERS,
   );
@@ -65,12 +68,26 @@ function RouteComponent() {
 
   const untitledLabel = t("untitled");
   const activeLocale = getActiveLocale();
+  const directoryPages = directory?.pages;
+
+  const searchIndex = useMemo(
+    () =>
+      !directoryPages || !isSearchActive
+        ? undefined
+        : createPagesSearchIndex(directoryPages, {
+            contentTextByPageId,
+            untitledLabel,
+          }),
+    [directoryPages, isSearchActive, contentTextByPageId, untitledLabel],
+  );
 
   const tree = useMemo(() => {
     if (!directory) return null;
     return buildPagesDirectoryTree(directory.projects, directory.pages, {
       searchQuery,
       contentTextByPageId,
+      searchIndex,
+      preferRelevance: !sortOverriddenDuringSearch,
       sort,
       filters,
       openOverrides,
@@ -81,12 +98,28 @@ function RouteComponent() {
     directory,
     searchQuery,
     contentTextByPageId,
+    searchIndex,
+    sortOverriddenDuringSearch,
     sort,
     filters,
     openOverrides,
     untitledLabel,
     activeLocale,
   ]);
+
+  function handleSearchChange(nextValue: string) {
+    setSearchQuery(nextValue);
+    if (nextValue.trim().length === 0) {
+      setSortOverriddenDuringSearch(false);
+    }
+  }
+
+  function handleSortChange(nextSort: PageListSort) {
+    setSort(nextSort);
+    if (isSearchActive) {
+      setSortOverriddenDuringSearch(true);
+    }
+  }
 
   function handleToggleFolder(projectId: string, open: boolean) {
     // Matching folders auto-expand while search or filters are active; ignore
@@ -138,9 +171,9 @@ function RouteComponent() {
                   <h2 className="mr-auto">{t("directory.headerTitle")}</h2>
                   <PagesSearchInput
                     value={searchQuery}
-                    onChange={setSearchQuery}
+                    onChange={handleSearchChange}
                   />
-                  <PagesSortDropdown sort={sort} onChange={setSort} />
+                  <PagesSortDropdown sort={sort} onChange={handleSortChange} />
                   <PagesFiltersPopover
                     filters={filters}
                     onChange={setFilters}

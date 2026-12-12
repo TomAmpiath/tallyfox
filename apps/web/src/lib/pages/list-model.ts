@@ -215,12 +215,23 @@ export function buildPagesDirectoryTree(
   const {
     openOverrides,
     searchQuery = "",
+    contentTextByPageId,
+    searchIndex,
+    preferRelevance = true,
     sort = DEFAULT_PAGE_SORT,
     filters = DEFAULT_PAGE_LIST_FILTERS,
+    untitledLabel,
     ...filterOptions
   } = options;
-  const isFiltering =
-    searchQuery.trim().length > 0 || hasActivePageFilters(filters);
+  const hasSearchQuery = searchQuery.trim().length > 0;
+  const isFiltering = hasSearchQuery || hasActivePageFilters(filters);
+  const resolvedSearchIndex = hasSearchQuery
+    ? (searchIndex ??
+      createPagesSearchIndex(pages, {
+        contentTextByPageId,
+        untitledLabel,
+      }))
+    : undefined;
 
   const sortedProjects = [...projects].sort(
     (a, b) => a.position - b.position || a.id.localeCompare(b.id),
@@ -244,8 +255,12 @@ export function buildPagesDirectoryTree(
       tab: "all",
       ...filterOptions,
       searchQuery,
+      contentTextByPageId,
+      searchIndex: resolvedSearchIndex,
+      preferRelevance,
       sort,
       filters,
+      untitledLabel,
     });
 
     if (isFiltering && matchingPages.length === 0) {
