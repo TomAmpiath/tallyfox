@@ -58,12 +58,9 @@ export function PageSwitcher({
     () =>
       filterSwitcherPages(pages, {
         query,
-        currentPageId: currentPage.id,
-        displayTitle,
-        untitledLabel,
         searchIndex,
       }),
-    [pages, query, currentPage.id, displayTitle, untitledLabel, searchIndex],
+    [pages, query, searchIndex],
   );
 
   function handleOpenChange(nextOpen: boolean) {
