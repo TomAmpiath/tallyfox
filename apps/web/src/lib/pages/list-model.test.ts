@@ -4,9 +4,11 @@ import {
   buildPagesDirectoryTree,
   countActivePageFilters,
   createPagesSearchIndex,
+  createPageSwitcherSearchIndex,
   DEFAULT_PAGE_LIST_FILTERS,
   DEFAULT_PAGE_SORT,
   filterAndSortPages,
+  filterSwitcherPages,
   hasActivePageFilters,
   parsePagesTab,
 } from "./list-model";
@@ -1277,5 +1279,225 @@ describe("buildPagesDirectoryTree", () => {
         ["proj-3", true],
       ]),
     );
+  });
+});
+
+describe("filterSwitcherPages", () => {
+  it("returns a shallow copy in original input order when query is blank", () => {
+    const pages = [
+      makePage({ id: "p-first", title: "Zebra", updatedAt: TEST_NOW }),
+      makePage({ id: "p-second", title: "Alpha", updatedAt: TEST_NOW + 5_000 }),
+      makePage({ id: "p-third", title: "", updatedAt: TEST_NOW + 1_000 }),
+    ];
+
+    const emptyResult = filterSwitcherPages(pages, { query: "" });
+    const whitespaceResult = filterSwitcherPages(pages, {
+      query: "   \t\n ",
+      currentPageId: "p-first",
+      displayTitle: "Renamed Zebra",
+      untitledLabel: "Untitled",
+    });
+
+    expect(emptyResult.map((p) => p.id)).toEqual([
+      "p-first",
+      "p-second",
+      "p-third",
+    ]);
+    expect(emptyResult).not.toBe(pages);
+    expect(whitespaceResult.map((p) => p.id)).toEqual([
+      "p-first",
+      "p-second",
+      "p-third",
+    ]);
+    expect(whitespaceResult).not.toBe(pages);
+  });
+
+  it("supports title-only prefix, length-gated fuzzy (4+ chars vs 1-3 chars), multi-word AND, and NFD diacritic folding", () => {
+    const pages = [
+      makePage({ id: "p-release-notes", title: "Release Notes" }),
+      makePage({ id: "p-release-checklist", title: "Release Checklist" }),
+      makePage({ id: "p-audit-checklist", title: "Audit Checklist" }),
+      makePage({ id: "p-cat", title: "Cat Grooming" }),
+      makePage({ id: "p-car", title: "Car Maintenance" }),
+      makePage({ id: "p-diacritic", title: "Résumé Draft" }),
+    ];
+
+    // Prefix matching
+    const prefixMatches = filterSwitcherPages(pages, { query: "relea" });
+    expect(prefixMatches.map((p) => p.id)).toEqual([
+      "p-release-notes",
+      "p-release-checklist",
+    ]);
+
+    // Fuzzy typo matching for 4+ char terms
+    const fuzzyLongMatches = filterSwitcherPages(pages, { query: "checlist" });
+    expect(fuzzyLongMatches.map((p) => p.id)).toEqual([
+      "p-release-checklist",
+      "p-audit-checklist",
+    ]);
+
+    // 1-3 char terms do NOT fuzzy match
+    const shortExactMatches = filterSwitcherPages(pages, { query: "cat" });
+    expect(shortExactMatches.map((p) => p.id)).toEqual(["p-cat"]);
+    const shortTypoMatches = filterSwitcherPages(pages, { query: "cta" });
+    expect(shortTypoMatches).toEqual([]);
+
+    // Multi-word AND
+    const multiWordMatches = filterSwitcherPages(pages, {
+      query: "release checklist",
+    });
+    expect(multiWordMatches.map((p) => p.id)).toEqual(["p-release-checklist"]);
+
+    // NFD diacritic folding
+    const diacriticMatches = filterSwitcherPages(pages, { query: "resume" });
+    expect(diacriticMatches.map((p) => p.id)).toEqual(["p-diacritic"]);
+  });
+
+  it("supports infix, symbol-only, and CJK fallback matching", () => {
+    const pages = [
+      makePage({ id: "p-infix", title: "release_check_list" }),
+      makePage({ id: "p-symbol-1", title: "Zebra :: Beta" }),
+      makePage({ id: "p-symbol-2", title: "Alpha :: Beta" }),
+      makePage({ id: "p-cjk-compound", title: "週次会議メモ" }),
+      makePage({ id: "p-cjk-token", title: "週次 会議 メモ" }),
+    ];
+
+    // Infix substring fallback
+    expect(
+      filterSwitcherPages(pages, { query: "ck_li" }).map((p) => p.id),
+    ).toEqual(["p-infix"]);
+
+    // Symbol-only fallback preserves original order for equal-tier matches
+    expect(
+      filterSwitcherPages(pages, { query: ":: beta" }).map((p) => p.id),
+    ).toEqual(["p-symbol-1", "p-symbol-2"]);
+
+    // CJK runs MiniSearch AND fallback: exact token hit outranks compound substring hit
+    expect(
+      filterSwitcherPages(pages, { query: "会議" }).map((p) => p.id),
+    ).toEqual(["p-cjk-token", "p-cjk-compound"]);
+  });
+
+  it("ranks by relevance score descending and breaks equal-score ties by original input index", () => {
+    const pages = [
+      makePage({
+        id: "p-fuzzy-match",
+        title: "Architecture",
+        updatedAt: TEST_NOW + 10_000,
+      }),
+      makePage({
+        id: "p-tie-first",
+        title: "Roadmap Plan",
+        updatedAt: TEST_NOW + 1_000,
+      }),
+      makePage({
+        id: "p-longer-title",
+        title: "Roadmap Quarterly Review Planning Notes",
+        updatedAt: TEST_NOW + 20_000,
+      }),
+      makePage({
+        id: "p-tie-second",
+        title: "Plan Roadmap",
+        updatedAt: TEST_NOW + 50_000,
+      }),
+    ];
+
+    // Equal-score ties ("Roadmap Plan" vs "Plan Roadmap") keep original order
+    // (p-tie-first before p-tie-second), both outranking the longer title.
+    const ranked = filterSwitcherPages(pages, { query: "roadmap" });
+    expect(ranked.map((p) => p.id)).toEqual([
+      "p-tie-first",
+      "p-tie-second",
+      "p-longer-title",
+    ]);
+  });
+
+  it("applies live displayTitle override for currentPageId and localized untitled fallback", () => {
+    const pages = [
+      makePage({ id: "p-current", title: "Old Draft Title" }),
+      makePage({ id: "p-untitled", title: "   " }),
+      makePage({ id: "p-other", title: "Architecture Notes" }),
+    ];
+
+    // Live displayTitle matches new title and stops matching stale page.title
+    expect(
+      filterSwitcherPages(pages, {
+        query: "renamed",
+        currentPageId: "p-current",
+        displayTitle: "Live Renamed Spec",
+        untitledLabel: "Untitled",
+      }).map((p) => p.id),
+    ).toEqual(["p-current"]);
+
+    expect(
+      filterSwitcherPages(pages, {
+        query: "old draft",
+        currentPageId: "p-current",
+        displayTitle: "Live Renamed Spec",
+        untitledLabel: "Untitled",
+      }),
+    ).toEqual([]);
+
+    // Clearing live displayTitle to empty string falls back to localized untitledLabel
+    expect(
+      filterSwitcherPages(pages, {
+        query: "sans titre",
+        currentPageId: "p-current",
+        displayTitle: "",
+        untitledLabel: "Sans titre",
+      }).map((p) => p.id),
+    ).toEqual(["p-current", "p-untitled"]);
+
+    // Localized untitled fallback matches whitespace/empty titles
+    expect(
+      filterSwitcherPages(pages, {
+        query: "sans titre",
+        untitledLabel: "Sans titre",
+      }).map((p) => p.id),
+    ).toEqual(["p-untitled"]);
+  });
+
+  it("reuses a prebuilt title-only createPageSwitcherSearchIndex across queries", () => {
+    const pages = [
+      makePage({ id: "p-current", title: "Stale Title" }),
+      makePage({ id: "p-untitled", title: "" }),
+      makePage({ id: "p-notes", title: "Deployment Runbook" }),
+    ];
+
+    const searchIndex = createPageSwitcherSearchIndex(pages, {
+      currentPageId: "p-current",
+      displayTitle: "Release Checklist",
+      untitledLabel: "Untitled",
+    });
+
+    expect(searchIndex.includeBody).toBe(false);
+
+    expect(
+      filterSwitcherPages(pages, {
+        query: "checklist",
+        searchIndex,
+      }).map((p) => p.id),
+    ).toEqual(["p-current"]);
+
+    expect(
+      filterSwitcherPages(pages, {
+        query: "stale",
+        searchIndex,
+      }),
+    ).toEqual([]);
+
+    expect(
+      filterSwitcherPages(pages, {
+        query: "runbook",
+        searchIndex,
+      }).map((p) => p.id),
+    ).toEqual(["p-notes"]);
+
+    expect(
+      filterSwitcherPages(pages, {
+        query: "untitled",
+        searchIndex,
+      }).map((p) => p.id),
+    ).toEqual(["p-untitled"]);
   });
 });

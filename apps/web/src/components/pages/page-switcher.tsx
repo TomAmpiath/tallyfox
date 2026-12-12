@@ -9,6 +9,10 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import type { Page } from "@/lib/db/schema";
+import {
+  createPageSwitcherSearchIndex,
+  filterSwitcherPages,
+} from "@/lib/pages/list-model";
 import { cn } from "@/lib/utils";
 import { PageLogoIcon } from "./page-logo";
 
@@ -36,21 +40,31 @@ export function PageSwitcher({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
+  const untitledLabel = t("untitled");
   const activeTitle =
-    (displayTitle ?? currentPage.title).trim() || t("untitled");
+    (displayTitle ?? currentPage.title).trim() || untitledLabel;
+  const isQueryActive = query.trim().length > 0;
 
-  const filteredPages = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    if (!normalized) return pages;
-    return pages.filter((page) => {
-      const label =
-        (page.id === currentPage.id
-          ? (displayTitle ?? page.title)
-          : page.title
-        ).trim() || t("untitled");
-      return label.toLowerCase().includes(normalized);
+  const searchIndex = useMemo(() => {
+    if (!open || !isQueryActive) return undefined;
+    return createPageSwitcherSearchIndex(pages, {
+      currentPageId: currentPage.id,
+      displayTitle,
+      untitledLabel,
     });
-  }, [pages, query, currentPage.id, displayTitle, t]);
+  }, [open, isQueryActive, pages, currentPage.id, displayTitle, untitledLabel]);
+
+  const filteredPages = useMemo(
+    () =>
+      filterSwitcherPages(pages, {
+        query,
+        currentPageId: currentPage.id,
+        displayTitle,
+        untitledLabel,
+        searchIndex,
+      }),
+    [pages, query, currentPage.id, displayTitle, untitledLabel, searchIndex],
+  );
 
   function handleOpenChange(nextOpen: boolean) {
     setOpen(nextOpen);
@@ -117,7 +131,7 @@ export function PageSwitcher({
                   (isCurrent
                     ? (displayTitle ?? page.title)
                     : page.title
-                  ).trim() || t("untitled");
+                  ).trim() || untitledLabel;
                 return (
                   <button
                     key={page.id}
