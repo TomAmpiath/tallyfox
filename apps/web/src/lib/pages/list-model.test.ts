@@ -428,6 +428,155 @@ describe("filterAndSortPages — title and body search", () => {
     });
     expect(untitledOverrideMatches.map((p) => p.id)).toEqual(["p-active"]);
   });
+
+  it("scopes prebuilt searchIndex to tab/filter candidates so excluded MiniSearch hits never suppress substring fallback", () => {
+    const pages = [
+      makePage({
+        id: "p-archived-board",
+        title: "Board Meeting",
+        isFavorite: true,
+        archivedAt: TEST_NOW + 1_000,
+        updatedAt: TEST_NOW + 1_000,
+      }),
+      makePage({
+        id: "p-nonfav-board",
+        title: "Board Notes",
+        isFavorite: false,
+        updatedAt: TEST_NOW + 2_000,
+      }),
+      makePage({
+        id: "p-nanoboard",
+        title: "Nanoboard",
+        isFavorite: true,
+        updatedAt: TEST_NOW + 3_000,
+      }),
+    ];
+
+    const prebuiltIndex = createPagesSearchIndex(pages, {
+      untitledLabel: "Untitled",
+    });
+
+    // Neither "Board Meeting" (archived) nor "Board Notes" (non-favorite) is in
+    // the active+favorite candidate set, so searching "board" must fall back to
+    // infix matching and find "Nanoboard".
+    const activeFavMatches = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: "board",
+      searchIndex: prebuiltIndex,
+      sort: DEFAULT_PAGE_SORT,
+      filters: { favoritesOnly: true, createdDateRange: null },
+      now: TEST_NOW + 10_000,
+    });
+    expect(activeFavMatches.map((p) => p.id)).toEqual(["p-nanoboard"]);
+  });
+
+  it("handles mixed symbol+typo queries and symbol-heavy tokens like #42 and v2.1", () => {
+    const pages = [
+      makePage({
+        id: "p-checklist-sym",
+        title: "Checklist ///",
+        updatedAt: TEST_NOW + 1_000,
+      }),
+      makePage({
+        id: "p-checklist-plain",
+        title: "Checklist",
+        updatedAt: TEST_NOW + 2_000,
+      }),
+      makePage({
+        id: "p-hash-42",
+        title: "Issue #42",
+        updatedAt: TEST_NOW + 3_000,
+      }),
+      makePage({
+        id: "p-plain-42",
+        title: "Answer 42",
+        updatedAt: TEST_NOW + 4_000,
+      }),
+      makePage({
+        id: "p-v21",
+        title: "Release v2.1",
+        updatedAt: TEST_NOW + 5_000,
+      }),
+      makePage({
+        id: "p-v2",
+        title: "Release v2",
+        updatedAt: TEST_NOW + 6_000,
+      }),
+    ];
+
+    const mixedTypo = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: "checklst ///",
+      sort: DEFAULT_PAGE_SORT,
+      filters: DEFAULT_PAGE_LIST_FILTERS,
+      now: TEST_NOW + 10_000,
+    });
+    expect(mixedTypo.map((p) => p.id)).toEqual(["p-checklist-sym"]);
+
+    const hashMatches = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: "#42",
+      sort: DEFAULT_PAGE_SORT,
+      filters: DEFAULT_PAGE_LIST_FILTERS,
+      now: TEST_NOW + 10_000,
+    });
+    expect(hashMatches.map((p) => p.id)).toContain("p-hash-42");
+
+    const versionMatches = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: "v2.1",
+      sort: DEFAULT_PAGE_SORT,
+      filters: DEFAULT_PAGE_LIST_FILTERS,
+      now: TEST_NOW + 10_000,
+    });
+    expect(versionMatches.map((p) => p.id)).toEqual(["p-v21"]);
+  });
+
+  it("ranks CJK fallback title hits above MiniSearch body-only hits while preserving MiniSearch score ordering within bands", () => {
+    const pages = [
+      makePage({
+        id: "p-body-weak",
+        title: "メモ 2",
+        updatedAt: TEST_NOW + 6_000,
+      }),
+      makePage({
+        id: "p-body-strong",
+        title: "メモ",
+        updatedAt: TEST_NOW + 4_000,
+      }),
+      makePage({
+        id: "p-cjk-title",
+        title: "定例会議メモ",
+        updatedAt: TEST_NOW + 1_000,
+      }),
+      makePage({
+        id: "p-ms-title",
+        title: "定例 会議",
+        updatedAt: TEST_NOW + 500,
+      }),
+    ];
+    const contentTextByPageId = new Map([
+      ["p-body-weak", "定例 会議 の長い説明テキストと詳細な議事録と参考資料"],
+      ["p-body-strong", "定例 会議"],
+      ["p-cjk-title", "資料"],
+      ["p-ms-title", "資料"],
+    ]);
+
+    const matches = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: "定例 会議",
+      contentTextByPageId,
+      sort: DEFAULT_PAGE_SORT,
+      filters: DEFAULT_PAGE_LIST_FILTERS,
+      now: TEST_NOW + 10_000,
+    });
+    expect(matches.map((p) => p.id)).toEqual([
+      "p-ms-title",
+      "p-cjk-title",
+      "p-body-strong",
+      "p-body-weak",
+    ]);
+  });
 });
 
 describe("filterAndSortPages — sorting", () => {
@@ -1548,6 +1697,92 @@ describe("buildPagesDirectoryTree", () => {
     expect(tree.folders.map((f) => f.project.id)).toEqual(["proj-a", "proj-b"]);
     expect(tree.folders[0]?.pages.map((p) => p.id)).toEqual(["p-a"]);
     expect(tree.folders[1]?.pages.map((p) => p.id)).toEqual(["p-b"]);
+  });
+
+  it("excludes archived pages from the default directory searchIndex so they never suppress fallback or skew IDF", () => {
+    const projects = [
+      makeProject({ id: "proj-a", name: "Core", position: 0 }),
+      makeProject({ id: "proj-b", name: "Archive", position: 1 }),
+    ];
+    const pages = [
+      makePage({
+        id: "p-nanoboard",
+        projectId: "proj-a",
+        title: "Nanoboard",
+        updatedAt: TEST_NOW + 1_000,
+      }),
+      makePage({
+        id: "p-archived-board",
+        projectId: "proj-b",
+        title: "Board Meeting",
+        archivedAt: TEST_NOW + 2_000,
+      }),
+    ];
+
+    const fallbackTree = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "board",
+    });
+    expect(fallbackTree.folders.map((f) => f.project.id)).toEqual(["proj-a"]);
+    expect(fallbackTree.folders[0]?.pages.map((p) => p.id)).toEqual([
+      "p-nanoboard",
+    ]);
+
+    // Archived pages must not skew IDF between active pages when searchIndex is omitted.
+    const idfPages = [
+      makePage({
+        id: "p-active-rare",
+        projectId: "proj-a",
+        title: "Apollo",
+        updatedAt: TEST_NOW + 3_000,
+      }),
+      makePage({
+        id: "p-active-common",
+        projectId: "proj-a",
+        title: "Guide",
+        updatedAt: TEST_NOW + 2_000,
+      }),
+      makePage({
+        id: "p-arch-1",
+        projectId: "proj-b",
+        title: "Apollo 1",
+        archivedAt: TEST_NOW,
+      }),
+      makePage({
+        id: "p-arch-2",
+        projectId: "proj-b",
+        title: "Apollo 2",
+        archivedAt: TEST_NOW,
+      }),
+      makePage({
+        id: "p-arch-3",
+        projectId: "proj-b",
+        title: "Apollo 3",
+        archivedAt: TEST_NOW,
+      }),
+      makePage({
+        id: "p-arch-4",
+        projectId: "proj-b",
+        title: "Apollo 4",
+        archivedAt: TEST_NOW,
+      }),
+    ];
+    const contentTextByPageId = new Map([
+      ["p-active-rare", "guide"],
+      ["p-active-common", "apollo"],
+    ]);
+
+    const idfTree = buildPagesDirectoryTree(projects, idfPages, {
+      searchQuery: "apollo guide",
+      contentTextByPageId,
+    });
+    // Among active pages, "apollo" and "guide" have identical frequency, so
+    // equal relevance ties break by updatedAt desc ("p-active-rare" first).
+    // If archived "Apollo 1..4" were indexed, "guide" would look rarer and
+    // falsely boost "p-active-common" above "p-active-rare".
+    expect(idfTree.folders[0]?.pages.map((p) => p.id)).toEqual([
+      "p-active-rare",
+      "p-active-common",
+    ]);
   });
 });
 

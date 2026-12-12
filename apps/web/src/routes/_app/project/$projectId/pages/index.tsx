@@ -10,6 +10,7 @@ import { PagesListRow } from "@/components/pages/list/pages-list-row";
 import { PagesNoMatchesEmpty } from "@/components/pages/list/pages-no-matches-empty";
 import { PagesSearchInput } from "@/components/pages/list/pages-search-input";
 import { PagesSortDropdown } from "@/components/pages/list/pages-sort-dropdown";
+import { usePagesSearch } from "@/components/pages/list/use-pages-search";
 import { PageDeleteDialog } from "@/components/pages/page-delete-dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,24 +22,17 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { db } from "@/lib/db/db";
-import {
-  createPage,
-  listProjectPageContentTexts,
-  listProjectPages,
-} from "@/lib/db/pages";
+import { createPage, listProjectPages } from "@/lib/db/pages";
 import { getProject } from "@/lib/db/projects";
 import type { Page } from "@/lib/db/schema";
 import { getActiveLocale } from "@/lib/format";
 import { i18n } from "@/lib/i18n";
 import {
-  createPagesSearchIndex,
   DEFAULT_PAGE_LIST_FILTERS,
-  DEFAULT_PAGE_SORT,
   filterAndSortPages,
   hasActivePageFilters,
   parsePagesTab,
   type PageListFilters,
-  type PageListSort,
   type PagesListTab,
 } from "@/lib/pages/list-model";
 import { projectRouteHead } from "@/lib/seo";
@@ -89,48 +83,39 @@ function RouteComponent() {
 
   const activeTab = parsePagesTab(rawTab);
   const [isCreating, setIsCreating] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [sort, setSort] = useState<PageListSort>(DEFAULT_PAGE_SORT);
-  const [sortOverriddenDuringSearch, setSortOverriddenDuringSearch] =
-    useState(false);
   const [filters, setFilters] = useState<PageListFilters>(
     DEFAULT_PAGE_LIST_FILTERS,
   );
   const [deleteTarget, setDeleteTarget] = useState<Page | null>(null);
-
-  useEffect(() => {
-    setSearchQuery("");
-    setSortOverriddenDuringSearch(false);
-    setFilters(DEFAULT_PAGE_LIST_FILTERS);
-    setDeleteTarget(null);
-  }, [projectId]);
 
   const pages = useLiveQuery(
     () => listProjectPages(db, projectId),
     [projectId],
   );
 
-  // Scan `pageContents` on demand ONLY while a non-empty search query is entered
-  // so idle list loads never structured-clone document bodies.
-  const isSearchActive = searchQuery.trim().length > 0;
-  const contentTextByPageId = useLiveQuery(async () => {
-    if (!isSearchActive) return undefined;
-    return listProjectPageContentTexts(db, projectId);
-  }, [projectId, isSearchActive]);
-
   const untitledLabel = t("untitled");
   const activeLocale = getActiveLocale();
+  const {
+    searchQuery,
+    sort,
+    sortOverriddenDuringSearch,
+    isSearchActive,
+    contentTextByPageId,
+    searchIndex,
+    handleSearchChange,
+    handleSortChange,
+    resetSearchState,
+  } = usePagesSearch({
+    pages,
+    untitledLabel,
+    projectId,
+  });
 
-  const searchIndex = useMemo(
-    () =>
-      !pages || !isSearchActive
-        ? undefined
-        : createPagesSearchIndex(pages, {
-            contentTextByPageId,
-            untitledLabel,
-          }),
-    [pages, isSearchActive, contentTextByPageId, untitledLabel],
-  );
+  useEffect(() => {
+    resetSearchState();
+    setFilters(DEFAULT_PAGE_LIST_FILTERS);
+    setDeleteTarget(null);
+  }, [projectId, resetSearchState]);
 
   const visiblePages = useMemo(() => {
     if (!pages) return [];
@@ -157,20 +142,6 @@ function RouteComponent() {
     untitledLabel,
     activeLocale,
   ]);
-
-  function handleSearchChange(nextQuery: string) {
-    setSearchQuery(nextQuery);
-    if (nextQuery.trim().length === 0) {
-      setSortOverriddenDuringSearch(false);
-    }
-  }
-
-  function handleSortChange(nextSort: PageListSort) {
-    setSort(nextSort);
-    if (isSearchActive) {
-      setSortOverriddenDuringSearch(true);
-    }
-  }
 
   function handleTabChange(nextTab: PagesListTab) {
     if (nextTab === activeTab) return;
