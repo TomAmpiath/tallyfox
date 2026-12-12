@@ -3,6 +3,7 @@ import { makePage, makeProject, TEST_NOW } from "../db/test-db";
 import {
   buildPagesDirectoryTree,
   countActivePageFilters,
+  createPagesSearchIndex,
   DEFAULT_PAGE_LIST_FILTERS,
   DEFAULT_PAGE_SORT,
   filterAndSortPages,
@@ -117,6 +118,313 @@ describe("filterAndSortPages — title and body search", () => {
       "p-body",
       "p-untitled",
     ]);
+  });
+
+  it("ranks title matches above newer body-only matches and supports prefix, fuzzy (>=4 chars), diacritic folding, and multi-word AND", () => {
+    const pages = [
+      makePage({
+        id: "p-body-newer",
+        title: "Weekly Log",
+        updatedAt: TEST_NOW + 10_000,
+      }),
+      makePage({
+        id: "p-title-older",
+        title: "Release Checklist",
+        updatedAt: TEST_NOW + 1_000,
+      }),
+      makePage({
+        id: "p-diacritic",
+        title: "Résumé Draft",
+        updatedAt: TEST_NOW + 2_000,
+      }),
+      makePage({
+        id: "p-short-cat",
+        title: "Cat Grooming",
+        updatedAt: TEST_NOW + 3_000,
+      }),
+      makePage({
+        id: "p-short-car",
+        title: "Car Maintenance",
+        updatedAt: TEST_NOW + 4_000,
+      }),
+      makePage({
+        id: "p-partial",
+        title: "Release Notes",
+        updatedAt: TEST_NOW + 5_000,
+      }),
+    ];
+    const contentTextByPageId = new Map([
+      ["p-body-newer", "Review release checklist before shipping"],
+      ["p-title-older", "Dexie migration steps"],
+      ["p-diacritic", "Café notes"],
+      ["p-short-cat", "Feeding schedule"],
+      ["p-short-car", "Oil change"],
+      ["p-partial", "General updates"],
+    ]);
+
+    // Title match outranks newer body-only match
+    const titleBeatsBody = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: "checklist",
+      contentTextByPageId,
+      sort: DEFAULT_PAGE_SORT,
+      filters: DEFAULT_PAGE_LIST_FILTERS,
+      now: TEST_NOW + 20_000,
+    });
+    expect(titleBeatsBody.map((p) => p.id)).toEqual([
+      "p-title-older",
+      "p-body-newer",
+    ]);
+
+    // Prefix search
+    const prefixMatch = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: "relea",
+      contentTextByPageId,
+      sort: DEFAULT_PAGE_SORT,
+      filters: DEFAULT_PAGE_LIST_FILTERS,
+      now: TEST_NOW + 20_000,
+    });
+    expect(prefixMatch.map((p) => p.id)).toEqual([
+      "p-partial",
+      "p-title-older",
+      "p-body-newer",
+    ]);
+
+    // Fuzzy typo search on >= 4 char term
+    const fuzzyMatch = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: "checlist",
+      contentTextByPageId,
+      sort: DEFAULT_PAGE_SORT,
+      filters: DEFAULT_PAGE_LIST_FILTERS,
+      now: TEST_NOW + 20_000,
+    });
+    expect(fuzzyMatch.map((p) => p.id)).toEqual([
+      "p-title-older",
+      "p-body-newer",
+    ]);
+
+    // Short (< 4 char) terms do NOT fuzzy match
+    const shortExact = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: "cat",
+      contentTextByPageId,
+      sort: DEFAULT_PAGE_SORT,
+      filters: DEFAULT_PAGE_LIST_FILTERS,
+      now: TEST_NOW + 20_000,
+    });
+    expect(shortExact.map((p) => p.id)).toEqual(["p-short-cat"]);
+
+    // Diacritic folding (title and body)
+    const diacriticTitle = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: "resume",
+      contentTextByPageId,
+      sort: DEFAULT_PAGE_SORT,
+      filters: DEFAULT_PAGE_LIST_FILTERS,
+      now: TEST_NOW + 20_000,
+    });
+    expect(diacriticTitle.map((p) => p.id)).toEqual(["p-diacritic"]);
+
+    const diacriticBody = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: "cafe",
+      contentTextByPageId,
+      sort: DEFAULT_PAGE_SORT,
+      filters: DEFAULT_PAGE_LIST_FILTERS,
+      now: TEST_NOW + 20_000,
+    });
+    expect(diacriticBody.map((p) => p.id)).toEqual(["p-diacritic"]);
+
+    // Multi-word AND across title + body
+    const multiWordAnd = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: "release dexie",
+      contentTextByPageId,
+      sort: DEFAULT_PAGE_SORT,
+      filters: DEFAULT_PAGE_LIST_FILTERS,
+      now: TEST_NOW + 20_000,
+    });
+    expect(multiWordAnd.map((p) => p.id)).toEqual(["p-title-older"]);
+  });
+
+  it("falls back to substring matching for infixes, symbol-only terms, and CJK, ranking title > title+body > body and MiniSearch hits above fallback hits", () => {
+    const pages = [
+      makePage({
+        id: "p-tier-body",
+        title: "Scratchpad",
+        updatedAt: TEST_NOW + 9_000,
+      }),
+      makePage({
+        id: "p-tier-mixed",
+        title: "Beta Notes",
+        updatedAt: TEST_NOW + 8_000,
+      }),
+      makePage({
+        id: "p-tier-title-b",
+        title: "Zebra :: Beta",
+        updatedAt: TEST_NOW + 1_000,
+      }),
+      makePage({
+        id: "p-tier-title-a",
+        title: "Alpha :: Beta",
+        updatedAt: TEST_NOW + 2_000,
+      }),
+      makePage({
+        id: "p-cjk-token",
+        title: "週次 会議 メモ",
+        updatedAt: TEST_NOW + 1_000,
+      }),
+      makePage({
+        id: "p-cjk-compound",
+        title: "週次会議メモ",
+        updatedAt: TEST_NOW + 5_000,
+      }),
+      makePage({
+        id: "p-cjk-body",
+        title: "議事録",
+        updatedAt: TEST_NOW + 7_000,
+      }),
+    ];
+    const contentTextByPageId = new Map([
+      ["p-tier-body", ":: alpha :: beta :: check_list"],
+      ["p-tier-mixed", ":: details"],
+      ["p-tier-title-a", "check_list"],
+      ["p-tier-title-b", "notes"],
+      ["p-cjk-token", "資料"],
+      ["p-cjk-compound", "資料"],
+      ["p-cjk-body", "昨日の会議について"],
+    ]);
+
+    // Infix substring (MiniSearch finds 0 results -> fallback)
+    const infixMatches = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: "ck_li",
+      contentTextByPageId,
+      sort: DEFAULT_PAGE_SORT,
+      filters: DEFAULT_PAGE_LIST_FILTERS,
+      now: TEST_NOW + 20_000,
+    });
+    expect(infixMatches.map((p) => p.id)).toEqual([
+      "p-tier-body",
+      "p-tier-title-a",
+    ]);
+
+    // Symbol-only term skips MiniSearch and ranks tier 3 (all in title) > tier 2 (mixed) > tier 1 (body-only),
+    // breaking equal-tier ties using the configured PageListSort.
+    const symbolMatches = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: ":: beta",
+      contentTextByPageId,
+      sort: { key: "name", direction: "asc" },
+      filters: DEFAULT_PAGE_LIST_FILTERS,
+      locale: "en-US",
+      now: TEST_NOW + 20_000,
+    });
+    expect(symbolMatches.map((p) => p.id)).toEqual([
+      "p-tier-title-a",
+      "p-tier-title-b",
+      "p-tier-mixed",
+      "p-tier-body",
+    ]);
+
+    // CJK runs MiniSearch AND fallback: MiniSearch exact token hit outranks
+    // fallback title hit, which outranks fallback body hit.
+    const cjkMatches = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: "会議",
+      contentTextByPageId,
+      sort: DEFAULT_PAGE_SORT,
+      filters: DEFAULT_PAGE_LIST_FILTERS,
+      now: TEST_NOW + 20_000,
+    });
+    expect(cjkMatches.map((p) => p.id)).toEqual([
+      "p-cjk-token",
+      "p-cjk-compound",
+      "p-cjk-body",
+    ]);
+  });
+
+  it("supports reusable searchIndex, includeBody: false, and titleOverrides while preserving tab and filter constraints", () => {
+    const pages = [
+      makePage({
+        id: "p-active",
+        title: "Old Title",
+        isFavorite: true,
+        updatedAt: TEST_NOW + 1_000,
+      }),
+      makePage({
+        id: "p-archived",
+        title: "Roadmap",
+        archivedAt: TEST_NOW + 2_000,
+        updatedAt: TEST_NOW + 2_000,
+      }),
+      makePage({
+        id: "p-body-only",
+        title: "Misc",
+        isFavorite: false,
+        updatedAt: TEST_NOW + 3_000,
+      }),
+    ];
+    const contentTextByPageId = new Map([
+      ["p-active", "General notes"],
+      ["p-archived", "Archived roadmap"],
+      ["p-body-only", "Roadmap milestones"],
+    ]);
+
+    const fullIndex = createPagesSearchIndex(pages, {
+      contentTextByPageId,
+      untitledLabel: "Untitled",
+      titleOverrides: new Map([["p-active", "Roadmap Override"]]),
+    });
+
+    const activeMatches = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: "roadmap",
+      searchIndex: fullIndex,
+      sort: DEFAULT_PAGE_SORT,
+      filters: DEFAULT_PAGE_LIST_FILTERS,
+      now: TEST_NOW + 10_000,
+    });
+    expect(activeMatches.map((p) => p.id)).toEqual(["p-active", "p-body-only"]);
+
+    const favMatches = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: "roadmap",
+      searchIndex: fullIndex,
+      sort: DEFAULT_PAGE_SORT,
+      filters: { favoritesOnly: true, createdDateRange: null },
+      now: TEST_NOW + 10_000,
+    });
+    expect(favMatches.map((p) => p.id)).toEqual(["p-active"]);
+
+    const titleOnlyIndex = createPagesSearchIndex(pages, {
+      contentTextByPageId,
+      untitledLabel: "Untitled",
+      includeBody: false,
+      titleOverrides: new Map([["p-active", ""]]),
+    });
+
+    const titleOnlyMatches = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: "roadmap",
+      searchIndex: titleOnlyIndex,
+      sort: DEFAULT_PAGE_SORT,
+      filters: DEFAULT_PAGE_LIST_FILTERS,
+      now: TEST_NOW + 10_000,
+    });
+    expect(titleOnlyMatches.map((p) => p.id)).toEqual([]);
+
+    const untitledOverrideMatches = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: "untitled",
+      searchIndex: titleOnlyIndex,
+      sort: DEFAULT_PAGE_SORT,
+      filters: DEFAULT_PAGE_LIST_FILTERS,
+      now: TEST_NOW + 10_000,
+    });
+    expect(untitledOverrideMatches.map((p) => p.id)).toEqual(["p-active"]);
   });
 });
 
@@ -361,8 +669,9 @@ describe("filterAndSortPages — filters and active-filter helpers", () => {
       "p-25d",
     ]);
 
-    // Combined: favorites + last_14_days + search + name ascending sort
-    const combined = filterAndSortPages(pages, {
+    // Combined: favorites + last_14_days + search; relevance ranks "Today Fav" first by default,
+    // while preferRelevance: false lets explicit name ascending sort put "Ten Days Fav" first.
+    const combinedByRelevance = filterAndSortPages(pages, {
       tab: "all",
       searchQuery: "fav",
       sort: { key: "name", direction: "asc" },
@@ -370,7 +679,24 @@ describe("filterAndSortPages — filters and active-filter helpers", () => {
       locale: "en-US",
       now: REF_NOW,
     });
-    expect(combined.map((p) => p.id)).toEqual(["p-10d-fav", "p-today-fav"]);
+    expect(combinedByRelevance.map((p) => p.id)).toEqual([
+      "p-today-fav",
+      "p-10d-fav",
+    ]);
+
+    const combinedByExplicitSort = filterAndSortPages(pages, {
+      tab: "all",
+      searchQuery: "fav",
+      preferRelevance: false,
+      sort: { key: "name", direction: "asc" },
+      filters: { favoritesOnly: true, createdDateRange: "last_14_days" },
+      locale: "en-US",
+      now: REF_NOW,
+    });
+    expect(combinedByExplicitSort.map((p) => p.id)).toEqual([
+      "p-10d-fav",
+      "p-today-fav",
+    ]);
   });
 });
 

@@ -31,6 +31,7 @@ import type { Page } from "@/lib/db/schema";
 import { getActiveLocale } from "@/lib/format";
 import { i18n } from "@/lib/i18n";
 import {
+  createPagesSearchIndex,
   DEFAULT_PAGE_LIST_FILTERS,
   DEFAULT_PAGE_SORT,
   filterAndSortPages,
@@ -90,6 +91,8 @@ function RouteComponent() {
   const [isCreating, setIsCreating] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [sort, setSort] = useState<PageListSort>(DEFAULT_PAGE_SORT);
+  const [sortOverriddenDuringSearch, setSortOverriddenDuringSearch] =
+    useState(false);
   const [filters, setFilters] = useState<PageListFilters>(
     DEFAULT_PAGE_LIST_FILTERS,
   );
@@ -97,6 +100,7 @@ function RouteComponent() {
 
   useEffect(() => {
     setSearchQuery("");
+    setSortOverriddenDuringSearch(false);
     setFilters(DEFAULT_PAGE_LIST_FILTERS);
     setDeleteTarget(null);
   }, [projectId]);
@@ -117,12 +121,25 @@ function RouteComponent() {
   const untitledLabel = t("untitled");
   const activeLocale = getActiveLocale();
 
+  const searchIndex = useMemo(
+    () =>
+      !pages || !isSearchActive
+        ? undefined
+        : createPagesSearchIndex(pages, {
+            contentTextByPageId,
+            untitledLabel,
+          }),
+    [pages, isSearchActive, contentTextByPageId, untitledLabel],
+  );
+
   const visiblePages = useMemo(() => {
     if (!pages) return [];
     return filterAndSortPages(pages, {
       tab: activeTab,
       searchQuery,
       contentTextByPageId,
+      searchIndex,
+      preferRelevance: !sortOverriddenDuringSearch,
       sort,
       filters,
       untitledLabel,
@@ -133,11 +150,27 @@ function RouteComponent() {
     activeTab,
     searchQuery,
     contentTextByPageId,
+    searchIndex,
+    sortOverriddenDuringSearch,
     sort,
     filters,
     untitledLabel,
     activeLocale,
   ]);
+
+  function handleSearchChange(nextQuery: string) {
+    setSearchQuery(nextQuery);
+    if (nextQuery.trim().length === 0) {
+      setSortOverriddenDuringSearch(false);
+    }
+  }
+
+  function handleSortChange(nextSort: PageListSort) {
+    setSort(nextSort);
+    if (isSearchActive) {
+      setSortOverriddenDuringSearch(true);
+    }
+  }
 
   function handleTabChange(nextTab: PagesListTab) {
     if (nextTab === activeTab) return;
@@ -255,8 +288,11 @@ function RouteComponent() {
             </div>
 
             <div className="flex items-center gap-2">
-              <PagesSearchInput value={searchQuery} onChange={setSearchQuery} />
-              <PagesSortDropdown sort={sort} onChange={setSort} />
+              <PagesSearchInput
+                value={searchQuery}
+                onChange={handleSearchChange}
+              />
+              <PagesSortDropdown sort={sort} onChange={handleSortChange} />
               <PagesFiltersPopover filters={filters} onChange={setFilters} />
             </div>
           </div>
