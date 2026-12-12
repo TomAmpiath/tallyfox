@@ -1205,7 +1205,8 @@ describe("buildPagesDirectoryTree", () => {
       ["proj-2", 2, ["p2-3d", "p2-20d-fav"]],
     ]);
 
-    // Combined: favorites + last_14_days + body search + name ascending sort
+    // Combined: favorites + last_14_days + body search; relevance ranks p1-10d-fav first
+    // even when sort is name descending, while preferRelevance: false applies explicit sort.
     const combinedTree = buildPagesDirectoryTree(projects, pages, {
       searchQuery: "roadmap",
       contentTextByPageId,
@@ -1222,6 +1223,38 @@ describe("buildPagesDirectoryTree", () => {
     expect(combinedTree.folders[0]?.pages.map((p) => p.id)).toEqual([
       "p1-10d-fav",
       "p1-today-fav",
+    ]);
+
+    const combinedByRelevanceOverNameDesc = buildPagesDirectoryTree(
+      projects,
+      pages,
+      {
+        searchQuery: "roadmap",
+        contentTextByPageId,
+        sort: { key: "name", direction: "desc" },
+        filters: { favoritesOnly: true, createdDateRange: "last_14_days" },
+        openOverrides,
+        locale: "en-US",
+        now: REF_NOW,
+      },
+    );
+    expect(
+      combinedByRelevanceOverNameDesc.folders[0]?.pages.map((p) => p.id),
+    ).toEqual(["p1-10d-fav", "p1-today-fav"]);
+
+    const combinedByExplicitSort = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "roadmap",
+      contentTextByPageId,
+      preferRelevance: false,
+      sort: { key: "name", direction: "desc" },
+      filters: { favoritesOnly: true, createdDateRange: "last_14_days" },
+      openOverrides,
+      locale: "en-US",
+      now: REF_NOW,
+    });
+    expect(combinedByExplicitSort.folders[0]?.pages.map((p) => p.id)).toEqual([
+      "p1-today-fav",
+      "p1-10d-fav",
     ]);
 
     // Combined filters with 0 matches yield empty folders.
@@ -1277,5 +1310,241 @@ describe("buildPagesDirectoryTree", () => {
         ["proj-3", true],
       ]),
     );
+  });
+
+  it("builds one shared search index across all pages rather than per-folder indexes", () => {
+    const projects = [
+      makeProject({ id: "proj-a", name: "Core", position: 0 }),
+      makeProject({ id: "proj-b", name: "Archive", position: 1 }),
+    ];
+    const pages = [
+      makePage({
+        id: "p-a-rare-title",
+        projectId: "proj-a",
+        title: "Apollo",
+        updatedAt: TEST_NOW + 1_000,
+      }),
+      makePage({
+        id: "p-a-common-title",
+        projectId: "proj-a",
+        title: "Guide",
+        updatedAt: TEST_NOW + 2_000,
+      }),
+      makePage({ id: "p-b-1", projectId: "proj-b", title: "Guide 1" }),
+      makePage({ id: "p-b-2", projectId: "proj-b", title: "Guide 2" }),
+      makePage({ id: "p-b-3", projectId: "proj-b", title: "Guide 3" }),
+      makePage({ id: "p-b-4", projectId: "proj-b", title: "Guide 4" }),
+      makePage({ id: "p-b-5", projectId: "proj-b", title: "Guide 5" }),
+    ];
+    const contentTextByPageId = new Map([
+      ["p-a-rare-title", "guide"],
+      ["p-a-common-title", "apollo"],
+    ]);
+
+    const tree = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "apollo guide",
+      contentTextByPageId,
+    });
+
+    // Across the whole directory, "apollo" is rarer than "guide", so matching
+    // "apollo" in the title outranks matching "guide" in the title even though
+    // proj-a alone has 1 title hit for each term.
+    expect(tree.folders.map((f) => f.project.id)).toEqual(["proj-a"]);
+    expect(tree.folders[0]?.pages.map((p) => p.id)).toEqual([
+      "p-a-rare-title",
+      "p-a-common-title",
+    ]);
+  });
+
+  it("supports cross-project fuzzy, prefix, multi-word, diacritic, and fallback search while preserving folder order and per-folder relevance or explicit sort override", () => {
+    const projects = [
+      makeProject({ id: "proj-early-1", name: "Early One", position: 0 }),
+      makeProject({ id: "proj-early-2", name: "Early Two", position: 0 }),
+      makeProject({ id: "proj-late", name: "Checklist Hub", position: 2 }),
+      makeProject({ id: "proj-empty", name: "Empty", position: 3 }),
+    ];
+    const pages = [
+      makePage({
+        id: "p-e2-body-newer",
+        projectId: "proj-early-2",
+        title: "Weekly Log",
+        updatedAt: TEST_NOW + 10_000,
+      }),
+      makePage({
+        id: "p-e2-title-older",
+        projectId: "proj-early-2",
+        title: "Release Checklist",
+        updatedAt: TEST_NOW + 1_000,
+      }),
+      makePage({
+        id: "p-e1-diacritic",
+        projectId: "proj-early-1",
+        title: "Résumé Draft",
+        updatedAt: TEST_NOW + 2_000,
+      }),
+      makePage({
+        id: "p-late-title",
+        projectId: "proj-late",
+        title: "Checklist",
+        updatedAt: TEST_NOW + 500,
+      }),
+      makePage({
+        id: "p-late-cjk",
+        projectId: "proj-late",
+        title: "議事録",
+        updatedAt: TEST_NOW + 600,
+      }),
+      makePage({
+        id: "p-e1-infix",
+        projectId: "proj-early-1",
+        title: "alpha_check_list",
+        updatedAt: TEST_NOW + 700,
+      }),
+    ];
+    const contentTextByPageId = new Map([
+      ["p-e2-body-newer", "Review release checklist before shipping"],
+      ["p-e2-title-older", "Dexie migration steps"],
+      ["p-e1-diacritic", "Café checklist notes"],
+      ["p-late-title", "Release checklist"],
+      ["p-late-cjk", "会議メモ"],
+      ["p-e1-infix", "Internal notes"],
+    ]);
+
+    // Fuzzy typo (>= 4 chars): ranks title hit above newer body-only hit per folder,
+    // while keeping proj-early-1 -> proj-early-2 -> proj-late by project.position + id.
+    const fuzzyTree = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "checlist",
+      contentTextByPageId,
+      sort: DEFAULT_PAGE_SORT,
+    });
+    expect(fuzzyTree.folders.map((f) => f.project.id)).toEqual([
+      "proj-early-1",
+      "proj-early-2",
+      "proj-late",
+    ]);
+    expect(fuzzyTree.folders.every((f) => f.isOpen)).toBe(true);
+    expect(fuzzyTree.folders[1]?.pages.map((p) => p.id)).toEqual([
+      "p-e2-title-older",
+      "p-e2-body-newer",
+    ]);
+
+    // Explicit sort override (preferRelevance: false) restores updatedAt desc inside each folder
+    // while still keeping project.position folder order.
+    const explicitSortTree = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "checlist",
+      contentTextByPageId,
+      preferRelevance: false,
+      sort: { key: "updatedAt", direction: "desc" },
+    });
+    expect(explicitSortTree.folders.map((f) => f.project.id)).toEqual([
+      "proj-early-1",
+      "proj-early-2",
+      "proj-late",
+    ]);
+    expect(explicitSortTree.folders[1]?.pages.map((p) => p.id)).toEqual([
+      "p-e2-body-newer",
+      "p-e2-title-older",
+    ]);
+
+    // Prefix search across folders
+    const prefixTree = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "relea",
+      contentTextByPageId,
+    });
+    expect(prefixTree.folders.map((f) => f.project.id)).toEqual([
+      "proj-early-2",
+      "proj-late",
+    ]);
+
+    // Multi-word AND across title + body
+    const multiWordTree = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "release dexie",
+      contentTextByPageId,
+    });
+    expect(multiWordTree.folders.map((f) => f.project.id)).toEqual([
+      "proj-early-2",
+    ]);
+    expect(multiWordTree.folders[0]?.pages.map((p) => p.id)).toEqual([
+      "p-e2-title-older",
+    ]);
+
+    // Diacritic folding in title and body
+    const diacriticTree = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "resume cafe",
+      contentTextByPageId,
+    });
+    expect(diacriticTree.folders.map((f) => f.project.id)).toEqual([
+      "proj-early-1",
+    ]);
+    expect(diacriticTree.folders[0]?.pages.map((p) => p.id)).toEqual([
+      "p-e1-diacritic",
+    ]);
+
+    // Substring fallback for infix and CJK
+    const infixTree = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "ck_li",
+      contentTextByPageId,
+    });
+    expect(infixTree.folders.map((f) => f.project.id)).toEqual([
+      "proj-early-1",
+    ]);
+    expect(infixTree.folders[0]?.pages.map((p) => p.id)).toEqual([
+      "p-e1-infix",
+    ]);
+
+    const cjkTree = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "会議",
+      contentTextByPageId,
+    });
+    expect(cjkTree.folders.map((f) => f.project.id)).toEqual(["proj-late"]);
+    expect(cjkTree.folders[0]?.pages.map((p) => p.id)).toEqual(["p-late-cjk"]);
+
+    // Project name exclusion
+    const projectNameOnly = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "Early One",
+      contentTextByPageId,
+    });
+    expect(projectNameOnly.folders).toEqual([]);
+  });
+
+  it("reuses a prebuilt searchIndex across queries and folders without requiring contentTextByPageId", () => {
+    const projects = [
+      makeProject({ id: "proj-a", name: "Alpha", position: 0 }),
+      makeProject({ id: "proj-b", name: "Beta", position: 1 }),
+    ];
+    const pages = [
+      makePage({
+        id: "p-a",
+        projectId: "proj-a",
+        title: "Weekly Log",
+        updatedAt: TEST_NOW + 5_000,
+      }),
+      makePage({
+        id: "p-b",
+        projectId: "proj-b",
+        title: "Roadmap",
+        updatedAt: TEST_NOW + 1_000,
+      }),
+    ];
+    const contentTextByPageId = new Map([
+      ["p-a", "Milestone roadmap planning"],
+      ["p-b", "Quarterly goals"],
+    ]);
+
+    const prebuiltIndex = createPagesSearchIndex(pages, {
+      contentTextByPageId,
+      untitledLabel: "Untitled",
+      titleOverrides: new Map([["p-a", "Roadmap Plan"]]),
+    });
+
+    const tree = buildPagesDirectoryTree(projects, pages, {
+      searchQuery: "roadmap",
+      searchIndex: prebuiltIndex,
+    });
+
+    expect(tree.isFiltering).toBe(true);
+    expect(tree.folders.map((f) => f.project.id)).toEqual(["proj-a", "proj-b"]);
+    expect(tree.folders[0]?.pages.map((p) => p.id)).toEqual(["p-a"]);
+    expect(tree.folders[1]?.pages.map((p) => p.id)).toEqual(["p-b"]);
   });
 });
