@@ -41,13 +41,16 @@ manual paths, but the native chooser requires this local desktop service.
 
 ## Desktop window
 
-The personal launcher calls `scripts/launch-desktop.sh`. It prepares Chrome's
-saved app-window bounds while the dedicated profile is closed, then replaces
-itself with Chrome. There is no polling loop or background launcher process.
+The personal launcher calls `scripts/launch-desktop.sh` and directly replaces
+itself with Chrome. There is no polling loop or preference-file editing.
 Chrome background mode is disabled so closing the last window closes the app.
-An active profile's preference file is never modified.
 
-On X11, `wmctrl` activates and maximizes an already-open Tallyfox window
-instead of opening a duplicate. Install `wmctrl` or place its executable at
-`~/.local/share/tallyfox/bin/wmctrl`. The dedicated Chrome profile and local
-address are preserved.
+On this X11 desktop, `tallyfox-window-rules.service` runs Devilspie2 with
+`scripts/window-rules/tallyfox.lua`. This event-based rule maximizes each
+new Tallyfox window once, after it is created. It excludes other apps and
+dialogs. The service starts with the graphical session and is also started
+by the launcher if needed.
+
+`wmctrl` activates and maximizes an already-open Tallyfox window instead
+of opening a duplicate. The dedicated Chrome profile and local address
+are preserved.

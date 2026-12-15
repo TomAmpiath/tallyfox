@@ -4,10 +4,12 @@ set -euo pipefail
 tallyfox_data="${XDG_DATA_HOME:-$HOME/.local/share}/tallyfox"
 tallyfox_browser="${TALLYFOX_BROWSER:-/usr/bin/google-chrome}"
 tallyfox_wmctrl="${TALLYFOX_WMCTRL:-$tallyfox_data/bin/wmctrl}"
-tallyfox_scripts="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 if [[ ! -x "$tallyfox_wmctrl" ]]; then
     tallyfox_wmctrl="$(command -v wmctrl || true)"
 fi
+
+# Let the window manager handle new windows as they are created.
+systemctl --user start tallyfox-window-rules.service || true
 
 # Reuse an already-open app immediately, without spawning another window.
 if [[ -n "${DISPLAY:-}" && -x "$tallyfox_wmctrl" ]]; then
@@ -20,9 +22,6 @@ if [[ -n "${DISPLAY:-}" && -x "$tallyfox_wmctrl" ]]; then
         fi
     done < <("$tallyfox_wmctrl" -lx 2>/dev/null || true)
 fi
-
-/usr/bin/python3 "$tallyfox_scripts/prepare-desktop-window.py" \
-    "$tallyfox_data/chrome-profile"
 
 # Replace the launcher process. No polling, background shell, or close delay.
 exec "$tallyfox_browser" \

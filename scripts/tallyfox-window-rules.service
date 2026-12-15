@@ -1,0 +1,13 @@
+[Unit]
+Description=Maximize new Tallyfox windows
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+Environment=LD_LIBRARY_PATH=%h/.local/share/tallyfox/lib
+ExecStart=%h/.local/share/tallyfox/bin/devilspie2 --folder=%h/dev/tools/tallyfox/scripts/window-rules
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
