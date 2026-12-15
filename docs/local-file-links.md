@@ -44,14 +44,19 @@ local desktop service.
 
 ## Desktop window
 
-The personal launcher calls `scripts/launch-desktop.sh` and directly replaces
-itself with Chrome. There is no polling loop or preference-file editing.
-Chrome background mode is disabled so closing the last window closes the app.
+The personal launcher calls `scripts/launch-desktop.sh`. On X11 it waits briefly
+for a stable app window, then maximizes and activates it. Launches are serialized
+to prevent duplicate windows from rapid taskbar clicks. If Chrome exits during
+shutdown without opening a window, the launcher retries for up to about 10 seconds.
+Chrome output is saved in `~/.local/share/tallyfox/launch.log` (under
+`$XDG_DATA_HOME` when set). Chrome background mode is disabled so closing the
+last window closes the app. No profile preferences are edited.
 
 On this X11 desktop, `tallyfox-window-rules.service` runs Devilspie2 with
 `scripts/window-rules/tallyfox.lua`. This event-based rule maximizes each
-new Tallyfox window once, after it is created. It excludes other apps and
-dialogs. The service starts with the graphical session and is also started
+new Tallyfox window once, after it is created. The launcher also applies
+maximization after the window settles, covering startup timing races. It excludes
+other apps and dialogs. The service starts with the graphical session and is also started
 by the launcher if needed.
 
 `wmctrl` activates and maximizes an already-open Tallyfox window instead
