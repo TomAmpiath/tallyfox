@@ -10,7 +10,8 @@ here rather than to invent new language.
 ## Core concepts
 
 - **Project** — the top-level unit of organization. Owns columns, tasks,
-  labels, pages, and at most one whiteboard. Identified in the UI by its
+  labels, pages, API collections, and at most one whiteboard. Identified in the
+  UI by its
   **project key** (the `slug` field, branded `ProjectKey`); tasks are addressed
   as `WR-1` (see **task key**).
 - **Project key** — 1–5 uppercase letters/digits, first char a letter,
@@ -87,6 +88,36 @@ here rather than to invent new language.
   TipTap, `lowlight`, and `emoji-data` out of the `/pages` route bundle
   (`ADR-0005`).
 
+## Project APIs
+
+- **APIs** — the per-project `/project/$projectId/apis` surface for saving and
+  sending HTTP requests. Inspired by Restfox; stored locally, with no backend.
+- **API collection** — a named flat folder of saved requests in one project.
+  Removing a folder moves its requests to **Unfiled**.
+- **API request** — a named HTTP method and URL, optional query parameters,
+  headers, authentication, and body. Edits are explicit-save; sending uses the
+  current draft. Supports JSON (including GraphQL JSON), text and URL-encoded
+  bodies. GET and HEAD ignore the body.
+- **API environment** — a named per-project set of enabled key/value variables,
+  substituted once using `{{name}}` in the URL, parameters, headers, auth and
+  body. Missing referenced variables stop the request. Environment selection is
+  temporary UI state.
+- **API response history** — the latest 20 completed HTTP exchanges per saved
+  request, including HTTP error responses; each body is capped at 1 MiB.
+  Network failures are displayed without a history row. Requests time out after
+  30 seconds and can be cancelled. Deleting a request removes its history.
+- **API collection transfer** — Tallyfox API JSON import/export of a project's
+  folders and requests, including request credentials. Import appends with new
+  IDs; environments and history are preserved through whole-workspace backup,
+  rather than collection transfer. Restfox/Postman/Insomnia formats are not
+  supported.
+
+The API sender is an explicit exception to the no-network rule: only the user
+pressing Send calls an external endpoint, directly from the browser. Browser
+CORS, mixed-content and restricted-header rules apply; cookies are omitted.
+Saved credentials and variables are local plain data and are included in
+workspace backups. Responses are rendered as text, never HTML.
+
 ## Task lifecycle
 
 - **Archive (soft-archive)** — setting the `archivedAt` stamp on a task.
@@ -128,9 +159,9 @@ here rather than to invent new language.
 
 - **Workspace** — there is no workspace entity. It survives only in
   "whole-workspace backup" and "demo workspace" (adjectives). No workspace,
-  auth, account, login, user, session, or role concepts exist.
+  application account, login, user, session, or role concepts exist.
 - **Sync** — explicitly out of scope. Backup is a manual snapshot, not sync.
-- **Server / cloud / backend / API** — tallyfox is local-first; "the browser
+- **Server / cloud / backend** — tallyfox is local-first; "the browser
   is the database".
 - **Encryption** — encrypted import/export is specced but **not
   implemented**; zero crypto code exists. Don't treat it as a feature.
