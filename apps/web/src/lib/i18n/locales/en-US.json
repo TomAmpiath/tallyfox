@@ -346,7 +346,7 @@
         },
         "dangerZone": {
           "deleteButton": "Delete project",
-          "deleteDescription": "Permanently delete this project and all of its columns, tasks, labels, pages, and whiteboard. This cannot be undone.",
+          "deleteDescription": "Permanently delete this project and all of its columns, tasks, labels, pages, APIs, and whiteboard. This cannot be undone.",
           "deleteTitle": "Delete project",
           "description": "Irreversible actions for this project.",
           "title": "Danger zone"
@@ -1174,7 +1174,7 @@
       "restoreDescription": "Replace everything in the app with the contents of a backup file.",
       "export": {
         "button": "Export backup",
-        "description": "Download everything — projects, tasks, pages, whiteboards, and stickies — as one JSON file.",
+        "description": "Download everything — projects, tasks, pages, APIs, whiteboards, and stickies — as one JSON file.",
         "exportFailed": "Could not export backup.",
         "exported": "Unencrypted backup exported.",
         "summary": {
