@@ -470,6 +470,17 @@
       "apis": "APIs"
     },
     "api": {
+      "openRequests": "Open requests",
+      "closeRequest": "Close request tab",
+      "formatJson": "Format JSON",
+      "invalidJson": "Enter valid JSON before formatting.",
+      "preview": "Preview",
+      "raw": "Raw",
+      "copyResponse": "Copy response",
+      "downloadResponse": "Download response",
+      "responseCopied": "Response copied",
+      "copyFailed": "Could not copy. Select and copy the response text.",
+      "desktopNote": "Saved locally · Requests sent through the local desktop service · No browser CORS restrictions",
       "enableRow": "Enable row {{index}}",
       "rowName": "Name for row {{index}}",
       "rowValue": "Value for row {{index}}",

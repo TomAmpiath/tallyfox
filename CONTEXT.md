@@ -96,7 +96,8 @@ here rather than to invent new language.
   Removing a folder moves its requests to **Unfiled**.
 - **API request** — a named HTTP method and URL, optional query parameters,
   headers, authentication, and body. Edits are explicit-save; sending uses the
-  current draft. Supports JSON (including GraphQL JSON), text and URL-encoded
+  current draft. Open request tabs retain drafts until closed or leaving the API
+  surface. Supports JSON (including GraphQL JSON), text and URL-encoded
   bodies. GET and HEAD ignore the body.
 - **API environment** — a named per-project set of enabled key/value variables,
   substituted once using `{{name}}` in the URL, parameters, headers, auth and

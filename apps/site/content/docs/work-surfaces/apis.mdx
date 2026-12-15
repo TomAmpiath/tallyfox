@@ -14,6 +14,12 @@ Bearer token or Basic authentication, and **Body** for JSON, raw text, or
 URL-encoded form data. For GraphQL, choose JSON and provide a JSON object with
 `query` and optional `variables` properties. GET and HEAD do not send bodies.
 
+Requests open in tabs. Switching tabs keeps unsaved edits; closing a changed tab
+asks before discarding them. On wide screens, the request editor and response
+appear side by side. Smaller screens stack them vertically. JSON bodies have a
+**Format JSON** action; response bodies offer **Raw** / **Preview**, copy, and
+download controls, with line numbers and syntax coloring in the preview.
+
 Choose **Save changes** to keep edits. **Send** uses the current editor contents,
 including unsaved edits. Responses show status, time, size, body and the response
 headers the browser exposes. JSON responses are formatted for readability.
