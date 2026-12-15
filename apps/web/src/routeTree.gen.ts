@@ -15,6 +15,7 @@ import { Route as AppPagesRouteImport } from './routes/_app/pages'
 import { Route as AppStickiesRouteImport } from './routes/_app/stickies'
 import { Route as AppWhiteboardRouteImport } from './routes/_app/whiteboard'
 import { Route as AppProjectProjectIdIndexRouteImport } from './routes/_app/project/$projectId/index'
+import { Route as AppProjectProjectIdApisRouteImport } from './routes/_app/project/$projectId/apis'
 import { Route as AppProjectProjectIdArchivesRouteImport } from './routes/_app/project/$projectId/archives'
 import { Route as AppProjectProjectIdBoardRouteImport } from './routes/_app/project/$projectId/board'
 import { Route as AppProjectProjectIdCalendarRouteImport } from './routes/_app/project/$projectId/calendar'
@@ -56,6 +57,11 @@ const AppProjectProjectIdIndexRoute =
     path: '/project/$projectId/',
     getParentRoute: () => AppRoute,
   } as any)
+const AppProjectProjectIdApisRoute = AppProjectProjectIdApisRouteImport.update({
+  id: '/project/$projectId/apis',
+  path: '/project/$projectId/apis',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProjectProjectIdArchivesRoute =
   AppProjectProjectIdArchivesRouteImport.update({
     id: '/project/$projectId/archives',
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/pages': typeof AppPagesRoute
   '/stickies': typeof AppStickiesRoute
   '/whiteboard': typeof AppWhiteboardRoute
+  '/project/$projectId/apis': typeof AppProjectProjectIdApisRoute
   '/project/$projectId/archives': typeof AppProjectProjectIdArchivesRoute
   '/project/$projectId/board': typeof AppProjectProjectIdBoardRoute
   '/project/$projectId/calendar': typeof AppProjectProjectIdCalendarRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
   '/stickies': typeof AppStickiesRoute
   '/whiteboard': typeof AppWhiteboardRoute
   '/': typeof AppIndexRoute
+  '/project/$projectId/apis': typeof AppProjectProjectIdApisRoute
   '/project/$projectId/archives': typeof AppProjectProjectIdArchivesRoute
   '/project/$projectId/board': typeof AppProjectProjectIdBoardRoute
   '/project/$projectId/calendar': typeof AppProjectProjectIdCalendarRoute
@@ -157,6 +165,7 @@ export interface FileRoutesById {
   '/_app/stickies': typeof AppStickiesRoute
   '/_app/whiteboard': typeof AppWhiteboardRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/project/$projectId/apis': typeof AppProjectProjectIdApisRoute
   '/_app/project/$projectId/archives': typeof AppProjectProjectIdArchivesRoute
   '/_app/project/$projectId/board': typeof AppProjectProjectIdBoardRoute
   '/_app/project/$projectId/calendar': typeof AppProjectProjectIdCalendarRoute
@@ -176,6 +185,7 @@ export interface FileRouteTypes {
     | '/pages'
     | '/stickies'
     | '/whiteboard'
+    | '/project/$projectId/apis'
     | '/project/$projectId/archives'
     | '/project/$projectId/board'
     | '/project/$projectId/calendar'
@@ -193,6 +203,7 @@ export interface FileRouteTypes {
     | '/stickies'
     | '/whiteboard'
     | '/'
+    | '/project/$projectId/apis'
     | '/project/$projectId/archives'
     | '/project/$projectId/board'
     | '/project/$projectId/calendar'
@@ -211,6 +222,7 @@ export interface FileRouteTypes {
     | '/_app/stickies'
     | '/_app/whiteboard'
     | '/_app/'
+    | '/_app/project/$projectId/apis'
     | '/_app/project/$projectId/archives'
     | '/_app/project/$projectId/board'
     | '/_app/project/$projectId/calendar'
@@ -270,6 +282,13 @@ declare module '@tanstack/react-router' {
       path: '/project/$projectId'
       fullPath: '/project/$projectId/'
       preLoaderRoute: typeof AppProjectProjectIdIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/project/$projectId/apis': {
+      id: '/_app/project/$projectId/apis'
+      path: '/project/$projectId/apis'
+      fullPath: '/project/$projectId/apis'
+      preLoaderRoute: typeof AppProjectProjectIdApisRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/project/$projectId/archives': {
@@ -350,6 +369,7 @@ interface AppRouteChildren {
   AppStickiesRoute: typeof AppStickiesRoute
   AppWhiteboardRoute: typeof AppWhiteboardRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppProjectProjectIdApisRoute: typeof AppProjectProjectIdApisRoute
   AppProjectProjectIdArchivesRoute: typeof AppProjectProjectIdArchivesRoute
   AppProjectProjectIdBoardRoute: typeof AppProjectProjectIdBoardRoute
   AppProjectProjectIdCalendarRoute: typeof AppProjectProjectIdCalendarRoute
@@ -368,6 +388,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppStickiesRoute: AppStickiesRoute,
   AppWhiteboardRoute: AppWhiteboardRoute,
   AppIndexRoute: AppIndexRoute,
+  AppProjectProjectIdApisRoute: AppProjectProjectIdApisRoute,
   AppProjectProjectIdArchivesRoute: AppProjectProjectIdArchivesRoute,
   AppProjectProjectIdBoardRoute: AppProjectProjectIdBoardRoute,
   AppProjectProjectIdCalendarRoute: AppProjectProjectIdCalendarRoute,

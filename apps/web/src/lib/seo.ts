@@ -27,6 +27,7 @@ export function pageMeta(title: string, description: string) {
 }
 
 export type ProjectSection =
+  | "apis"
   | "board"
   | "list"
   | "calendar"
@@ -47,6 +48,11 @@ export function projectPageMeta(
     return pageMeta(title, description);
   }
   switch (section) {
+    case "apis":
+      return pageMeta(
+        i18n.t("seo:apisTitle", { project }),
+        i18n.t("seo:apisDescription", { project }),
+      );
     case "board": {
       const title = i18n.t("seo:boardTitle", { project });
       const description = i18n.t("seo:boardDescription", { project });
