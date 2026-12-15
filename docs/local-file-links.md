@@ -34,10 +34,13 @@ open the file. The desktop app is served with the local helper:
 python3 scripts/serve-local.py apps/web/dist
 ```
 
-Its same-origin, loopback-only file-selection endpoint opens `zenity` and
-returns only the file you choose. It never reads or uploads file contents.
-Install `zenity` on the desktop host. Normal web hosting still supports
-manual paths, but the native chooser requires this local desktop service.
+Its same-origin, loopback-only file-selection endpoint opens the bundled GTK
+file chooser and returns only the file you choose. It never reads or uploads
+file contents.
+The chooser is shown above Nanoboard with its own taskbar icon.
+Install `python3-gi` and `gir1.2-gtk-3.0` on the desktop host. Normal web
+hosting still supports manual paths, but the native chooser requires this
+local desktop service.
 
 ## Desktop window
 
