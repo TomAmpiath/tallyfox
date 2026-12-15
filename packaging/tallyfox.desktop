@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Tallyfox
+Exec=/usr/bin/tallyfox %u
+Icon=tallyfox
+Terminal=false
+Categories=Office;ProjectManagement;
+StartupWMClass=tallyfox
+MimeType=x-scheme-handler/tallyfox-file;
