@@ -1,4 +1,10 @@
-# Tallyfox
+<h1 align="center">
+  <a href="https://github.com/TomAmpiath/tallyfox">
+    <img src="apps/web/public/pwa-192x192.png" width="72" height="72" alt="Tallyfox app icon">
+  </a>
+  <br>
+  Tallyfox
+</h1>
 
 Plan a project on a Kanban board, schedule its tasks, and keep sketches and notes alongside the work. Tallyfox runs locally on your computer. You can start without an account.
 
