@@ -23,7 +23,16 @@ Plan a project on a Kanban board, schedule its tasks, and keep sketches and note
 
 ## Install
 
-Install Git, Node.js 24.20 or newer and pnpm 11.24.0. Desktop integrations also use Python 3.10 or newer with Tk. If you already have Node and need pnpm, run `npm install --global pnpm@11.24.0`.
+Download an installer from the [GitHub releases](https://github.com/TomAmpiath/tallyfox/releases) page. Close Tallyfox before upgrading.
+
+- **Windows x64** requires Edge or Chrome. Run the unsigned `Tallyfox-…-windows-x64-setup.exe` installer. It includes Python and adds Start menu and desktop shortcuts for your account.
+- **Debian or Ubuntu** requires Python 3.10 or newer and Chrome or Chromium. From the download folder, run `sudo apt install ./tallyfox_1.2.3_all.deb` using the actual filename. APT resolves the dependencies. Open **Tallyfox** from the applications menu or run `tallyfox`.
+
+Both packages start the local service automatically and register the `tallyfox-file:` link handler. Your workspace stays in your browser profile.
+
+## Build from source
+
+Install Git, Node.js 24.20 or newer and pnpm 11.24.0. Desktop integrations also use Python 3.10 or newer. If you already have Node and need pnpm, run `npm install --global pnpm@11.24.0`.
 
 Build the web app once from PowerShell or a terminal.
 
@@ -36,7 +45,7 @@ pnpm --filter web build
 
 ### Windows
 
-Install Edge or Chrome. From the repository root in PowerShell, run the installer for your Windows account.
+Install Edge or Chrome and Python with Tk. From the repository root in PowerShell, run the installer for your Windows account.
 
 ```powershell
 .\scripts\install-windows.ps1
@@ -48,7 +57,7 @@ The installer also registers `tallyfox-file:` links. Check the displayed path be
 
 ### Linux
 
-Install Google Chrome or Chromium. On Debian and Ubuntu, install `python3-tk`, `desktop-file-utils`, `xdg-utils` and `wmctrl` for desktop integration.
+Install Google Chrome or Chromium. On Debian and Ubuntu, install `python3-gi`, `gir1.2-gtk-3.0`, `desktop-file-utils`, `xdg-utils` and `wmctrl` for desktop integration.
 
 ```sh
 # Optional, once per user
@@ -104,7 +113,7 @@ Tallyfox saves your workspace in the browser's IndexedDB. Clearing site data or 
 
 The default desktop profiles live in `%LOCALAPPDATA%\Tallyfox\profile` on Windows and `~/.local/share/tallyfox/chrome-profile` on Linux.
 
-Before updating, export a backup and close the app. From the repository root, run the following commands and reopen Tallyfox.
+Before updating, export a backup and close the app. For a packaged installation, install the newer release over the current version. For a source checkout, run the following commands and reopen Tallyfox.
 
 ```sh
 git pull --ff-only
@@ -113,6 +122,8 @@ pnpm --filter web build
 ```
 
 ## Development
+
+To ship installers, publish a GitHub release or prerelease using a numeric version tag such as `v1.2.3` or `v1.2.3-rc.1`. The **Desktop installers** workflow attaches both packages after their smoke tests pass. Draft releases and tag pushes alone do not trigger it. Use **Actions → Desktop installers → Run workflow** to build test artifacts at version `0.0.0` without publishing.
 
 | Command                  | Purpose                                     |
 | ------------------------ | ------------------------------------------- |

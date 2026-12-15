@@ -10,11 +10,8 @@ if (!(Test-Path $pythonw)) { throw "Missing $pythonw" }
 
 $data = Join-Path $env:LOCALAPPDATA Tallyfox
 New-Item -ItemType Directory -Force $data | Out-Null
-# ICO can wrap the existing 192px PNG directly.
-$png = [IO.File]::ReadAllBytes("$root\apps\web\public\pwa-192x192.png")
 $icon = "$data\Tallyfox.ico"
-[byte[]]$header = 0,0,1,0,1,0,192,192,0,0,1,0,32,0
-[IO.File]::WriteAllBytes($icon, ($header + [BitConverter]::GetBytes($png.Length) + @(22,0,0,0) + $png))
+& "$PSScriptRoot/windows-icon.ps1" -icon $icon
 
 $shell = New-Object -ComObject WScript.Shell
 foreach ($folder in "Desktop", "Programs") {
