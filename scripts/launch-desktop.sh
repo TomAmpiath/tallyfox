@@ -4,10 +4,12 @@ set -euo pipefail
 nanoboard_data="${XDG_DATA_HOME:-$HOME/.local/share}/nanoboard"
 nanoboard_browser="${NANOBOARD_BROWSER:-/usr/bin/google-chrome}"
 nanoboard_wmctrl="${NANOBOARD_WMCTRL:-$nanoboard_data/bin/wmctrl}"
-nanoboard_scripts="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 if [[ ! -x "$nanoboard_wmctrl" ]]; then
     nanoboard_wmctrl="$(command -v wmctrl || true)"
 fi
+
+# Let the window manager handle new windows as they are created.
+systemctl --user start nanoboard-window-rules.service || true
 
 # Reuse an already-open app immediately, without spawning another window.
 if [[ -n "${DISPLAY:-}" && -x "$nanoboard_wmctrl" ]]; then
@@ -20,9 +22,6 @@ if [[ -n "${DISPLAY:-}" && -x "$nanoboard_wmctrl" ]]; then
         fi
     done < <("$nanoboard_wmctrl" -lx 2>/dev/null || true)
 fi
-
-/usr/bin/python3 "$nanoboard_scripts/prepare-desktop-window.py" \
-    "$nanoboard_data/chrome-profile"
 
 # Replace the launcher process. No polling, background shell, or close delay.
 exec "$nanoboard_browser" \
