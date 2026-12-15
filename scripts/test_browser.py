@@ -1,4 +1,5 @@
 """Exercise the desktop browser bridge without opening a real browser."""
+from functools import partial
 from http.client import HTTPConnection
 import json
 from pathlib import Path
@@ -11,9 +12,29 @@ from http.server import ThreadingHTTPServer
 
 
 class BrowserTest(unittest.TestCase):
+    def test_new_install_ignores_previous_build_timestamp(self):
+        connection = HTTPConnection(self.address, timeout=5)
+        self.addCleanup(connection.close)
+        connection.request("GET", "/test_browser.py", headers={
+            "If-Modified-Since": "Thu, 01 Jan 2099 00:00:00 GMT",
+        })
+        response = connection.getresponse()
+        self.assertEqual(response.status, 200)
+        self.assertEqual(response.getheader("Cache-Control"), "no-store")
+        self.assertEqual(response.read(), Path(__file__).read_bytes())
+
+    def test_desktop_retires_cached_web_build(self):
+        connection = HTTPConnection(self.address)
+        self.addCleanup(connection.close)
+        connection.request("GET", "/sw.js")
+        response = connection.getresponse()
+        self.assertEqual(response.status, 200)
+        self.assertEqual(response.getheader("Content-Type"), "application/javascript")
+        self.assertIn(b"registration.unregister()", response.read())
+
     def setUp(self):
         handler = runpy.run_path(str(Path(__file__).with_name("serve-local.py")))["Handler"]
-        server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(handler, directory=str(Path(__file__).parent)))
         self.addCleanup(server.server_close)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.shutdown)

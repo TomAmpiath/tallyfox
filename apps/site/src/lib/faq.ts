@@ -51,6 +51,6 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     id: "mit-self-hosting",
     question: "Is Tallyfox really free, and can I self-host it?",
     answer:
-      "Yes. Tallyfox is MIT licensed with no paid tiers or locked features. It builds to static files with no server runtime, so you can fork it on GitHub and host it on a static host.",
+      "Yes. Tallyfox is MIT licensed with no paid tiers or locked features. It builds to static files with no server runtime, so you can host it yourself.",
   },
 ];

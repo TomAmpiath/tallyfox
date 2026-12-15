@@ -44,6 +44,13 @@ export function RequestEditor({
   guardRef: React.RefObject<(() => boolean) | null>;
 }) {
   const { t } = useTranslation("project");
+  const tabLabels = {
+    params: t("api.params"),
+    headers: t("api.headers"),
+    auth: t("api.auth"),
+    body: t("api.body"),
+    history: t("api.history"),
+  };
   const [draft, setDraft] = useState(request);
   const [saved, setSaved] = useState(JSON.stringify(request));
   const dirty = JSON.stringify(draft) !== saved;
@@ -293,7 +300,7 @@ export function RequestEditor({
                     : "border-transparent text-muted-foreground",
                 )}
               >
-                {t(`api.${key}`)}
+                {tabLabels[key]}
                 {(key === "params" || key === "headers") &&
                   draft[key].filter((pair) => pair.enabled && pair.name.trim())
                     .length > 0 && (
@@ -318,7 +325,7 @@ export function RequestEditor({
           >
             {(tab === "params" || tab === "headers") && (
               <PairEditor
-                label={t(`api.${tab}`)}
+                label={tabLabels[tab]}
                 pairs={draft[tab]}
                 onChange={(pairs) => patch({ [tab]: pairs })}
               />
@@ -484,7 +491,7 @@ export function RequestEditor({
                 variant={responseTab === key ? "secondary" : "ghost"}
                 onClick={() => setResponseTab(key)}
               >
-                {t(`api.${key}`)}
+                {tabLabels[key]}
                 {key === "history" && ` (${history?.length ?? 0})`}
               </Button>
             ))}
@@ -578,7 +585,7 @@ export function RequestEditor({
                   </p>
                 )}
                 <CodePane
-                  label={t(`api.${responseTab}`)}
+                  label={tabLabels[responseTab]}
                   value={
                     responseTab === "body"
                       ? rawResponse

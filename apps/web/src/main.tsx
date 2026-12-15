@@ -24,7 +24,10 @@ declare module "@tanstack/react-router" {
   }
 }
 
-registerSW({ immediate: true });
+// The desktop launcher already serves the installed files offline.
+if (location.origin !== "http://127.0.0.1:47831") {
+  registerSW({ immediate: true });
+}
 
 // The inline pre-paint script in index.html applies the persisted theme before
 // first paint; keep the root class in sync for hydration and runtime flips.

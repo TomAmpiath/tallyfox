@@ -1,5 +1,3 @@
-const githubUrl = "https://github.com/TomAmpiath/tallyfox";
-
 export const siteConfig = {
   name: "Tallyfox",
   wordmark: "Tallyfox",
@@ -10,11 +8,9 @@ export const siteConfig = {
   ogImageAlt:
     "Tallyfox — local-first Kanban board, timeline, whiteboard, pages, and sticky notes stored in your browser",
   siteUrl: import.meta.env.PUBLIC_SITE_URL || "http://localhost:4321",
-  appUrl: import.meta.env.PUBLIC_APP_URL || `${githubUrl}/releases`,
-  appLabel: import.meta.env.PUBLIC_APP_URL ? "Open App" : "Download",
-  githubUrl,
-  githubIssuesUrl: `${githubUrl}/issues`,
-  githubLicenseUrl: `${githubUrl}/blob/main/LICENSE`,
+  appUrl:
+    import.meta.env.PUBLIC_APP_URL || "/docs/getting-started/installation/",
+  appLabel: import.meta.env.PUBLIC_APP_URL ? "Open App" : "Install",
   navLinks: [
     { href: "/#features", label: "Features" },
     { href: "/#local-first", label: "Local-First" },

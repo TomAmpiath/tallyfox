@@ -1,15 +1,8 @@
 <h1 align="center">
-  <a href="https://github.com/TomAmpiath/tallyfox">
-    <img src="apps/web/public/pwa-192x192.png" width="72" height="72" alt="Tallyfox app icon">
-  </a>
+  <img src="apps/web/public/pwa-192x192.png" width="72" height="72" alt="Tallyfox app icon">
   <br>
   Tallyfox
 </h1>
-
-[![Desktop installers](https://github.com/TomAmpiath/tallyfox/actions/workflows/installers.yml/badge.svg)](https://github.com/TomAmpiath/tallyfox/actions/workflows/installers.yml)
-[![Release builds](https://github.com/TomAmpiath/tallyfox/actions/workflows/installers.yml/badge.svg?event=release)](https://github.com/TomAmpiath/tallyfox/actions/workflows/installers.yml?query=event%3Arelease)
-
-**Download v1.0.1** · [Windows x64 installer (.exe)](https://github.com/TomAmpiath/tallyfox/releases/download/v1.0.1/Tallyfox-1.0.1-windows-x64-setup.exe) · [Debian / Ubuntu (.deb)](https://github.com/TomAmpiath/tallyfox/releases/download/v1.0.1/tallyfox_1.0.1_all.deb) · [SHA-256 checksums](https://github.com/TomAmpiath/tallyfox/releases/download/v1.0.1/SHA256SUMS)
 
 Plan a project on a Kanban board, schedule its tasks, and keep sketches and notes alongside the work. Tallyfox runs locally on your computer. You can start without an account.
 
@@ -28,12 +21,12 @@ Plan a project on a Kanban board, schedule its tasks, and keep sketches and note
 
 ## Install
 
-Download an installer from the [GitHub releases](https://github.com/TomAmpiath/tallyfox/releases) page. Close Tallyfox before upgrading.
+Close Tallyfox before upgrading.
 
 - **Windows x64** requires Edge or Chrome. Run the self-signed `Tallyfox-…-windows-x64-setup.exe` installer. Windows may show an unknown publisher warning. Verify the release checksums before installation. It includes Python and adds Start menu and desktop shortcuts for your account.
-- **Debian or Ubuntu** requires Python 3.10 or newer and Chrome or Chromium. From the download folder, run `sudo apt install ./tallyfox_1.0.1_all.deb` using the actual filename. APT resolves the dependencies. Open **Tallyfox** from the applications menu or run `tallyfox`.
+- **Debian or Ubuntu** requires Python 3.10 or newer and Chrome or Chromium. From the download folder, run `sudo apt install ./tallyfox_1.0.2_all.deb` using the actual filename. APT resolves the dependencies. Open **Tallyfox** from the applications menu or run `tallyfox`.
 
-For automated downloads, the same files are available as [Linux](https://github.com/users/TomAmpiath/packages/container/package/tallyfox-linux) and [Windows](https://github.com/users/TomAmpiath/packages/container/package/tallyfox-windows) OCI packages. After signing in to GitHub Container Registry with package read access, run `oras pull ghcr.io/tomampiath/tallyfox-linux:1.0.1` or `oras pull ghcr.io/tomampiath/tallyfox-windows:1.0.1`.
+For automated downloads, the same files are available as Linux and Windows OCI packages. After signing in to GitHub Container Registry with package read access, run `oras pull ghcr.io/tomampiath/tallyfox-linux:1.0.2` or `oras pull ghcr.io/tomampiath/tallyfox-windows:1.0.2`.
 
 Both packages start the local service automatically and register the `tallyfox-file:` link handler. Your workspace stays in your browser profile.
 
@@ -44,7 +37,7 @@ Install Git, Node.js 24.20 or newer and pnpm 11.24.0. Desktop integrations also 
 Build the web app once from PowerShell or a terminal.
 
 ```sh
-git clone https://github.com/TomAmpiath/tallyfox.git
+git clone "REPOSITORY_URL" tallyfox
 cd tallyfox
 pnpm install --frozen-lockfile
 pnpm --filter web build

@@ -40,6 +40,7 @@ jobs:
       - run: pnpm --filter web build
       - run: pnpm --filter web check:bundle
       - run: python3 scripts/test_browser.py
+      - run: python3 scripts/test_desktop_upgrade.py
       - run: bash packaging/debian.sh "${{ steps.version.outputs.version }}"
       - name: Test installed Linux launcher
         run: |
@@ -70,6 +71,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python scripts/test_browser.py
+      - run: python scripts/test_desktop_upgrade.py
       - run: python scripts/test_launch_windows.py
       - name: Compile and smoke-test installer
         run: ./packaging/windows.ps1 -Version "${{ needs.build.outputs.version }}"

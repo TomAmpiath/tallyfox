@@ -22,11 +22,9 @@ corepack enable
 
 <Steps>
   <Step>
-    ### Clone the repository and install dependencies
+    ### Install dependencies from the project root
 
     ```bash
-    git clone https://github.com/TomAmpiath/tallyfox.git
-    cd tallyfox
     pnpm install --frozen-lockfile
     ```
 
@@ -58,10 +56,10 @@ The web app (`apps/web`) requires no environment variables for production builds
 
 The documentation and landing site (`apps/site`) reads two optional build-time environment variables:
 
-| Variable          | Default                                            | Purpose                                                                           |
-| ----------------- | -------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `PUBLIC_SITE_URL` | `http://localhost:4321`                            | Sets the Astro `site` origin, canonical URLs, `robots.txt`, and sitemap entries.  |
-| `PUBLIC_APP_URL`  | `https://github.com/TomAmpiath/tallyfox/releases` | Changes **Download** links to **Open App** links pointing at your hosted web app. |
+| Variable          | Default                               | Purpose                                                                          |
+| ----------------- | ------------------------------------- | -------------------------------------------------------------------------------- |
+| `PUBLIC_SITE_URL` | `http://localhost:4321`               | Sets the Astro `site` origin, canonical URLs, `robots.txt`, and sitemap entries. |
+| `PUBLIC_APP_URL`  | `/docs/getting-started/installation/` | Changes **Install** links to **Open App** links pointing at your hosted web app. |
 
 Pass these variables when building `apps/site` so links point to your own hosted domains:
 

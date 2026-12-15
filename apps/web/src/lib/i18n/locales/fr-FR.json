@@ -39,14 +39,6 @@
     }
   },
   "navigation": {
-    "domainMigration": {
-      "checkItOut": "Découvrir",
-      "dismiss": "Masquer cet avis pour cette session",
-      "exportData": "Exporter les données",
-      "message": "Tallyfox a déménagé sur app.tallyfox.fyi.",
-      "regionLabel": "Avis de changement de domaine"
-    },
-    "githubLabel": "Dépôt GitHub",
     "home": "Accueil",
     "pages": "Pages",
     "title": "Navigation",

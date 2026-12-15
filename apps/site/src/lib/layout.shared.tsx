@@ -33,6 +33,5 @@ export function baseOptions(): BaseLayoutProps {
         icon: <AppWindow />,
       },
     ],
-    githubUrl: siteConfig.githubUrl,
   };
 }

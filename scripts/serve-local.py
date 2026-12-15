@@ -197,6 +197,31 @@ class Handler(SimpleHTTPRequestHandler):
 
     def serve_spa(self, head=False):
         path = unquote(urlsplit(self.path).path)
+        if path == "/sw.js":
+            # Replace legacy desktop workers without touching workspace data.
+            worker = b"""
+self.addEventListener("install", event => event.waitUntil(self.skipWaiting()));
+self.addEventListener("activate", event => event.waitUntil((async () => {
+  await self.clients.claim();
+  const windows = await self.clients.matchAll({type: "window"});
+  const names = await caches.keys();
+  await Promise.all(names
+    .filter(name => name.startsWith("workbox-precache-") || name === "lazy-chunks")
+    .map(name => caches.delete(name)));
+  await self.registration.unregister();
+  await Promise.allSettled(windows.map(client => client.navigate(client.url)));
+})()));
+"""
+            self.send_response(200)
+            self.send_header("Content-Type", "application/javascript")
+            self.send_header("Content-Length", str(len(worker)))
+            self.end_headers()
+            if not head:
+                self.wfile.write(worker)
+            return
+        # An installer can preserve timestamps or roll back to an older build.
+        # Never return 304 for a previous installation's cached entry point.
+        del self.headers["If-Modified-Since"]
         target = Path(self.translate_path(path))
         if not target.exists() and "." not in Path(path).name:
             self.path = "/index.html"
@@ -206,7 +231,7 @@ class Handler(SimpleHTTPRequestHandler):
             super().do_GET()
 
     def end_headers(self):
-        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
 

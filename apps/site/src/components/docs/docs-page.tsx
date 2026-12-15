@@ -7,7 +7,6 @@ import {
   DocsDescription,
   DocsPage,
   DocsTitle,
-  EditOnGitHub,
 } from "fumadocs-ui/layouts/docs/page";
 import { Provider } from "@/components/docs/provider";
 import { baseOptions } from "@/lib/layout.shared";
@@ -20,7 +19,6 @@ export interface DocsViewProps {
   description?: string;
   toc: TOCItemType[];
   full?: boolean;
-  editUrl?: string;
   children?: ReactNode;
 }
 
@@ -41,7 +39,6 @@ export function DocsView({
   description,
   toc,
   full,
-  editUrl,
   children,
 }: DocsViewProps) {
   return (
@@ -59,11 +56,6 @@ export function DocsView({
           <DocsTitle>{title}</DocsTitle>
           {description && <DocsDescription>{description}</DocsDescription>}
           <DocsBody>{children}</DocsBody>
-          {editUrl && (
-            <div className="mt-6 flex items-center">
-              <EditOnGitHub href={editUrl} />
-            </div>
-          )}
         </DocsPage>
       </DocsLayout>
     </Provider>

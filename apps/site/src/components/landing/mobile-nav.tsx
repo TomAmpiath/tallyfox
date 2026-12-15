@@ -71,15 +71,6 @@ export function MobileNav() {
                     {item.label}
                   </a>
                 ))}
-                <a
-                  href={siteConfig.githubUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => setOpen(false)}
-                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--landing-accent)]"
-                >
-                  GitHub
-                </a>
               </div>
               <div className="mt-4 border-t border-[var(--landing-rail)] pt-4">
                 <a

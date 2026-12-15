@@ -486,11 +486,9 @@ export function ApiClient({ projectId }: { projectId: string }) {
         </div>
       </div>
       <p className="shrink-0 border-t px-4 py-2 text-[11px] text-muted-foreground">
-        {t(
-          location.origin === "http://127.0.0.1:47831"
-            ? "api.desktopNote"
-            : "api.browserNote",
-        )}
+        {location.origin === "http://127.0.0.1:47831"
+          ? t("api.desktopNote")
+          : t("api.browserNote")}
       </p>
     </div>
   );

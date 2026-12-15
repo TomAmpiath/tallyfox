@@ -29,7 +29,6 @@ export const GET: APIRoute = () => {
     "",
     `- Website: ${new URL("/", siteConfig.siteUrl).toString()}`,
     `- Get Tallyfox: ${siteConfig.appUrl}`,
-    `- Source Code (MIT): ${siteConfig.githubUrl}`,
     "",
     "## Key Facts",
     "",

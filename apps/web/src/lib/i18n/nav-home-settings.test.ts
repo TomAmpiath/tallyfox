@@ -6,7 +6,6 @@ describe("navigation/home/settings extraction (ticket 05)", () => {
     const nav = enUS.navigation as Record<string, unknown>;
     expect(nav.settings).toBe("Settings");
     expect(nav.sidebarToggle).toBe("Toggle sidebar");
-    expect(nav.githubLabel).toBe("GitHub repository");
   });
 
   it("covers home greeting and task-count plurals", () => {
