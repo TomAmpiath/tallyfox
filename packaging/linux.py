@@ -1,0 +1,42 @@
+#!/usr/bin/python3 -I
+"""Keep the loopback service alive for the desktop browser session."""
+from functools import partial
+from http.server import ThreadingHTTPServer
+import os
+from pathlib import Path
+import runpy
+import shutil
+import subprocess
+import sys
+import threading
+
+ROOT = Path("/usr/lib/nanoboard")
+if len(sys.argv) > 1:
+    runpy.run_path(str(ROOT / "scripts/open-local-file.py"), run_name="__main__")
+    sys.exit(0)
+
+browser = os.getenv("NANOBOARD_BROWSER") or next(
+    (path for name in ("google-chrome", "chromium", "chromium-browser")
+     if (path := shutil.which(name))), None)
+if not browser:
+    sys.exit("Install Chrome or Chromium to run Nanoboard.")
+
+data = Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share") / "nanoboard"
+data.mkdir(parents=True, exist_ok=True)
+profile = data / "chrome-profile"
+command = [browser, f"--user-data-dir={profile}", "--class=nanoboard",
+           "--start-maximized", "--disable-background-mode", "--no-first-run",
+           "--no-default-browser-check", "--app=http://127.0.0.1:47831/"]
+
+# A second launch forwards to the browser that already owns this profile.
+import fcntl
+with (data / "desktop.lock").open("a") as lock:
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        sys.exit(subprocess.call(command))
+    handler = runpy.run_path(str(ROOT / "scripts/serve-local.py"))["Handler"]
+    with ThreadingHTTPServer(("127.0.0.1", 47831),
+                             partial(handler, directory=str(ROOT / "apps/web/dist"))) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        sys.exit(subprocess.call(command))

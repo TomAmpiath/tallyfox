@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nanoboard
+Exec=/usr/bin/nanoboard %u
+Icon=nanoboard
+Terminal=false
+Categories=Office;ProjectManagement;
+StartupWMClass=nanoboard
+MimeType=x-scheme-handler/nanoboard-file;
