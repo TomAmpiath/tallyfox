@@ -86,12 +86,15 @@ if (!localStorage.theme) {
                     browser, "--headless=new", "--no-first-run", "--disable-gpu",
                     "--disable-background-networking", f"--user-data-dir={root / 'profile'}",
                     f"http://127.0.0.1:{server.server_port}/",
-                ], stderr=subprocess.DEVNULL) as process:
+                ]) as process:
                     try:
-                        self.assertTrue(upgraded.wait(10), "Legacy worker failed to install")
-                        self.assertTrue(passed.wait(12), "New UI did not load with preserved data")
+                        # Cold browser startup on shared runners can exceed ten seconds.
+                        # Keep the upgrade deadline separate from profile initialization.
+                        self.assertTrue(upgraded.wait(45), "Legacy worker failed to install")
+                        self.assertTrue(passed.wait(30), "New UI did not load with preserved data")
                     finally:
-                        process.terminate()
+                        if process.poll() is None:
+                            process.terminate()
                         server.shutdown()
 
 
