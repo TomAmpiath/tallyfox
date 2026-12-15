@@ -1,8 +1,6 @@
 param([Parameter(Mandatory)][string]$Version)
 $ErrorActionPreference = 'Stop'
-$png = [IO.File]::ReadAllBytes("$PWD/apps/web/public/pwa-192x192.png")
-[byte[]]$header = 0,0,1,0,1,0,192,192,0,0,1,0,32,0
-[IO.File]::WriteAllBytes("$PSScriptRoot/Nanoboard.ico", ($header + [BitConverter]::GetBytes($png.Length) + @(22,0,0,0)))
+& "$PSScriptRoot/../scripts/windows-icon.ps1" -icon "$PSScriptRoot/Nanoboard.ico"
 
 $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
 & $compiler /Qp "/DVersion=$Version" "$PSScriptRoot/windows.iss"
