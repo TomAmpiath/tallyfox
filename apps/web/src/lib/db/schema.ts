@@ -264,3 +264,70 @@ export interface PageAsset {
   blob: Blob;
   createdAt: number;
 }
+
+export const HTTP_METHODS = [
+  "GET",
+  "POST",
+  "PUT",
+  "PATCH",
+  "DELETE",
+  "HEAD",
+  "OPTIONS",
+] as const;
+export type HttpMethod = (typeof HTTP_METHODS)[number];
+export interface ApiPair {
+  name: string;
+  value: string;
+  enabled: boolean;
+}
+export interface ApiAuth {
+  type: "none" | "bearer" | "basic";
+  token: string;
+  username: string;
+  password: string;
+}
+export interface ApiCollection {
+  id: string;
+  projectId: string;
+  name: string;
+  createdAt: number;
+  updatedAt: number;
+}
+export interface ApiRequest {
+  id: string;
+  projectId: string;
+  collectionId: string;
+  name: string;
+  method: HttpMethod;
+  url: string;
+  params: ApiPair[];
+  headers: ApiPair[];
+  auth: ApiAuth;
+  bodyType: "none" | "json" | "text" | "form";
+  body: string;
+  createdAt: number;
+  updatedAt: number;
+}
+export interface ApiEnvironment {
+  id: string;
+  projectId: string;
+  name: string;
+  variables: ApiPair[];
+  createdAt: number;
+  updatedAt: number;
+}
+export interface ApiHistory {
+  id: string;
+  projectId: string;
+  requestId: string;
+  method: HttpMethod;
+  url: string;
+  status: number;
+  statusText: string;
+  headers: ApiPair[];
+  body: string;
+  duration: number;
+  size: number;
+  truncated: boolean;
+  createdAt: number;
+}

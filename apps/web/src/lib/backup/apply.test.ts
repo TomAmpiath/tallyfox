@@ -231,6 +231,11 @@ describe("backupTableCounts", () => {
     const document = await createBackupDocument(db);
 
     expect(backupTableCounts(document)).toEqual({
+      apiCollections: 0,
+      apiRequests: 0,
+      apiEnvironments: 0,
+      apiHistory: 0,
+
       projects: 1,
       columns: 3,
       tasks: 2,
