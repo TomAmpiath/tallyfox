@@ -23,6 +23,10 @@ connect and authorize their own accounts.
    Select **Connect GitHub account**, follow the GitHub link, enter the displayed
    code, and authorize. The screen automatically loads the dashboard afterward.
 
+GitHub links in the desktop app open through the operating system’s default
+browser, using its normal profile rather than Tallyfox’s isolated profile.
+Hosted installs use ordinary new-tab links.
+
 GitHub Device Flow works through the desktop service's origin-checked HTTP
 bridge, so no client secret or remote authentication server is needed. The
 OAuth app requests `repo read:org` for private repositories and organization

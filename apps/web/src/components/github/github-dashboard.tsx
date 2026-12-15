@@ -1,3 +1,4 @@
+import { GitHubLink } from "@/components/github/github-link";
 import { useEffect, useState } from "react";
 import {
   CircleDot,
@@ -130,12 +131,11 @@ function GitHubSection({
               <ul className="divide-y">
                 {result.items.map((item) => {
                   const href = githubItemUrl(item.html_url);
+                  if (!href) return null;
                   return (
                     <li key={item.id}>
-                      <a
+                      <GitHubLink
                         href={href}
-                        target="_blank"
-                        rel="noreferrer"
                         className="group block space-y-1.5 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2"
                       >
                         <div className="flex items-start gap-2">
@@ -158,7 +158,7 @@ function GitHubSection({
                             {new Date(item.updated_at).toLocaleDateString()}
                           </time>
                         </p>
-                      </a>
+                      </GitHubLink>
                     </li>
                   );
                 })}
@@ -167,14 +167,12 @@ function GitHubSection({
             {result.total_count > 1000 && (
               <p className="border-t px-4 py-3 text-xs text-muted-foreground">
                 GitHub search exposes the first 1,000 matches.{" "}
-                <a
+                <GitHubLink
                   className="underline"
                   href={`https://github.com/issues?q=${encodeURIComponent(query)}`}
-                  target="_blank"
-                  rel="noreferrer"
                 >
                   Refine the search on GitHub
-                </a>
+                </GitHubLink>
                 .
               </p>
             )}

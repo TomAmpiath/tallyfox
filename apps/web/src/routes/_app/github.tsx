@@ -1,3 +1,4 @@
+import { GitHubLink } from "@/components/github/github-link";
 import { createFileRoute } from "@tanstack/react-router";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
@@ -62,24 +63,20 @@ function GitHubPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3">
                   <p className="text-sm">
                     Connected as{" "}
-                    <a
+                    <GitHubLink
                       className="font-semibold hover:underline"
                       href={`https://github.com/${encodeURIComponent(connection.login)}`}
-                      target="_blank"
-                      rel="noreferrer"
                     >
                       @{connection.login}
-                    </a>
+                    </GitHubLink>
                   </p>
                   <div className="flex flex-wrap items-center gap-3">
-                    <a
+                    <GitHubLink
                       className="text-xs text-muted-foreground underline"
                       href="https://github.com/settings/applications"
-                      target="_blank"
-                      rel="noreferrer"
                     >
                       Manage GitHub access
-                    </a>
+                    </GitHubLink>
                     <Button
                       size="sm"
                       variant="outline"
