@@ -6,6 +6,10 @@ import {
   type StorageLike,
 } from "@/lib/storage/project-storage";
 import type {
+  ApiCollection,
+  ApiRequest,
+  ApiEnvironment,
+  ApiHistory,
   Column,
   Label,
   Page,
@@ -83,6 +87,10 @@ export function parseBackupDocument(text: string): BackupDocument {
     appVersion: asString(record.appVersion, "unknown"),
     exportedAt: asString(record.exportedAt, new Date().toISOString()),
     tables: {
+      apiCollections: asRows<ApiCollection>("apiCollections", rawTables),
+      apiRequests: asRows<ApiRequest>("apiRequests", rawTables),
+      apiEnvironments: asRows<ApiEnvironment>("apiEnvironments", rawTables),
+      apiHistory: asRows<ApiHistory>("apiHistory", rawTables),
       projects: asRows<Project>("projects", rawTables),
       columns: asRows<Column>("columns", rawTables),
       tasks: asRows<Task>("tasks", rawTables),

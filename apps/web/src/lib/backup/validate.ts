@@ -1,3 +1,8 @@
+import {
+  isApiPairs,
+  isApiAuth,
+  isHttpMethod,
+} from "@/lib/api-client/validation";
 import { isValidBase64DataUrlWithMime } from "@/lib/data-url";
 import { STICKY_COLORS, TASK_PRIORITIES } from "@/lib/db/schema";
 import { PAGE_IMAGE_ACCEPTED_MIME_TYPES } from "@/lib/pages/image-mime";
@@ -65,6 +70,51 @@ function spec(field: string, check: Check, optional = false): FieldSpec {
  * set therefore requires a backup format version bump.
  */
 const TABLE_FIELD_SPECS: Record<BackupTableName, FieldSpec[]> = {
+  apiCollections: [
+    spec("id", isString),
+    spec("projectId", isString),
+    spec("createdAt", isNumber),
+    spec("name", isString),
+    spec("updatedAt", isNumber),
+  ],
+  apiEnvironments: [
+    spec("id", isString),
+    spec("projectId", isString),
+    spec("createdAt", isNumber),
+    spec("name", isString),
+    spec("variables", isApiPairs),
+    spec("updatedAt", isNumber),
+  ],
+  apiRequests: [
+    spec("id", isString),
+    spec("projectId", isString),
+    spec("createdAt", isNumber),
+    spec("name", isString),
+    spec("updatedAt", isNumber),
+    spec("collectionId", isString),
+    spec("method", isHttpMethod),
+    spec("url", isString),
+    spec("params", isApiPairs),
+    spec("headers", isApiPairs),
+    spec("auth", isApiAuth),
+    spec("bodyType", isStringArray(["none", "json", "text", "form"])),
+    spec("body", isString),
+  ],
+  apiHistory: [
+    spec("id", isString),
+    spec("projectId", isString),
+    spec("createdAt", isNumber),
+    spec("requestId", isString),
+    spec("method", isHttpMethod),
+    spec("url", isString),
+    spec("status", isNumber),
+    spec("statusText", isString),
+    spec("headers", isApiPairs),
+    spec("body", isString),
+    spec("duration", isNonNegativeNumber),
+    spec("size", isNonNegativeNumber),
+    spec("truncated", isBoolean),
+  ],
   projects: [
     spec("id", isString),
     spec("name", isString),

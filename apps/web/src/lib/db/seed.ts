@@ -641,6 +641,10 @@ export async function resetToSeed(
       database.pages,
       database.pageContents,
       database.pageAssets,
+      database.apiCollections,
+      database.apiRequests,
+      database.apiEnvironments,
+      database.apiHistory,
     ],
     async () => {
       await database.taskLabels.clear();
@@ -654,6 +658,10 @@ export async function resetToSeed(
       await database.pageAssets.clear();
       await database.pageContents.clear();
       await database.pages.clear();
+      await database.apiCollections.clear();
+      await database.apiRequests.clear();
+      await database.apiEnvironments.clear();
+      await database.apiHistory.clear();
       await database.projects.clear();
       await addSeedRows(database, buildSeedRows());
     },

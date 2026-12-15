@@ -1,4 +1,8 @@
 import type {
+  ApiCollection,
+  ApiRequest,
+  ApiEnvironment,
+  ApiHistory,
   Column,
   Label,
   Page,
@@ -46,6 +50,10 @@ export const BACKUP_TABLES = [
   "pages",
   "pageContents",
   "pageAssets",
+  "apiCollections",
+  "apiRequests",
+  "apiEnvironments",
+  "apiHistory",
 ] as const;
 
 export type BackupTableName = (typeof BACKUP_TABLES)[number];
@@ -61,6 +69,10 @@ export interface BackupPageAsset extends Omit<PageAsset, "blob"> {
 
 /** Raw rows of every table, with `pageAssets` serialized as base64 data URLs. */
 export interface BackupTables {
+  apiCollections: ApiCollection[];
+  apiRequests: ApiRequest[];
+  apiEnvironments: ApiEnvironment[];
+  apiHistory: ApiHistory[];
   projects: Project[];
   columns: Column[];
   tasks: Task[];

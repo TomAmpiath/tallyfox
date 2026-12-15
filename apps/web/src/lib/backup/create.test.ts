@@ -46,6 +46,10 @@ describe("createBackupDocument", () => {
     // extras, no omissions — and each holds raw rows as an array.
     expect(Object.keys(document.tables).sort()).toEqual(
       [
+        "apiCollections",
+        "apiRequests",
+        "apiEnvironments",
+        "apiHistory",
         "columns",
         "labels",
         "pageAssets",
@@ -76,7 +80,7 @@ describe("createBackupDocument", () => {
 
     expect(document.format).toBe("nanoboard-backup");
     expect(document.version).toBe(1);
-    expect(Object.keys(document.tables).sort()).toHaveLength(12);
+    expect(Object.keys(document.tables).sort()).toHaveLength(16);
     for (const rows of Object.values(document.tables)) {
       expect(rows).toEqual([]);
     }
