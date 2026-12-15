@@ -11,6 +11,27 @@
   <a href="./CONTRIBUTING.md">Contributing</a>
 </h4>
 
+### Windows desktop
+
+With Edge or Chrome, Python 3.10+ with Tk, Node 24.20+ and pnpm installed,
+run these commands in PowerShell from the checkout.
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm --filter web build
+.\scripts\install-windows.ps1
+```
+
+Open **Nanoboard** from Start or the desktop. The shortcuts use this checkout.
+Rebuild after web changes and rerun the installer if you move the checkout.
+Set `NANOBOARD_BROWSER` to a browser executable path to override Edge.
+The dedicated profile in `%LOCALAPPDATA%\Nanoboard\profile` holds your local
+data. Export a backup before removing it or switching browsers.
+
+The launcher serves the build at `http://127.0.0.1:47831` while the browser
+profile runs. The installer registers `nanoboard-file:` for your Windows
+account. Confirm file links only when you recognize the displayed path.
+
 <div align="center">
   <h2>
     A minimalist, local-first space for your tasks. </br>

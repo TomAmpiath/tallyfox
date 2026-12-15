@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Desktop protocol handler for links to existing local Nanoboard files."""
 from pathlib import Path
+import os
 import subprocess
 import sys
 from urllib.parse import parse_qs, urlsplit
@@ -18,6 +19,8 @@ def resolve_file(uri: str) -> Path:
     path = Path(raw)
     if not path.is_absolute() or any(ord(c) < 32 or ord(c) == 127 for c in raw):
         raise ValueError("Choose an absolute local file path.")
+    if os.name == "nt" and (len(path.drive) != 2 or ":" in raw[2:]):
+        raise ValueError("Choose a local drive path.")
     if not path.exists():
         raise ValueError(f"File no longer exists: {path}")
     return path
@@ -28,9 +31,21 @@ def main() -> int:
         if len(sys.argv) != 2:
             raise ValueError("Expected one Nanoboard file link.")
         path = resolve_file(sys.argv[1])
+        if os.name == "nt":
+            from tkinter import messagebox
+
+            # Any website can invoke the registered protocol.
+            if messagebox.askyesno("Nanoboard", f"Open with the default application?\n\n{path}", default="no"):
+                os.startfile(path)
+            return 0
         # A URI avoids option parsing and preserves spaces, #, %, and Unicode.
         return subprocess.call(["xdg-open", path.as_uri()])
     except (ValueError, OSError) as error:
+        if os.name == "nt":
+            from tkinter import messagebox
+
+            messagebox.showerror("Nanoboard", str(error))
+            return 1
         subprocess.run(["notify-send", "Nanoboard", str(error)], check=False)
         return 1
 
