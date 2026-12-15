@@ -9,7 +9,7 @@
 [![Desktop installers](https://github.com/TomAmpiath/tallyfox/actions/workflows/installers.yml/badge.svg)](https://github.com/TomAmpiath/tallyfox/actions/workflows/installers.yml)
 [![Release builds](https://github.com/TomAmpiath/tallyfox/actions/workflows/installers.yml/badge.svg?event=release)](https://github.com/TomAmpiath/tallyfox/actions/workflows/installers.yml?query=event%3Arelease)
 
-**Download v1.0.0** · [Windows x64 installer (.exe)](https://github.com/TomAmpiath/tallyfox/releases/download/v1.0.0/Tallyfox-1.0.0-windows-x64-setup.exe) · [Debian / Ubuntu (.deb)](https://github.com/TomAmpiath/tallyfox/releases/download/v1.0.0/tallyfox_1.0.0_all.deb) · [SHA-256 checksums](https://github.com/TomAmpiath/tallyfox/releases/download/v1.0.0/SHA256SUMS)
+**Download v1.0.1** · [Windows x64 installer (.exe)](https://github.com/TomAmpiath/tallyfox/releases/download/v1.0.1/Tallyfox-1.0.1-windows-x64-setup.exe) · [Debian / Ubuntu (.deb)](https://github.com/TomAmpiath/tallyfox/releases/download/v1.0.1/tallyfox_1.0.1_all.deb) · [SHA-256 checksums](https://github.com/TomAmpiath/tallyfox/releases/download/v1.0.1/SHA256SUMS)
 
 Plan a project on a Kanban board, schedule its tasks, and keep sketches and notes alongside the work. Tallyfox runs locally on your computer. You can start without an account.
 
@@ -30,10 +30,10 @@ Plan a project on a Kanban board, schedule its tasks, and keep sketches and note
 
 Download an installer from the [GitHub releases](https://github.com/TomAmpiath/tallyfox/releases) page. Close Tallyfox before upgrading.
 
-- **Windows x64** requires Edge or Chrome. Run the unsigned `Tallyfox-…-windows-x64-setup.exe` installer. It includes Python and adds Start menu and desktop shortcuts for your account.
-- **Debian or Ubuntu** requires Python 3.10 or newer and Chrome or Chromium. From the download folder, run `sudo apt install ./tallyfox_1.0.0_all.deb` using the actual filename. APT resolves the dependencies. Open **Tallyfox** from the applications menu or run `tallyfox`.
+- **Windows x64** requires Edge or Chrome. Run the self-signed `Tallyfox-…-windows-x64-setup.exe` installer. Windows may show an unknown publisher warning. Verify the release checksums before installation. It includes Python and adds Start menu and desktop shortcuts for your account.
+- **Debian or Ubuntu** requires Python 3.10 or newer and Chrome or Chromium. From the download folder, run `sudo apt install ./tallyfox_1.0.1_all.deb` using the actual filename. APT resolves the dependencies. Open **Tallyfox** from the applications menu or run `tallyfox`.
 
-For automated downloads, the same files are available as [Linux](https://github.com/users/TomAmpiath/packages/container/package/tallyfox-linux) and [Windows](https://github.com/users/TomAmpiath/packages/container/package/tallyfox-windows) OCI packages. After signing in to GitHub Container Registry with package read access, run `oras pull ghcr.io/tomampiath/tallyfox-linux:1.0.0` or `oras pull ghcr.io/tomampiath/tallyfox-windows:1.0.0`.
+For automated downloads, the same files are available as [Linux](https://github.com/users/TomAmpiath/packages/container/package/tallyfox-linux) and [Windows](https://github.com/users/TomAmpiath/packages/container/package/tallyfox-windows) OCI packages. After signing in to GitHub Container Registry with package read access, run `oras pull ghcr.io/tomampiath/tallyfox-linux:1.0.1` or `oras pull ghcr.io/tomampiath/tallyfox-windows:1.0.1`.
 
 Both packages start the local service automatically and register the `tallyfox-file:` link handler. Your workspace stays in your browser profile.
 
@@ -138,7 +138,7 @@ Run `pnpm --filter site dev` to read the [full guides locally](http://localhost:
 
 ## Development
 
-To ship installers, publish a GitHub release or prerelease using a numeric version tag such as `v1.2.3` or `v1.2.3-rc.1`. The **Desktop installers** workflow attaches both packages after their smoke tests pass. Draft releases and tag pushes alone do not trigger it. Use **Actions → Desktop installers → Run workflow** to build test artifacts at version `0.0.0` without publishing.
+To ship installers, publish a GitHub release or prerelease using a numeric version tag such as `v1.2.3` or `v1.2.3-rc.1`. The **Desktop installers** workflow attaches both packages after their smoke tests pass. Draft releases and tag pushes alone do not trigger it. Use **Actions → Desktop installers → Run workflow** on a branch to build test artifacts at version `0.0.0` without publishing. Dispatching against a version tag builds installers for that version. See [release signing](CONTRIBUTING.md#release-signing).
 
 | Command                  | Purpose                                     |
 | ------------------------ | ------------------------------------------- |

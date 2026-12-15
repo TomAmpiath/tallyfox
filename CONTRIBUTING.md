@@ -101,7 +101,15 @@ Do not commit `.env` files; they are gitignored.
 
 Publishing a release or prerelease with a tag such as `v1.2.3` or `v1.2.3-rc.1` runs [Desktop installers](.github/workflows/installers.yml). GitHub Actions builds the web app, checks its bundle budget, tests the desktop browser handler and smoke-tests both packages before attaching the DEB, Windows EXE and SHA-256 checksums to the release. It also publishes the installers to GitHub Packages as versioned OCI artifacts and checks the downloaded files against the same checksums. Before tagging, update the app version in `apps/web/package.json` and the versioned download links in the README.
 
-For a test build, choose **Actions > Desktop installers > Run workflow** and leave `mirror_tag` empty. Download the `linux` and `windows` artifacts from the run. Manual builds use version `0.0.0` and leave releases unchanged. To republish the existing package files without rebuilding them, enter a release tag in `mirror_tag`. The workflow downloads both release assets, checks their hashes and mirrors them to GitHub Packages. Check that the repository sidebar lists both packages, since GitHub can omit the linked repository from private package API responses. Pushing to `main` does not publish the app or docs site.
+For a test build, choose **Actions > Desktop installers > Run workflow** and leave `mirror_tag` empty. Download the `linux` and `windows` artifacts from the run. Manual builds on branches use version `0.0.0` and leave releases unchanged. To republish the existing package files without rebuilding them, enter a release tag in `mirror_tag`. The workflow downloads both release assets, checks their hashes and mirrors them to GitHub Packages. Check that the repository sidebar lists both packages, since GitHub can omit the linked repository from private package API responses. Pushing to `main` does not publish the app or docs site.
+
+## Release signing
+
+For a signed release, push a version tag, then run `gh workflow run installers.yml --ref v1.0.1` with the intended tag. Download the tested `windows` and `linux` artifacts for that run. Sign the EXE locally using your code-signing certificate. Keep its private key on the signing machine.
+
+Verify the signature and generate `SHA256SUMS` from the final DEB and signed EXE, in that order, using `sha256sum *.deb *.exe > SHA256SUMS` in the download directory. Attach both installers and the checksum file to the draft before publishing. The release workflow preserves staged files when the checksum manifest exists, checks both hashes and mirrors those exact files to GitHub Packages. Without staged files, it builds and uploads unsigned installers.
+
+Version 1.0.1 uses the private Tallyfox certificate with SHA-256 fingerprint `8CB06C55832B97C7EE2F77C091CB62D1D95C524A624574DCD67308336D58D858`. This identifies the signing key for independent verification. Windows does not trust this certificate by default.
 
 ## Reporting bugs and requesting features
 

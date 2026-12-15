@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - id: version
         env:
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.event.release.tag_name || (github.ref_type == 'tag' && github.ref_name) || '' }}
         run: |
           version=${TAG#v}
           version=${version:-0.0.0}
@@ -70,6 +70,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python scripts/test_browser.py
+      - run: python scripts/test_launch_windows.py
       - name: Compile and smoke-test installer
         run: ./packaging/windows.ps1 -Version "${{ needs.build.outputs.version }}"
       - uses: actions/upload-artifact@v7.0.2
@@ -96,6 +97,13 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         working-directory: out
         run: |
+          # Preserve signed files staged on a draft release. The packages job
+          # re-downloads both published installers and verifies their hashes.
+          assets=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          if grep -qxF SHA256SUMS <<< "$assets"; then
+            echo "Using the installers and checksums already attached to this release."
+            exit 0
+          fi
           sha256sum *.deb *.exe > SHA256SUMS
           gh release upload "$TAG" *.deb *.exe SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
 
