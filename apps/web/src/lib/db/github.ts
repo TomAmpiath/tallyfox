@@ -11,8 +11,20 @@ export async function saveGitHubConnection(
   db: TallyfoxDB,
   token: string,
   login: string,
+  signal?: AbortSignal,
 ) {
-  await db.githubConnections.put({ id: "account", token, login });
+  let onAbort: (() => void) | undefined;
+  try {
+    await db.transaction("rw", db.githubConnections, async (transaction) => {
+      onAbort = () => transaction.abort();
+      signal?.addEventListener("abort", onAbort, { once: true });
+      signal?.throwIfAborted();
+      await db.githubConnections.put({ id: "account", token, login });
+      signal?.throwIfAborted();
+    });
+  } finally {
+    if (onAbort) signal?.removeEventListener("abort", onAbort);
+  }
 }
 
 export async function disconnectGitHub(db: TallyfoxDB) {

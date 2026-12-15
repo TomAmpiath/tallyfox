@@ -51,7 +51,12 @@ export function GitHubConnect() {
       }
       const user = await getGitHubUser(accessToken, controller.signal);
       controller.signal.throwIfAborted();
-      await saveGitHubConnection(db, accessToken, user.login);
+      await saveGitHubConnection(
+        db,
+        accessToken,
+        user.login,
+        controller.signal,
+      );
       setToken("");
     } catch (cause) {
       if (!controller.signal.aborted)
