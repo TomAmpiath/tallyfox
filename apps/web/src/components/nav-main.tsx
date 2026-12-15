@@ -9,6 +9,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import Github from "@/icons/brand/github";
 import Stickies from "@/icons/stickies";
 
 type NavButtonProps = {
@@ -79,6 +80,13 @@ export function NavMain() {
               onClick={() => navigate({ to: "/pages" })}
               icon={<FileText aria-hidden="true" />}
               label={t("pages")}
+            />
+            <NavButton
+              tooltip="GitHub"
+              isActive={pathname === "/github"}
+              onClick={() => navigate({ to: "/github" })}
+              icon={<Github aria-hidden="true" />}
+              label="GitHub"
             />
           </SidebarMenuItem>
         </SidebarMenu>

@@ -28,7 +28,7 @@ export const categories = {
   assigned: { title: "Assigned issues", query: "is:issue is:open assignee:" },
 } as const;
 export type GitHubCategory = keyof typeof categories;
-export const PAGE_SIZE = 30;
+export const PAGE_SIZE = 25;
 
 async function githubRequest<T>(
   url: string,
