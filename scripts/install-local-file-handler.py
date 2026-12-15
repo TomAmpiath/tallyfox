@@ -26,10 +26,18 @@ def main() -> None:
         f"Exec={desktop_quote(sys.executable)} {desktop_quote(str(target))} %u\n"
         "Terminal=false\nNoDisplay=true\nMimeType=x-scheme-handler/tallyfox-file;\n"
     )
+    picker = Path(__file__).resolve().with_name("file-picker.py")
+    icon = picker.parent.parent / "apps/web/public/pwa-512x512.png"
+    (apps / "tallyfox-file-picker.desktop").write_text(
+        "[Desktop Entry]\nType=Application\nName=Tallyfox File Browser\n"
+        f"Exec={desktop_quote(sys.executable)} {desktop_quote(str(picker))}\n"
+        f"Icon={icon}\n"
+        "StartupWMClass=tallyfox-file-picker\nTerminal=false\nNoDisplay=true\n"
+    )
     subprocess.run(["update-desktop-database", str(apps)], check=True)
     subprocess.run(["xdg-mime", "default", "tallyfox-local-file.desktop",
                     "x-scheme-handler/tallyfox-file"], check=True)
-    print("Installed Tallyfox local-file handler for this user.")
+    print("Installed Tallyfox local-file handler and file-browser desktop entry.")
 
 
 if __name__ == "__main__":

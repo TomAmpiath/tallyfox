@@ -6,6 +6,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import subprocess
+import sys
 import threading
 from urllib.parse import unquote, urlsplit
 
@@ -14,14 +15,14 @@ PICKER_LOCK = threading.Lock()
 
 def pick_file() -> str | None:
     result = subprocess.run(
-        ["zenity", "--file-selection", "--title=Link a file in Tallyfox"],
+        [sys.executable, str(Path(__file__).with_name("file-picker.py"))],
         capture_output=True, text=True, timeout=300, check=False,
     )
     if result.returncode == 1:
         return None
     if result.returncode != 0:
         raise RuntimeError("Could not open the file browser.")
-    # zenity appends one newline; preserve spaces in the actual filename.
+    # The chooser appends one newline; preserve spaces in the actual filename.
     path = Path(result.stdout.removesuffix("\n"))
     if not path.is_absolute() or not path.is_file():
         raise RuntimeError("Select an existing local file.")
