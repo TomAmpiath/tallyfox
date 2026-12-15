@@ -38,3 +38,12 @@ Its same-origin, loopback-only file-selection endpoint opens `zenity` and
 returns only the file you choose. It never reads or uploads file contents.
 Install `zenity` on the desktop host. Normal web hosting still supports
 manual paths, but the native chooser requires this local desktop service.
+
+## Desktop window
+
+The personal launcher calls `scripts/launch-desktop.sh`. On X11, this uses
+`wmctrl` to maximize Tallyfox windows after Chrome restores their saved
+bounds, including launches handed to an existing Chrome process. It leaves
+other applications alone. Install `wmctrl` or place its executable at
+`~/.local/share/tallyfox/bin/wmctrl`. The launcher preserves the dedicated
+Chrome profile and local address.
