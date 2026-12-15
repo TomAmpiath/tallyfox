@@ -1,10 +1,13 @@
 # Local file links (Linux desktop)
 
 Use **Link local file** (the file-link icon in the page toolbar), or type
-`/file` and choose **Local file**. Paste an absolute path such as
-`/home/tom/Documents/report.pdf`, optionally give it a label, and save.
-You can copy a file's location from your file manager. `file:///…` URLs
-are also accepted; spaces and Unicode filenames are supported.
+`/file` and choose **Local file**, then click **Browse files**. Select a file
+in the native desktop chooser; the link is inserted immediately. You can
+set an optional label before choosing. When editing a link, use **Choose
+another file** to replace its target or **Save label** to rename it.
+
+**Enter a path manually** is an optional fallback. Absolute paths and
+`file:///…` URLs are accepted, including spaces and Unicode filenames.
 
 Click the chip to open the file in its normal desktop app. Use the pencil
 to change the path or label, or × to remove the link. Removing a link does
@@ -25,4 +28,13 @@ python3 scripts/install-local-file-handler.py
 The handler uses `tallyfox-file://open?path=…` to open existing absolute
 local paths through `xdg-open`, without a shell. On the first click, Chrome
 may ask you to allow **Tallyfox Local File** to open. Accept that prompt to
-open the file. No extra network service or file-reading endpoint is added.
+open the file. The desktop app is served with the local helper:
+
+```sh
+python3 scripts/serve-local.py apps/web/dist
+```
+
+Its same-origin, loopback-only file-selection endpoint opens `zenity` and
+returns only the file you choose. It never reads or uploads file contents.
+Install `zenity` on the desktop host. Normal web hosting still supports
+manual paths, but the native chooser requires this local desktop service.
