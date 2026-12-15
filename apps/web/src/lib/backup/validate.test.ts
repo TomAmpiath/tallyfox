@@ -19,6 +19,11 @@ function buildValidBackupTables(): BackupTables {
   const contents = buildTestContents();
   return {
     ...contents,
+    apiCollections: [],
+    apiRequests: [],
+    apiEnvironments: [],
+    apiHistory: [],
+
     pageAssets: contents.pageAssets.map((asset) => ({
       id: asset.id,
       pageId: asset.pageId,

@@ -27,6 +27,10 @@ const EMPTY_CONTENTS: TestDbContents = {
   pages: [],
   pageContents: [],
   pageAssets: [],
+  apiCollections: [],
+  apiRequests: [],
+  apiEnvironments: [],
+  apiHistory: [],
 };
 
 describe("sealBackupDocument", () => {
@@ -127,6 +131,10 @@ describe("serializeBackupDocument (unencrypted opt-out)", () => {
         pages: [],
         pageContents: [],
         pageAssets: [],
+        apiCollections: [],
+        apiRequests: [],
+        apiEnvironments: [],
+        apiHistory: [],
       },
     };
 
@@ -134,7 +142,7 @@ describe("serializeBackupDocument (unencrypted opt-out)", () => {
     // this literal is the contract, written out — not derived from the
     // implementation's serializer.
     expect(serializeBackupDocument(fixture)).toBe(
-      '{"format":"tallyfox-backup","version":1,"appVersion":"1.2.3","exportedAt":"2026-11-14T12:00:00.000Z","tables":{"projects":[{"id":"p1","name":"Test project","slug":"test-project","icon":"folder","position":1024,"lastTaskNumber":7,"createdAt":1700000000000,"updatedAt":1700000001000}],"columns":[],"tasks":[],"labels":[],"taskLabels":[],"taskResources":[],"stickies":[],"whiteboards":[],"whiteboardPreviews":[],"pages":[],"pageContents":[],"pageAssets":[]}}',
+      '{"format":"tallyfox-backup","version":1,"appVersion":"1.2.3","exportedAt":"2026-11-14T12:00:00.000Z","tables":{"projects":[{"id":"p1","name":"Test project","slug":"test-project","icon":"folder","position":1024,"lastTaskNumber":7,"createdAt":1700000000000,"updatedAt":1700000001000}],"columns":[],"tasks":[],"labels":[],"taskLabels":[],"taskResources":[],"stickies":[],"whiteboards":[],"whiteboardPreviews":[],"pages":[],"pageContents":[],"pageAssets":[],"apiCollections":[],"apiRequests":[],"apiEnvironments":[],"apiHistory":[]}}',
     );
   });
 });

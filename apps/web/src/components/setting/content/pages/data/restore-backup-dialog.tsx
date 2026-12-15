@@ -343,6 +343,11 @@ export function RestoreBackupDialog({
   const contains = document ? backupTableCounts(document) : null;
 
   const tableLabels: Record<BackupTableName, string> = {
+    apiCollections: t("data.restore.tables.apiCollections"),
+    apiRequests: t("data.restore.tables.apiRequests"),
+    apiEnvironments: t("data.restore.tables.apiEnvironments"),
+    apiHistory: t("data.restore.tables.apiHistory"),
+
     projects: t("data.restore.tables.projects"),
     columns: t("data.restore.tables.columns"),
     tasks: t("data.restore.tables.tasks"),

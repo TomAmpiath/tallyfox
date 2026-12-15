@@ -242,6 +242,10 @@ export async function deleteProject(
       database.pages,
       database.pageContents,
       database.pageAssets,
+      database.apiCollections,
+      database.apiRequests,
+      database.apiEnvironments,
+      database.apiHistory,
     ],
     async () => {
       const existing = await database.projects.get(id);
@@ -273,6 +277,10 @@ export async function deleteProject(
       await database.pageAssets.where("projectId").equals(id).delete();
       await database.pageContents.where("projectId").equals(id).delete();
       await database.pages.where("projectId").equals(id).delete();
+      await database.apiCollections.where("projectId").equals(id).delete();
+      await database.apiRequests.where("projectId").equals(id).delete();
+      await database.apiEnvironments.where("projectId").equals(id).delete();
+      await database.apiHistory.where("projectId").equals(id).delete();
       await database.projects.delete(id);
     },
   );

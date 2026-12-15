@@ -1,5 +1,9 @@
 import Dexie, { type Table } from "dexie";
 import type {
+  ApiCollection,
+  ApiRequest,
+  ApiEnvironment,
+  ApiHistory,
   Column,
   Label,
   Page,
@@ -16,6 +20,10 @@ import type {
 import { buildDefaultLabels, seedDatabase } from "./seed";
 
 export class TallyfoxDB extends Dexie {
+  apiCollections!: Table<ApiCollection, string>;
+  apiRequests!: Table<ApiRequest, string>;
+  apiEnvironments!: Table<ApiEnvironment, string>;
+  apiHistory!: Table<ApiHistory, string>;
   projects!: Table<Project, string>;
   columns!: Table<Column, string>;
   tasks!: Table<Task, string>;
@@ -164,6 +172,13 @@ export class TallyfoxDB extends Dexie {
       pages: "&id, projectId, [projectId+updatedAt]",
       pageContents: "&pageId, projectId",
       pageAssets: "&id, pageId, projectId",
+    });
+    // v10: local project API collections, requests, environments and bounded response history.
+    this.version(10).stores({
+      apiCollections: "&id, projectId",
+      apiRequests: "&id, projectId, collectionId",
+      apiEnvironments: "&id, projectId",
+      apiHistory: "&id, projectId, requestId, [requestId+createdAt]",
     });
     // Fresh databases are seeded with the demo workspace so first-time
     // visitors can interact with the app right away (see seed.ts). Gating

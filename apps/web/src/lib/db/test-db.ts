@@ -25,6 +25,10 @@ import {
   DEFAULT_PROJECT_ICON,
   columnSlug,
   startDate,
+  type ApiCollection,
+  type ApiRequest,
+  type ApiEnvironment,
+  type ApiHistory,
   type Column,
   type DueDateString,
   type Label,
@@ -270,6 +274,11 @@ export function makePageAsset(
 
 /** Representative rows of every table, with a consistent reference graph. */
 export interface TestDbContents {
+  apiCollections?: ApiCollection[];
+  apiRequests?: ApiRequest[];
+  apiEnvironments?: ApiEnvironment[];
+  apiHistory?: ApiHistory[];
+
   projects: Project[];
   columns: Column[];
   tasks: Task[];
@@ -434,8 +443,16 @@ export async function seedTestDb(
       db.pages,
       db.pageContents,
       db.pageAssets,
+      db.apiCollections,
+      db.apiRequests,
+      db.apiEnvironments,
+      db.apiHistory,
     ],
     async () => {
+      await db.apiCollections.clear();
+      await db.apiRequests.clear();
+      await db.apiEnvironments.clear();
+      await db.apiHistory.clear();
       await db.projects.clear();
       await db.columns.clear();
       await db.tasks.clear();
@@ -449,6 +466,10 @@ export async function seedTestDb(
       await db.pageContents.clear();
       await db.pageAssets.clear();
 
+      await db.apiCollections.bulkAdd(contents.apiCollections ?? []);
+      await db.apiRequests.bulkAdd(contents.apiRequests ?? []);
+      await db.apiEnvironments.bulkAdd(contents.apiEnvironments ?? []);
+      await db.apiHistory.bulkAdd(contents.apiHistory ?? []);
       await db.projects.bulkAdd(contents.projects);
       await db.columns.bulkAdd(contents.columns);
       await db.tasks.bulkAdd(contents.tasks);
