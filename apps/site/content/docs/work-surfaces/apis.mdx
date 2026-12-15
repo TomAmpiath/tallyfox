@@ -1,0 +1,63 @@
+---
+title: APIs
+description: Save API requests, organize endpoints in project folders, and inspect responses.
+---
+
+Open a project and select **APIs** beside Backlog, Pages, and Whiteboard.
+On smaller screens, choose **APIs** from the project view menu.
+
+## Save and send requests
+
+Select **New request**, give it a name, and enter its method and URL. Use
+**Params** for query parameters, **Headers** for custom headers, **Auth** for a
+Bearer token or Basic authentication, and **Body** for JSON, raw text, or
+URL-encoded form data. For GraphQL, choose JSON and provide a JSON object with
+`query` and optional `variables` properties. GET and HEAD do not send bodies.
+
+Choose **Save changes** to keep edits. **Send** uses the current editor contents,
+including unsaved edits. Responses show status, time, size, body and the response
+headers the browser exposes. JSON responses are formatted for readability.
+Requests time out after 30 seconds; **Cancel** stops an active request.
+
+Each request keeps its latest 20 responses under **History**, including HTTP
+errors. Response previews are limited to the first 1 MB. **Clear history** removes
+those saved responses.
+
+## Organize endpoints
+
+Use **New folder** to group related endpoints, then create a request in a folder
+or move an existing request using its folder selector. Removing a folder moves
+its requests to **Unfiled**. Search matches request names, methods, and URLs.
+Requests can also be duplicated or deleted; deleting one removes its history.
+
+## Environments
+
+Select **New environment**, name it (for example, Development), and add variables.
+Use `{{baseUrl}}` or `{{token}}` in the URL, parameters, headers, auth fields, or
+body. Select the environment before sending. Disabled variables and rows are
+ignored. A missing variable stops the request with an error.
+
+Use the settings button next to the environment selector to edit or delete the
+selected environment. Choose **Save environment** to keep variable changes.
+
+## Import, export, and backup
+
+**Export** downloads the current project's folders and requests as Nanoboard API
+JSON. **Import** appends a file in that same format using new IDs, preserving
+existing requests. Files must be smaller than 10 MB. Restfox, Postman, and
+Insomnia collection formats are not currently supported.
+
+Environments and response history are included in whole-workspace backups, not
+API collection exports. Deleting a project removes all its API data.
+
+## Browser access and credentials
+
+Requests run directly from your browser. The target API must allow your
+Nanoboard origin through CORS. An HTTPS page may block an HTTP API. Browser
+restrictions apply to cookies and headers such as `Host`; requests omit cookies.
+There is no proxy server to bypass these browser restrictions.
+
+Saved requests, credentials, environment variables, and history stay in your
+browser. Request credentials are included in API collection exports; workspace
+backups include credentials and environment values too. Keep exported files
+private when they contain secrets.
