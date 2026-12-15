@@ -1,3 +1,4 @@
+import { localFileName, localFileUri } from "./local-file";
 import type { JSONContent } from "@tiptap/core";
 
 export type PageMarkdownImageMode = "everything" | "no-images" | "copy";
@@ -269,6 +270,14 @@ function serializeInline(
     const node = item.node;
     if (node.type === "hardBreak") {
       out += context.inHeading || inTableCell ? " " : "  \n";
+    } else if (node.type === "localFile") {
+      const path = typeof node.attrs?.path === "string" ? node.attrs.path : "";
+      const uri = localFileUri(path);
+      const label =
+        typeof node.attrs?.name === "string" && node.attrs.name
+          ? node.attrs.name
+          : localFileName(path);
+      if (uri) out += `[${escapeInlineText(label, inTableCell)}](${formatMarkdownUrl(uri)})`;
     } else if (node.type === "emoji") {
       out += serializeEmojiNode(node, options);
     } else if (Array.isArray(node.content)) {
