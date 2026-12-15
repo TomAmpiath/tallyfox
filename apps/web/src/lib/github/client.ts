@@ -1,0 +1,253 @@
+/** GitHub traffic is opt-in; credentials never enter task data or response caches. */
+export const isDesktopGitHub = () =>
+  typeof location !== "undefined" &&
+  location.origin === "http://127.0.0.1:47831";
+
+export type GitHubUser = { login: string; html_url: string };
+export type GitHubItem = {
+  id: number;
+  number: number;
+  title: string;
+  html_url: string;
+  repository_url: string;
+  updated_at: string;
+  draft?: boolean;
+  user: { login: string } | null;
+};
+export type GitHubResults = {
+  items: GitHubItem[];
+  total_count: number;
+  incomplete_results: boolean;
+};
+export const categories = {
+  authored: { title: "My open PRs", query: "is:pr is:open author:" },
+  reviews: {
+    title: "Review requests",
+    query: "is:pr is:open review-requested:",
+  },
+  assigned: { title: "Assigned issues", query: "is:issue is:open assignee:" },
+} as const;
+export type GitHubCategory = keyof typeof categories;
+export const PAGE_SIZE = 30;
+
+async function githubRequest<T>(
+  url: string,
+  init: RequestInit,
+  signal: AbortSignal,
+): Promise<T> {
+  const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(30_000)]);
+  let status: number;
+  let body: string;
+  if (isDesktopGitHub()) {
+    const response = await fetch("/api/http/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        url,
+        method: init.method ?? "GET",
+        headers: Object.fromEntries(new Headers(init.headers)),
+        body: init.body,
+      }),
+      signal: requestSignal,
+      credentials: "omit",
+      cache: "no-store",
+    });
+    if (!response.ok)
+      throw new Error(
+        "GitHub could not be reached. Check your connection and restart Nanoboard’s local service if needed.",
+      );
+    const result = (await response.json()) as {
+      status: number;
+      body: string;
+      truncated: boolean;
+    };
+    if (result.truncated)
+      throw new Error("GitHub returned too much data. Try again.");
+    status = result.status;
+    body = result.body;
+  } else {
+    const response = await fetch(url, {
+      ...init,
+      signal: requestSignal,
+      credentials: "omit",
+      cache: "no-store",
+      redirect: "error",
+    });
+    status = response.status;
+    body = await response.text();
+  }
+  if (status === 401)
+    throw new Error(
+      "GitHub authorization expired or was revoked. Disconnect and connect again.",
+    );
+  if (status === 403 || status === 429)
+    throw new Error(
+      "GitHub denied access or its rate limit was reached. Check repository / organization access, or wait before refreshing.",
+    );
+  if (status < 200 || status >= 300)
+    throw new Error(`GitHub request failed (${status}). Try again later.`);
+  return JSON.parse(body) as T;
+}
+
+function api<T>(path: string, token: string, signal: AbortSignal): Promise<T> {
+  return githubRequest(
+    `https://api.github.com${path}`,
+    {
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${token}`,
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+    },
+    signal,
+  );
+}
+
+export function getGitHubUser(token: string, signal: AbortSignal) {
+  return api<GitHubUser>("/user", token, signal);
+}
+
+export function searchGitHub(
+  token: string,
+  login: string,
+  category: GitHubCategory,
+  page: number,
+  signal: AbortSignal,
+) {
+  if (!/^[a-z\d](?:[a-z\d-]{0,38})$/i.test(login))
+    throw new Error("GitHub returned an invalid account name.");
+  const params = new URLSearchParams({
+    q: `${categories[category].query}${login}`,
+    sort: "updated",
+    order: "desc",
+    per_page: String(PAGE_SIZE),
+    page: String(page),
+  });
+  return api<GitHubResults>(`/search/issues?${params}`, token, signal);
+}
+
+export type DeviceCode = {
+  device_code: string;
+  user_code: string;
+  verification_uri: string;
+  expires_in: number;
+  interval: number;
+};
+
+type OAuthResult = {
+  access_token?: string;
+  error?: string;
+};
+
+async function oauth<T>(
+  path: string,
+  params: Record<string, string>,
+  signal: AbortSignal,
+) {
+  if (!isDesktopGitHub())
+    throw new Error(
+      "GitHub sign-in requires the Nanoboard desktop launcher. In a hosted browser, connect using a token instead.",
+    );
+  return githubRequest<T>(
+    `https://github.com/login/${path}`,
+    {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: new URLSearchParams(params).toString(),
+    },
+    signal,
+  );
+}
+
+export async function startGitHubLogin(clientId: string, signal: AbortSignal) {
+  const result = await oauth<DeviceCode & OAuthResult>(
+    "device/code",
+    {
+      client_id: clientId,
+      scope: "repo read:org",
+    },
+    signal,
+  );
+  if (
+    result.error ||
+    !result.device_code ||
+    !result.user_code ||
+    !Number.isFinite(result.expires_in) ||
+    !Number.isFinite(result.interval) ||
+    result.expires_in <= 0 ||
+    result.interval <= 0 ||
+    result.verification_uri !== "https://github.com/login/device"
+  )
+    throw new Error(
+      "GitHub sign-in could not start. Check the OAuth client ID and enable Device Flow in its GitHub settings.",
+    );
+  return result;
+}
+
+function delay(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    const abort = () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", abort);
+      resolve();
+    }, ms);
+    signal.addEventListener("abort", abort, { once: true });
+  });
+}
+
+export async function finishGitHubLogin(
+  clientId: string,
+  device: DeviceCode,
+  signal: AbortSignal,
+) {
+  const deadline = Date.now() + device.expires_in * 1000;
+  let interval = device.interval * 1000;
+  while (Date.now() < deadline) {
+    await delay(Math.min(interval, Math.max(0, deadline - Date.now())), signal);
+    if (Date.now() >= deadline) break;
+    const result = await oauth<OAuthResult>(
+      "oauth/access_token",
+      {
+        client_id: clientId,
+        device_code: device.device_code,
+        grant_type: "urn:ietf:params:oauth:grant-type:device_code",
+      },
+      signal,
+    );
+    if (result.access_token) return result.access_token;
+    if (result.error === "slow_down") {
+      interval += 5000;
+      continue;
+    }
+    if (result.error === "authorization_pending") continue;
+    if (result.error === "access_denied")
+      throw new Error(
+        "GitHub authorization was declined. You can connect again when ready.",
+      );
+    if (result.error === "expired_token") break;
+    throw new Error(
+      "GitHub authorization failed. Check the OAuth app settings and try again.",
+    );
+  }
+  throw new Error(
+    "The GitHub sign-in code expired. Connect again to get a new code.",
+  );
+}
+
+export function githubItemUrl(value: string): string | undefined {
+  try {
+    const url = new URL(value);
+    return url.origin === "https://github.com" && !url.username && !url.password
+      ? url.href
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
