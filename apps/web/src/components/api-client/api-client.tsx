@@ -11,6 +11,7 @@ import {
   Settings2,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -44,6 +45,7 @@ export function ApiClient({ projectId }: { projectId: string }) {
     return { requests, collections, environments };
   }, [projectId]);
   const [selectedId, setSelectedId] = useState("");
+  const [openedIds, setOpenedIds] = useState<string[]>([]);
   const [environmentId, setEnvironmentId] = useState("");
   const [environmentEditor, setEnvironmentEditor] = useState(false);
   const [newEnvironment, setNewEnvironment] = useState(false);
@@ -62,16 +64,17 @@ export function ApiClient({ projectId }: { projectId: string }) {
         .includes(search.toLowerCase()),
     ) ?? [];
   function select(id: string) {
-    if (id === selectedId || guard.current?.() === false) return;
+    if (id === selectedId) return;
+    setOpenedIds((ids) => (ids.includes(id) ? ids : [...ids, id]));
     setSelectedId(id);
   }
   async function create(collectionId = "") {
-    if (guard.current?.() === false) return;
     setBusy(true);
     try {
       const request = newApiRequest(projectId, collectionId);
       request.name = t("api.newRequest");
       await saveApiRequest(db, request);
+      setOpenedIds((ids) => [...ids, request.id]);
       setSelectedId(request.id);
       setSearch("");
       setCollapsed((previous) => {
@@ -105,11 +108,8 @@ export function ApiClient({ projectId }: { projectId: string }) {
   }
   async function removeFolder(id: string) {
     if (!window.confirm(t("api.deleteFolderConfirm"))) return;
-    // A selected draft could otherwise retain the deleted folder on its next save.
-    if (selected?.collectionId === id && guard.current?.() === false) return;
     try {
       await deleteApiCollection(db, id);
-      if (selected?.collectionId === id) setSelectedId("");
     } catch (e) {
       toast.error(String(e));
     }
@@ -392,31 +392,105 @@ export function ApiClient({ projectId }: { projectId: string }) {
             )}
           </div>
         </aside>
-        {selected ? (
-          <RequestEditor
-            key={selected.id}
-            request={selected}
-            collections={data.collections}
-            environment={environment}
-            guardRef={guard}
-            onDeleted={() => setSelectedId("")}
-          />
-        ) : (
-          <div className="flex min-h-64 min-w-0 flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-            <Globe className="size-8 text-muted-foreground/60" />
-            <h2 className="text-lg font-semibold">{t("api.emptyTitle")}</h2>
-            <p className="max-w-sm text-sm text-muted-foreground">
-              {t("api.emptyDescription")}
-            </p>
-            <Button disabled={busy} onClick={() => void create()}>
-              <Plus />
-              {t("api.newRequest")}
-            </Button>
-          </div>
-        )}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          {openedIds.length > 0 && (
+            <div
+              className="flex shrink-0 overflow-x-auto border-b bg-muted/20"
+              aria-label={t("api.openRequests")}
+            >
+              {openedIds.map((id) => {
+                const row = data.requests.find((r) => r.id === id);
+                if (!row) return null;
+                return (
+                  <div
+                    key={id}
+                    className={cn(
+                      "flex shrink-0 items-center border-r border-t-2",
+                      selectedId === id
+                        ? "border-t-primary bg-background"
+                        : "border-t-transparent",
+                    )}
+                  >
+                    <button
+                      type="button"
+                      aria-current={selectedId === id ? "page" : undefined}
+                      className="flex max-w-56 cursor-pointer items-center gap-2 px-3 py-2 text-xs focus-visible:outline-2 focus-visible:outline-ring"
+                      onClick={() => select(id)}
+                    >
+                      <span className="font-mono text-[10px] font-semibold text-primary">
+                        {row.method}
+                      </span>
+                      <span className="truncate">{row.name}</span>
+                    </button>
+                    {selectedId === id && (
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
+                        className="mr-1"
+                        aria-label={t("api.closeRequest")}
+                        onClick={() => {
+                          if (guard.current?.() === false) return;
+                          const next = openedIds.filter(
+                            (value) => value !== id,
+                          );
+                          setOpenedIds(next);
+                          setSelectedId(next.at(-1) ?? "");
+                        }}
+                      >
+                        <X />
+                      </Button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          {openedIds.map((id) => {
+            const row = data.requests.find((r) => r.id === id);
+            if (!row) return null;
+            return (
+              <div
+                key={id}
+                className={cn(
+                  "min-h-0 min-w-0 flex-1 flex-col",
+                  selectedId === id ? "flex" : "hidden",
+                )}
+              >
+                <RequestEditor
+                  request={row}
+                  active={selectedId === id}
+                  collections={data.collections}
+                  environment={environment}
+                  guardRef={guard}
+                  onDeleted={() => {
+                    setOpenedIds((ids) => ids.filter((value) => value !== id));
+                    setSelectedId("");
+                  }}
+                />
+              </div>
+            );
+          })}
+          {selected ? null : (
+            <div className="flex min-h-64 min-w-0 flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+              <Globe className="size-8 text-muted-foreground/60" />
+              <h2 className="text-lg font-semibold">{t("api.emptyTitle")}</h2>
+              <p className="max-w-sm text-sm text-muted-foreground">
+                {t("api.emptyDescription")}
+              </p>
+              <Button disabled={busy} onClick={() => void create()}>
+                <Plus />
+                {t("api.newRequest")}
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
       <p className="shrink-0 border-t px-4 py-2 text-[11px] text-muted-foreground">
-        {t("api.browserNote")}
+        {t(
+          location.origin === "http://127.0.0.1:47831"
+            ? "api.desktopNote"
+            : "api.browserNote",
+        )}
       </p>
     </div>
   );

@@ -470,6 +470,17 @@
       "apis": "API"
     },
     "api": {
+      "openRequests": "Requêtes ouvertes",
+      "closeRequest": "Fermer l’onglet de requête",
+      "formatJson": "Formater le JSON",
+      "invalidJson": "Saisissez un JSON valide avant de le formater.",
+      "preview": "Aperçu",
+      "raw": "Brut",
+      "copyResponse": "Copier la réponse",
+      "downloadResponse": "Télécharger la réponse",
+      "responseCopied": "Réponse copiée",
+      "copyFailed": "Copie impossible. Sélectionnez et copiez le texte de la réponse.",
+      "desktopNote": "Stockage local · Requêtes via le service local · Sans restrictions CORS du navigateur",
       "enableRow": "Activer la ligne {{index}}",
       "rowName": "Nom de la ligne {{index}}",
       "rowValue": "Valeur de la ligne {{index}}",
