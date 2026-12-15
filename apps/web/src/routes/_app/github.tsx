@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_app/github")({
   component: GitHubPage,
   head: () =>
     pageMeta(
-      "GitHub",
+      "GitHub · Tallyfox",
       "Your pull requests, review requests, and assigned issues.",
     ),
 });
@@ -41,10 +41,12 @@ function GitHubPage() {
   }
   return (
     <>
-      <Layout.Header className="items-center">
+      <Layout.Header className="items-center gap-1">
         <SidebarTriggerHeader />
-        <Github className="size-4" aria-hidden="true" />
-        <h1 className="text-sm font-medium">GitHub</h1>
+        <div className="flex items-center gap-1.5">
+          <Github className="size-4 shrink-0" aria-hidden="true" />
+          <h1 className="text-sm font-semibold text-card-foreground">GitHub</h1>
+        </div>
       </Layout.Header>
       <Layout.Content>
         <div className="h-full overflow-y-auto">

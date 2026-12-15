@@ -6,6 +6,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -117,10 +118,13 @@ class Handler(SimpleHTTPRequestHandler):
             return
         try:
             # No app --user-data-dir: let the OS use the user's normal browser.
-            subprocess.run(
-                ["xdg-open", url], check=True, timeout=15,
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            )
+            if sys.platform == "win32":
+                os.startfile(url)
+            else:
+                subprocess.run(
+                    ["xdg-open", url], check=True, timeout=15,
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
             self.send_json(200, {"opened": True})
         except (OSError, subprocess.SubprocessError):
             self.send_json(503, {"error": "Could not open the default browser."})
