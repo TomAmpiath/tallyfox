@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
+  Globe,
   Archive,
   Calendar,
   ChartGantt,
@@ -36,6 +37,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { Tabs, TabsList, TabsTrigger } from "../ui/tabs";
 
 export type ProjectView =
+  | "apis"
   | "board"
   | "calendar"
   | "list"
@@ -94,6 +96,12 @@ export function ProjectLayout({
       icon: SplinePointer,
       to: "/project/$projectId/whiteboard" as const,
     },
+    {
+      key: "apis" as const,
+      label: t("toolbar.apis"),
+      icon: Globe,
+      to: "/project/$projectId/apis" as const,
+    },
   ];
   const project = useLiveQuery(() => getProject(db, projectId), [projectId]);
   // is backlog view if activeView is board, calendar, list, or timeline
@@ -103,20 +111,26 @@ export function ProjectLayout({
   const isPagesView = activeView === "pages";
   const isArchivesView = activeView === "archives";
   const isSettingsView = activeView === "settings";
-  const mainTab = isBacklogView
-    ? "backlog"
-    : isPagesView
-      ? "pages"
-      : "whiteboard";
-  const activeViewLabel = isBacklogView
-    ? t("toolbar.backlog")
-    : isPagesView
-      ? t("toolbar.pages")
-      : isArchivesView
-        ? t("toolbar.archives")
-        : isSettingsView
-          ? t("toolbar.settings")
-          : t("toolbar.whiteboard");
+  const mainTab =
+    activeView === "apis"
+      ? "apis"
+      : isBacklogView
+        ? "backlog"
+        : isPagesView
+          ? "pages"
+          : "whiteboard";
+  const activeViewLabel =
+    activeView === "apis"
+      ? t("toolbar.apis")
+      : isBacklogView
+        ? t("toolbar.backlog")
+        : isPagesView
+          ? t("toolbar.pages")
+          : isArchivesView
+            ? t("toolbar.archives")
+            : isSettingsView
+              ? t("toolbar.settings")
+              : t("toolbar.whiteboard");
 
   return (
     <>
@@ -165,6 +179,17 @@ export function ProjectLayout({
                       align="start"
                       side="bottom"
                     >
+                      <DropdownMenuItem
+                        onClick={() =>
+                          navigate({
+                            to: "/project/$projectId/apis",
+                            params: { projectId },
+                          })
+                        }
+                      >
+                        <Globe />
+                        {t("toolbar.apis")}
+                      </DropdownMenuItem>
                       <DropdownMenuItem
                         key={"backlog"}
                         onClick={() =>

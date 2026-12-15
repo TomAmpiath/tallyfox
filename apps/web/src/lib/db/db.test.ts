@@ -155,7 +155,7 @@ describe("NanoboardDB on fake-indexeddb", () => {
     await db.close();
   });
 
-  it("upgrades v8 databases to v9 with indexed parentId and preserves existing rows without parentId", async () => {
+  it("upgrades v8 databases with indexed parentId and preserves existing rows without parentId", async () => {
     const dbName = "nanoboard-v8-upgrade-test";
     const legacyDb = new Dexie(dbName);
     legacyDb.version(8).stores({
@@ -179,7 +179,7 @@ describe("NanoboardDB on fake-indexeddb", () => {
 
     const upgradedDb = new NanoboardDB(dbName);
     await upgradedDb.open();
-    expect(upgradedDb.verno).toBe(9);
+    expect(upgradedDb.verno).toBe(10);
     const parent = await upgradedDb.tasks.get("legacy-parent");
     expect(parent?.parentId).toBeUndefined();
     expect("parentId" in parent!).toBe(false);
