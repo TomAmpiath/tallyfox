@@ -44,21 +44,24 @@ local desktop service.
 
 ## Desktop window
 
-The personal launcher calls `scripts/launch-desktop.sh`. On X11 it waits briefly
-for a stable app window, then maximizes and activates it. Launches are serialized
-to prevent duplicate windows from rapid taskbar clicks. If Chrome exits during
-shutdown without opening a window, the launcher retries for up to about 10 seconds.
+The personal launcher calls `scripts/launch-desktop.sh`. Chrome receives the
+native `--start-maximized` request. Before starting the dedicated Chrome profile,
+the launcher saves initial maximized placement using the primary monitor's usable
+work area (`xrandr` and `wmctrl`). Chrome size/position flags are avoided because
+they force a normal window state. This avoids mapping Chrome's smaller default
+app window before maximization. The launcher never
+resizes a visible window, and an already-open window is only activated.
+
+The former Devilspie2 window rule and `tallyfox-window-rules.service` have been
+removed. Disable any previously installed copy with
+`systemctl --user disable --now tallyfox-window-rules.service`.
+
+On X11, launches are serialized to prevent duplicate windows from rapid taskbar
+clicks. The launcher waits for the previous profile process to finish closing
+before preparing placement and starting Chrome again. It waits briefly for a
+stable app window and retries failed launches for up to about 10 seconds.
 Chrome output is saved in `~/.local/share/tallyfox/launch.log` (under
 `$XDG_DATA_HOME` when set). Chrome background mode is disabled so closing the
-last window closes the app. No profile preferences are edited.
-
-On this X11 desktop, `tallyfox-window-rules.service` runs Devilspie2 with
-`scripts/window-rules/tallyfox.lua`. This event-based rule maximizes each
-new Tallyfox window once, after it is created. The launcher also applies
-maximization after the window settles, covering startup timing races. It excludes
-other apps and dialogs. The service starts with the graphical session and is also started
-by the launcher if needed.
-
-`wmctrl` activates and maximizes an already-open Tallyfox window instead
-of opening a duplicate. The dedicated Chrome profile and local address
-are preserved.
+last window closes the app. The dedicated Chrome profile and local address
+are preserved. Only the app window placement in profile preferences is updated,
+while Chrome is stopped; other settings and app data are preserved.
