@@ -52,7 +52,12 @@ API collection exports. Deleting a project removes all its API data.
 
 ## Browser access and credentials
 
-Requests run directly from your browser. The target API must allow your
+The desktop launcher sends requests through its local loopback service, so APIs
+that do not allow browser CORS work as they do in desktop API clients. Restart
+the local service after upgrading to enable this bridge. Cookies are omitted
+and response previews remain limited to 1 MB. No third-party proxy is used.
+
+Hosted installs send requests directly from your browser. The target API must allow your
 Tallyfox origin through CORS. An HTTPS page may block an HTTP API. Browser
 restrictions apply to cookies and headers such as `Host`; requests omit cookies.
 There is no proxy server to bypass these browser restrictions.

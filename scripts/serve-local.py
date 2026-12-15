@@ -1,6 +1,8 @@
 #!/usr/bin/python3
 """Serve the desktop app on loopback, with a native file-selection bridge."""
 import argparse
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, build_opener, HTTPRedirectHandler
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -31,6 +33,18 @@ def pick_file() -> str | None:
     return str(path)
 
 
+class SafeRedirectHandler(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urlsplit(newurl)
+        if target.scheme not in ("http", "https") or target.username or target.password:
+            raise ValueError("Redirect must use an HTTP or HTTPS URL without credentials.")
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected and urlsplit(req.full_url).netloc != target.netloc:
+            redirected.remove_header("Authorization")
+            redirected.remove_header("Cookie")
+        return redirected
+
+
 class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         self.serve_spa()
@@ -39,6 +53,9 @@ class Handler(SimpleHTTPRequestHandler):
         self.serve_spa(head=True)
 
     def do_POST(self):
+        if self.path == "/api/http/send":
+            self.send_api_request()
+            return
         if self.path != "/api/local-files/pick":
             self.send_error(404)
             return
@@ -66,6 +83,61 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json(503, {"error": "Could not open the file browser. Try again or enter a path."})
         finally:
             PICKER_LOCK.release()
+
+    def send_api_request(self):
+        # Only the loopback app may use this bridge, never another website.
+        address = f"127.0.0.1:{self.server.server_port}"
+        if (self.headers.get("Host") != address
+                or self.headers.get("Origin") != f"http://{address}"
+                or self.headers.get("Content-Type") != "application/json"):
+            self.send_error(403)
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= 10 * 1024 * 1024 or self.headers.get("Transfer-Encoding"):
+                raise ValueError("Request must be smaller than 10 MB.")
+            payload = json.loads(self.rfile.read(length))
+            target = urlsplit(payload["url"])
+            if target.scheme not in ("http", "https") or not target.hostname or target.username or target.password:
+                raise ValueError("Use an HTTP or HTTPS URL without embedded credentials.")
+            method = payload["method"]
+            if method not in ("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"):
+                raise ValueError("Unsupported HTTP method.")
+            headers = payload.get("headers", {})
+            if not isinstance(headers, dict) or any(
+                not isinstance(k, str) or not isinstance(v, str)
+                or any(c in k + v for c in "\r\n") for k, v in headers.items()
+            ):
+                raise ValueError("Invalid request headers.")
+            excluded = {"host", "connection", "content-length", "transfer-encoding",
+                        "origin", "referer", "cookie", "accept-encoding", "proxy-authorization"}
+            headers = {k: v for k, v in headers.items() if k.lower() not in excluded}
+            body = payload.get("body")
+            if body is not None and not isinstance(body, str):
+                raise ValueError("Request body must be text.")
+            data = body.encode("utf-8") if body is not None and method not in ("GET", "HEAD") else None
+            outgoing = Request(payload["url"], data=data, headers=headers, method=method)
+        except (ValueError, KeyError, TypeError, AttributeError):
+            self.send_json(400, {"error": "Invalid HTTP request. Check the URL, headers and body (maximum 10 MB)."})
+            return
+        try:
+            try:
+                upstream = build_opener(SafeRedirectHandler()).open(outgoing, timeout=25)
+            except HTTPError as error:
+                upstream = error  # HTTP errors are responses, not connection failures.
+            with upstream:
+                raw = upstream.read(1024 * 1024 + 1)
+                size = min(len(raw), 1024 * 1024)
+                self.send_json(200, {
+                    "status": upstream.code,
+                    "statusText": str(upstream.reason),
+                    "headers": [{"name": k, "value": v, "enabled": True} for k, v in upstream.headers.items()],
+                    "body": raw[:size].decode("utf-8", errors="replace"),
+                    "size": size,
+                    "truncated": len(raw) > size,
+                })
+        except (OSError, URLError, ValueError):
+            self.send_json(502, {"error": "Could not reach the API. Check its URL, connection and TLS certificate."})
 
     def send_json(self, status, value):
         body = json.dumps(value).encode("utf-8")

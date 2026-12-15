@@ -67,7 +67,7 @@ export function prepareApiRequest(
   };
 }
 
-/** Requests go directly to the user's endpoint, never through a third-party proxy. */
+/** The desktop service forwards locally; hosted installs send directly. */
 export async function sendApiRequest(
   request: ApiRequest,
   environment: ApiEnvironment | undefined,
@@ -75,6 +75,47 @@ export async function sendApiRequest(
 ): Promise<ApiHistory> {
   const { url, init } = prepareApiRequest(request, environment);
   const started = performance.now();
+  // The desktop launcher uses this fixed loopback origin. Hosted PWAs retain
+  // direct fetch and its CORS rules; credentials never enter a remote proxy.
+  if (
+    typeof location !== "undefined" &&
+    location.origin === "http://127.0.0.1:47831"
+  ) {
+    const bridge = await fetch("/api/http/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        url,
+        method: init.method,
+        headers: Object.fromEntries(init.headers),
+        body: init.body,
+      }),
+      signal,
+      cache: "no-store",
+      credentials: "omit",
+    });
+    if (!bridge.ok) {
+      throw new Error(
+        bridge.status === 404
+          ? "Restart Tallyfox’s local service to enable API requests."
+          : "The local request service could not reach the API. Check the URL, connection and TLS certificate.",
+      );
+    }
+    const result = (await bridge.json()) as Pick<
+      ApiHistory,
+      "status" | "statusText" | "headers" | "body" | "size" | "truncated"
+    >;
+    return {
+      ...result,
+      id: createId(),
+      projectId: request.projectId,
+      requestId: request.id,
+      method: request.method,
+      url,
+      duration: Math.round(performance.now() - started),
+      createdAt: Date.now(),
+    };
+  }
   const response = await fetch(url, { ...init, signal });
   const reader = response.body?.getReader();
   const chunks: Uint8Array[] = [];
