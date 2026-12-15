@@ -1,117 +1,120 @@
-<p align="center">
-  <img src="apps/web/public/pwa-192x192.png" alt="Nanoboard" width="52">
-</p>
+# Nanoboard
 
-<h4 align="center">
-  <a href="https://nanoboard.fyi">Website &amp; Docs</a> |
-  <a href="https://app.nanoboard.fyi">Open the app</a> |
-  <a href="#features">Features</a> |
-  <a href="#project-structure">Project structure</a> |
-  <a href="#built-with">Built with</a> |
-  <a href="./CONTRIBUTING.md">Contributing</a>
-</h4>
+Plan a project on a Kanban board, schedule its tasks, and keep sketches and notes alongside the work. Nanoboard runs locally on your computer. You can start without an account.
 
-### Windows desktop
+![Website relaunch board with tasks grouped by status](docs/screenshots/board.png)
 
-With Edge or Chrome, Python 3.10+ with Tk, Node 24.20+ and pnpm installed,
-run these commands in PowerShell from the checkout.
-
-```powershell
-pnpm install --frozen-lockfile
-pnpm --filter web build
-.\scripts\install-windows.ps1
-```
-
-Open **Nanoboard** from Start or the desktop. The shortcuts use this checkout.
-Rebuild after web changes and rerun the installer if you move the checkout.
-Set `NANOBOARD_BROWSER` to a browser executable path to override Edge.
-The dedicated profile in `%LOCALAPPDATA%\Nanoboard\profile` holds your local
-data. Export a backup before removing it or switching browsers.
-
-The launcher serves the build at `http://127.0.0.1:47831` while the browser
-profile runs. The installer registers `nanoboard-file:` for your Windows
-account. Confirm file links only when you recognize the displayed path.
-
-<div align="center">
-  <h2>
-    A minimalist, local-first space for your tasks. </br>
-    Kanban board, whiteboard, calendar, and sticky notes — fast, private, and 100% stored in your browser. </br>
-  <br />
-  </h2>
-</div>
-
-<br />
-<p align="center">
-  <a href="LICENSE">
-    <img alt="nanoboard is released under the MIT license." src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat" /></a>
-  <a href="https://github.com/ifelx74/nanoboard/actions/workflows/deploy.yml">
-    <img alt="Deploy status" src="https://github.com/ifelx74/nanoboard/actions/workflows/deploy.yml/badge.svg" /></a>
-  <a href="#contributing">
-    <img alt="PRs welcome!" src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat" /></a>
-  <a href="#features">
-    <img alt="Works offline" src="https://img.shields.io/badge/PWA-offline--ready-blue.svg?style=flat" /></a>
-  <a href="#features">
-    <img alt="Local-first" src="https://img.shields.io/badge/storage-100%25%20local-orange.svg?style=flat" /></a>
-  <img alt="Made with TypeScript" src="https://img.shields.io/badge/100%25-TypeScript-3178c6.svg?style=flat&logo=typescript&logoColor=white" />
-</p>
-
-<div align="center">
-  <figure>
-    <a href="https://app.nanoboard.fyi" target="_blank" rel="noopener">
-      <img alt="nanoboard" src="apps/web/public/og-image.jpg" width="100%" />
-    </a>
-    <figcaption>
-      <p align="center">
-        Plan tasks, sketch ideas, and keep everything private on your device.
-      </p>
-    </figcaption>
-  </figure>
-</div>
+[Installation](#install) · [First project](#your-first-project) · [Backups](#backups-and-updates) · [Development](#development)
 
 ## Features
 
-nanoboard supports:
+- **Home** shows the week's deadlines and progress across projects.
+- **Board, list, calendar and timeline** show the same tasks from different angles. Filter by priority, status, label or due date.
+- **Task details** bring together rich text, subtasks, dates and linked resources.
+- **Pages and Whiteboard** give each project room for longer notes and diagrams. Use **Stickies** for quick reminders across projects.
+- **APIs** lets you work with HTTP requests inside a project.
+- **GitHub** optionally brings together your open pull requests, review requests and assigned issues.
 
-- 🗂️&nbsp;Projects to organize your tasks.
-- 📋&nbsp;Kanban board with drag-and-drop task management.
-- 📝&nbsp;List view for a linear overview of tasks.
-- 🖌️&nbsp;Infinite-canvas whiteboard powered by Excalidraw.
-- 📅&nbsp;Calendar view to plan tasks by date.
-- 🗒️&nbsp;Sticky notes for quick thoughts.
-- ✍️&nbsp;Rich-text tasks with links, images, and checklists.
-- 🔒&nbsp;Private by design — no account, no server; your data lives in your browser (IndexedDB).
-- 📡&nbsp;PWA support — installable and works offline.
-- 🌓&nbsp;Dark mode.
-- 🪶&nbsp;Minimalist and fast.
+## Install
 
-## Project structure
+Install Git, Node.js 24.20 or newer and pnpm 11.24.0. Desktop integrations also use Python 3.10 or newer with Tk. If you already have Node and need pnpm, run `npm install --global pnpm@11.24.0`.
 
-nanoboard is a pnpm + Turborepo monorepo:
+Build the web app once from PowerShell or a terminal.
 
-- `apps/web/` — the only app: React 19, Vite, TanStack Router, Tailwind CSS 4, PWA.
-  - `src/routes/` — TanStack Router file-based routes.
-  - `src/components/` — feature components (`kanban-board/`, `whiteboard/`, `stickies/`, …) and shadcn/ui primitives.
-  - `src/lib/db/` — the Dexie data layer: every read and write goes through here; data lives in the browser's IndexedDB.
-  - `src/lib/editor/`, `src/lib/backup/` — TipTap rich text and export/import.
-- `packages/` — shared ESLint and TypeScript config.
+```sh
+git clone https://github.com/TomAmpiath/nanoboard.git
+cd nanoboard
+pnpm install --frozen-lockfile
+pnpm --filter web build
+```
 
-## Built with
+### Windows
 
-- [React](https://react.dev) 19 and [Vite](https://vite.dev)
-- [TanStack Router](https://tanstack.com/router) for routing
-- [Tailwind CSS](https://tailwindcss.com) for styling
-- [shadcn/ui](https://ui.shadcn.com) for the component system
-- [Excalidraw](https://github.com/excalidraw/excalidraw) for the whiteboard
-- [TipTap](https://tiptap.dev) for rich-text editing
-- [Dexie](https://dexie.org) for local-first storage in IndexedDB
-- [Zustand](https://github.com/pmndrs/zustand) for state management
-- [dnd-kit](https://dndkit.com) for drag and drop
-- [vite-plugin-pwa](https://vite-pwa-org.netlify.app) for PWA/offline support
+Install Edge or Chrome. From the repository root in PowerShell, run the installer for your Windows account.
 
-## Contributing
+```powershell
+.\scripts\install-windows.ps1
+```
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for local setup, development commands, project guidelines, and how to submit a pull request. For bugs and feature requests, [open an issue](https://github.com/ifelx74/nanoboard/issues).
+Open **Nanoboard** from Start or the desktop. The shortcut starts the local service and opens a dedicated browser profile. Keep the checkout in place and rerun the installer if you move it. Set `NANOBOARD_BROWSER` to the full browser executable path to override the default.
 
-## License
+The installer also registers `nanoboard-file:` links. Check the displayed path before opening a file.
 
-nanoboard is released under the [MIT license](LICENSE).
+### Linux
+
+Install Google Chrome or Chromium. On Debian and Ubuntu, install `python3-tk`, `desktop-file-utils`, `xdg-utils` and `wmctrl` for desktop integration.
+
+```sh
+# Optional, once per user
+python3 scripts/install-local-file-handler.py
+
+# Start the local service
+python3 scripts/serve-local.py apps/web/dist
+```
+
+Leave the server running and open a second terminal in the repository root. Choose the command for your browser.
+
+```sh
+# Google Chrome
+bash scripts/launch-desktop.sh
+
+# Chromium
+NANOBOARD_BROWSER="$(command -v chromium)" bash scripts/launch-desktop.sh
+```
+
+On subsequent launches, start the server and run the browser command again. Stop the server with Ctrl+C when finished.
+
+### Browser only, including macOS
+
+After building, run `pnpm --filter web preview` and open the local URL printed by Vite.
+
+Use the same browser profile, hostname and port each time to access the same workspace. The desktop launchers use separate profiles and a local service at `http://127.0.0.1:47831` for desktop integrations.
+
+## Your first project
+
+1. Open **Home** to explore the sample projects. Choose **Add project** in the sidebar to create your own.
+2. Open the project and select **Backlog**. Use **+** in a column to add a task. Drag its card to another column as work progresses.
+3. Open a card to set its priority and dates. Break a larger task into subtasks or use **Add existing** to link work already on the board.
+
+![Task details showing dates, priority and three linked subtasks](docs/screenshots/task.png)
+
+Use the view icons at the top right of **Backlog** to switch to **Calendar**. Tasks with dates appear on the month grid. Use **Today** to return to the current month.
+
+![December calendar with scheduled tasks](docs/screenshots/calendar.png)
+
+Open **Pages** for a project brief or **Whiteboard** for a sketch. Return to **Home** to see what is due across all projects.
+
+![Home showing the current week and progress for two projects](docs/screenshots/home.png)
+
+### Connect GitHub
+
+Open **GitHub** in the sidebar. On desktop, enter a GitHub OAuth app client ID with device flow enabled and follow the authorization prompt. You can also connect with a personal access token. Review the requested permissions before connecting.
+
+Nanoboard stores the token unencrypted in the current browser profile and excludes it from workspace backups. Only connect on a trusted device. GitHub and external API requests require network access.
+
+## Backups and updates
+
+Nanoboard saves your workspace in the browser's IndexedDB. Clearing site data or deleting the profile can erase your work. Use **Local data** in the sidebar to export a backup. To move between computers or profiles, open **Settings → Data** in the destination workspace and restore the backup.
+
+The default desktop profiles live in `%LOCALAPPDATA%\Nanoboard\profile` on Windows and `~/.local/share/nanoboard/chrome-profile` on Linux.
+
+Before updating, export a backup and close the app. From the repository root, run the following commands and reopen Nanoboard.
+
+```sh
+git pull --ff-only
+pnpm install --frozen-lockfile
+pnpm --filter web build
+```
+
+## Development
+
+| Command                  | Purpose                                     |
+| ------------------------ | ------------------------------------------- |
+| `pnpm --filter web dev`  | Run the React app at http://localhost:5173  |
+| `pnpm --filter web test` | Run the web tests with Vitest               |
+| `pnpm --filter web lint` | Check the web source with ESLint            |
+| `pnpm --filter site dev` | Run the Astro site at http://localhost:4321 |
+
+The app lives in [apps/web](apps/web), the static site in [apps/site](apps/site), and the desktop launchers in [scripts](scripts).
+
+[MIT license](LICENSE)
