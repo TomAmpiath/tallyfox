@@ -4,12 +4,18 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      verify_packages_only:
+        description: Check the repository links for existing installer packages without rebuilding
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   build:
+    if: ${{ !inputs.verify_packages_only }}
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -118,3 +124,22 @@ jobs:
           done
           cd verified
           sha256sum -c ../SHA256SUMS
+
+  verify-packages:
+    needs: publish
+    if: ${{ always() && (needs.publish.result == 'success' || inputs.verify_packages_only) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Verify both packages are linked to this repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for platform in linux windows; do
+            package="${GITHUB_REPOSITORY#*/}-$platform"
+            gh api "users/$GITHUB_REPOSITORY_OWNER/packages/container/$package" > "$platform.json"
+            jq '{name,visibility,html_url,repository:.repository.full_name}' "$platform.json"
+            jq -e --arg repo "$GITHUB_REPOSITORY" '.repository.full_name == $repo' "$platform.json"
+          done
