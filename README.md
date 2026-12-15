@@ -1,4 +1,10 @@
-# Nanoboard
+<h1 align="center">
+  <a href="https://github.com/TomAmpiath/nanoboard">
+    <img src="apps/web/public/pwa-192x192.png" width="72" height="72" alt="Nanoboard app icon">
+  </a>
+  <br>
+  Nanoboard
+</h1>
 
 Plan a project on a Kanban board, schedule its tasks, and keep sketches and notes alongside the work. Nanoboard runs locally on your computer. You can start without an account.
 
