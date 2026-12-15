@@ -1,4 +1,5 @@
 import Dexie, { type Table } from "dexie";
+import type { GitHubConnection } from "./github";
 import type {
   ApiCollection,
   ApiRequest,
@@ -20,6 +21,7 @@ import type {
 import { buildDefaultLabels, seedDatabase } from "./seed";
 
 export class TallyfoxDB extends Dexie {
+  githubConnections!: Table<GitHubConnection, string>;
   apiCollections!: Table<ApiCollection, string>;
   apiRequests!: Table<ApiRequest, string>;
   apiEnvironments!: Table<ApiEnvironment, string>;
@@ -180,6 +182,8 @@ export class TallyfoxDB extends Dexie {
       apiEnvironments: "&id, projectId",
       apiHistory: "&id, projectId, requestId, [requestId+createdAt]",
     });
+    // Device-local GitHub authorization is intentionally outside backup tables.
+    this.version(11).stores({ githubConnections: "&id" });
     // Fresh databases are seeded with the demo workspace so first-time
     // visitors can interact with the app right away (see seed.ts). Gating
     // on MODE keeps the hook unregistered under vitest (MODE is "test"),

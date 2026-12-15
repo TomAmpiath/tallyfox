@@ -173,3 +173,16 @@ workspace backups. Responses are rendered as text, never HTML.
   lanes). Domain language is **Column**.
 - **Status field** — `status` is the stored echo of the parent column's
   slug, not an independent field. Say "column" or "the task's column".
+
+## GitHub
+
+- **GitHub connection** — opt-in authorization of a GitHub account for the
+  read-only `/github` dashboard. Stored in device-local `githubConnections`,
+  excluded from workspace backups; disconnect removes the local credential.
+- **GitHub dashboard** — authored open PRs, requested PR reviews, and assigned
+  open issues across the repositories that the connection can access. Results
+  stay in memory, with explicit pagination and refresh. No task sync.
+
+GitHub is an explicit exception to the no-network / no-account rules above
+(ADR-0007). Desktop sign-in uses OAuth Device Flow through the local bridge;
+hosted browsers can connect with a personal access token.

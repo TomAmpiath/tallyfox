@@ -179,7 +179,7 @@ describe("TallyfoxDB on fake-indexeddb", () => {
 
     const upgradedDb = new TallyfoxDB(dbName);
     await upgradedDb.open();
-    expect(upgradedDb.verno).toBe(10);
+    expect(upgradedDb.verno).toBe(11);
     const parent = await upgradedDb.tasks.get("legacy-parent");
     expect(parent?.parentId).toBeUndefined();
     expect("parentId" in parent!).toBe(false);
