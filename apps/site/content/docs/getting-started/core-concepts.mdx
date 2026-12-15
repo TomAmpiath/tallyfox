@@ -80,7 +80,7 @@ Tallyfox separates task work surfaces from project documents and global views.
 
 ## Browser-local storage
 
-Tallyfox has no backend, no user accounts, and no network sync. All persistent records live in one IndexedDB database named `tallyfox` managed through Dexie across 12 tables: `projects`, `columns`, `tasks`, `labels`, `taskLabels`, `taskResources`, `stickies`, `whiteboards`, `whiteboardPreviews`, `pages`, `pageContents`, and `pageAssets`. See [Local storage](/docs/data-and-privacy/local-storage) for storage warnings and browser retention rules.
+Tallyfox saves work in IndexedDB. Each browser profile and origin has its own database. A [workspace backup](/docs/data-and-privacy/backups-and-encryption) includes project data and API history. The optional [GitHub connection](/docs/work-surfaces/github) stays on the device.
 
 Small preferences such as theme, language, first day of the week, last backup timestamp, and per-project board filters live in `localStorage`.
 
@@ -88,8 +88,8 @@ Small preferences such as theme, language, first day of the week, last backup ti
   <Accordion title="Does Tallyfox have a workspace or account entity?">
     No. Tallyfox stores every project directly in one local IndexedDB database
     per browser profile and site origin. The term whole-workspace backup refers
-    to exporting all 12 tables together, and demo workspace refers to the
-    initial seeded rows.
+    to exporting all 16 workspace tables together, and demo workspace refers to
+    the initial seeded rows.
   </Accordion>
   <Accordion title="How do I move data to another browser or device?">
     Tallyfox does not sync across devices. Export a [whole-workspace JSON
@@ -109,7 +109,7 @@ Small preferences such as theme, language, first day of the week, last backup ti
   />
   <Card
     title="Local storage"
-    description="Review all 12 IndexedDB tables, storage warning thresholds, and browser isolation rules."
+    description="Review all 17 IndexedDB tables, storage warning thresholds, and browser isolation rules."
     href="/docs/data-and-privacy/local-storage"
   />
 </Cards>

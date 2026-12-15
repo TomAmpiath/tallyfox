@@ -11,7 +11,7 @@ Do not use task transfer as a full backup. It transfers only tasks and their lab
 
 | Aspect              | Whole-workspace backup                                                                     | Task transfer                                                        |
 | ------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| **Scope**           | All 12 tables across every project and global stickies                                     | Tasks and labels for one project                                     |
+| **Scope**           | All 16 workspace tables across every project and global stickies                           | Tasks and labels for one project                                     |
 | **Import behavior** | Replaces all local data after a preview                                                    | Appends new tasks without overwriting existing rows                  |
 | **Included**        | Projects, columns, tasks, labels, task resources, pages, assets, whiteboards, and stickies | Project header metadata, active and archived tasks, and task labels  |
 | **Excluded**        | Browser `localStorage` preferences                                                         | Column definitions, task resources, pages, whiteboards, and stickies |
@@ -164,7 +164,7 @@ Importer version checks accept only version `1` for encrypted envelopes and reje
 <Cards>
   <Card
     title="Backups and encryption"
-    description="Export all 12 database tables when you need a complete snapshot of Tallyfox."
+    description="Export all 16 workspace tables when you need a complete snapshot of Tallyfox."
     href="/docs/data-and-privacy/backups-and-encryption"
   />
   <Card

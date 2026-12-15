@@ -8,8 +8,9 @@ identifies partial / capped results and links to GitHub to refine searches.
 
 ## Configure desktop sign-in once
 
-The app owner registers one OAuth app for Tallyfox; individual users then
-connect and authorize their own accounts.
+The [desktop installers](../README.md#install) start the local service automatically.
+Enter a public OAuth client ID on the connection screen or use a personal access token.
+To register your own OAuth app, follow these steps.
 
 1. Open https://github.com/settings/developers and create an **OAuth App**.
    Set the homepage to the app's URL (desktop: `http://127.0.0.1:47831`).
@@ -19,12 +20,13 @@ connect and authorize their own accounts.
 3. Set `VITE_GITHUB_CLIENT_ID` in `apps/web/.env.local` before building the web
    app. This is the public client ID; never put a client secret into Vite env
    variables. Alternatively, enter the client ID on the connection screen.
-4. Launch the app with the existing desktop launcher / `scripts/serve-local.py`.
+4. Open Tallyfox from the desktop shortcut or applications menu.
    Select **Connect GitHub account**, follow the GitHub link, enter the displayed
    code, and authorize. The screen automatically loads the dashboard afterward.
 
-GitHub links in the desktop app open through the operating system’s default
-browser, using its normal profile rather than Tallyfox’s isolated profile.
+Dashboard links use the default HTTPS browser on Windows and `xdg-open` on Linux.
+If clicks fail, close Tallyfox, install the latest build and reopen it so the
+updated local service starts. Check the system default browser setting.
 Hosted installs use ordinary new-tab links.
 
 GitHub Device Flow works through the desktop service's origin-checked HTTP

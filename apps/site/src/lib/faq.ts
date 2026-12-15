@@ -9,7 +9,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     id: "indexeddb-storage",
     question: "Where is my data stored?",
     answer:
-      "Everything lives in your browser's IndexedDB database through Dexie. There is no server or user account, so your projects, columns, tasks, labels, pages, images, whiteboards, and stickies stay on your device.",
+      "Projects live in IndexedDB in your current browser profile. The Windows and Linux installers use a dedicated profile and start a local service.",
   },
   {
     id: "clearing-browser-data",
@@ -21,7 +21,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     id: "backup-vs-task-transfer",
     question: "How is a whole-workspace backup different from task transfer?",
     answer:
-      "A whole-workspace backup exports your entire local database as a versioned tallyfox-backup JSON file, including projects, columns, tasks, labels, pages, whiteboards, and stickies. Restoring it shows item counts first and replaces your local data. Task transfer works on one project at a time as JSON. It appends tasks and keeps descriptions and archive status.",
+      "A whole-workspace backup exports 16 workspace tables as a versioned tallyfox-backup JSON file, including projects, columns, tasks, labels, pages, whiteboards, stickies and API credentials. Your GitHub login is excluded. Restoring it shows item counts first and replaces your local data. Task transfer works on one project at a time as JSON. It appends tasks and keeps descriptions and archive status.",
   },
   {
     id: "offline-pwa",
@@ -39,7 +39,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     id: "privacy-telemetry",
     question: "Does Tallyfox collect analytics or personal data?",
     answer:
-      "No. There are no accounts, tracking scripts, telemetry, or remote APIs. Both the web app and this site run statically without analytics.",
+      "Tallyfox has no analytics or telemetry. Connecting GitHub, sending API requests and loading external images contact the services you choose.",
   },
   {
     id: "demo-workspace",
@@ -51,6 +51,6 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     id: "mit-self-hosting",
     question: "Is Tallyfox really free, and can I self-host it?",
     answer:
-      "Yes. Tallyfox is MIT licensed with no paid tiers or locked features. It builds to static files with no server runtime, so you can fork it on GitHub and host it on Cloudflare Pages, Netlify, GitHub Pages, or any static host.",
+      "Yes. Tallyfox is MIT licensed with no paid tiers or locked features. It builds to static files with no server runtime, so you can fork it on GitHub and host it on a static host.",
   },
 ];

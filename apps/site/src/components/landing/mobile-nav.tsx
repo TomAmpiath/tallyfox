@@ -87,7 +87,7 @@ export function MobileNav() {
                   onClick={() => setOpen(false)}
                   className="inline-flex h-10 w-full items-center justify-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--landing-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
-                  Open Tallyfox
+                  {siteConfig.appLabel}
                 </a>
               </div>
             </nav>

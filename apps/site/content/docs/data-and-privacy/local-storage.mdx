@@ -3,11 +3,11 @@ title: Local storage
 description: How Tallyfox stores data in browser IndexedDB, how the storage status card warns you, and how browser storage limits work.
 ---
 
-Tallyfox stores all data inside your browser. There is no server, no user account, no telemetry, and no background sync.
+Your workspace stays in your browser profile. Tallyfox has no background workspace sync. The optional [GitHub dashboard](/docs/work-surfaces/github) contacts GitHub, and the [API client](/docs/work-surfaces/apis) sends requests to the addresses you choose.
 
 ## Where your data lives
 
-All persistent records live in one IndexedDB database named `tallyfox`, managed through Dexie at schema version `8`. The database has 12 tables:
+Dexie manages the `tallyfox` IndexedDB database at schema version `11`. It has 16 workspace tables and one device-local table.
 
 | Table                | What it stores                                                          |
 | -------------------- | ----------------------------------------------------------------------- |
@@ -23,6 +23,11 @@ All persistent records live in one IndexedDB database named `tallyfox`, managed 
 | `pages`              | Page metadata, favorites, lock state, and archive timestamps            |
 | `pageContents`       | TipTap document AST (`contentJson`) and plain text (`contentText`)      |
 | `pageAssets`         | Local binary image blobs uploaded to pages                              |
+| `apiCollections`     | Project folders for API requests                                        |
+| `apiRequests`        | Saved requests, headers, bodies and authentication settings             |
+| `apiEnvironments`    | Named sets of variables                                                 |
+| `apiHistory`         | Saved response previews and request metadata                            |
+| `githubConnections`  | Device-local GitHub login and unencrypted token, excluded from backups  |
 
 Small interface preferences live in `localStorage` instead of IndexedDB. Stored preferences include theme (`tallyfox-theme`), language (`tallyfox-locale`), first day of the week (`tallyfox:week-starts-on`), last backup timestamp (`tallyfox-backup-status`), per-project board filters, and Pages layout preferences.
 
@@ -65,7 +70,7 @@ Your browser can delete local data permanently in four common situations:
 <Cards>
   <Card
     title="Backups and encryption"
-    description="Export all 12 tables as a plain or passphrase-encrypted JSON backup and restore data safely."
+    description="Export all 16 workspace tables as a plain or passphrase-encrypted JSON backup and restore data safely."
     href="/docs/data-and-privacy/backups-and-encryption"
   />
   <Card

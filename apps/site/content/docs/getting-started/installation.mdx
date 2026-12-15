@@ -1,0 +1,37 @@
+---
+title: Installation
+description: Install Tallyfox on Windows or Linux, use the web app, and preserve your workspace when upgrading.
+---
+
+Download the installer for your system from [GitHub Releases](https://github.com/TomAmpiath/tallyfox/releases). Sign in with a GitHub account that has repository access. You can use Tallyfox itself without connecting GitHub.
+
+## Windows x64
+
+Install Edge or Chrome. Run `Tallyfox-1.0.0-windows-x64-setup.exe` and follow the prompts. The installer is unsigned. Verify the download against the release's `SHA256SUMS` file with PowerShell.
+
+```powershell
+Get-FileHash .\Tallyfox-1.0.0-windows-x64-setup.exe -Algorithm SHA256
+```
+
+Open **Tallyfox** from Start or the desktop. The installer includes Python and registers the file link handler for your account. The browser profile lives in `%LOCALAPPDATA%\Tallyfox\profile`.
+
+## Debian and Ubuntu
+
+Use a distribution with Python 3.10 or newer and Chrome or Chromium. Open a terminal in the download folder. Substitute the actual filename for other versions.
+
+```sh
+sha256sum tallyfox_1.0.0_all.deb
+sudo apt install ./tallyfox_1.0.0_all.deb
+```
+
+Compare the hash with the release's `SHA256SUMS` before installing. Start **Tallyfox** from the applications menu or run `tallyfox`. The default profile is `~/.local/share/tallyfox/chrome-profile`.
+
+## Browser and macOS
+
+Use a [self-hosted build](/docs/reference/self-hosting). On supported browsers you can also [install the PWA](/docs/data-and-privacy/offline-pwa). Native file selection and GitHub device authorization require the desktop service.
+
+## Upgrades and profile changes
+
+Export a [workspace backup](/docs/data-and-privacy/backups-and-encryption), close the app and install the newer package. Desktop builds use a dedicated profile at `http://127.0.0.1:47831` and start their local service automatically. If you see the demo workspace after switching profiles or origins, check the old profile and export your work there before restoring it in the new one.
+
+Continue with the [quickstart](/docs/getting-started/quickstart).

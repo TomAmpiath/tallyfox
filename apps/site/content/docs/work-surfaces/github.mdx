@@ -1,0 +1,22 @@
+---
+title: GitHub
+description: Connect an account, review open pull requests and assigned issues, and manage access on this device.
+---
+
+Choose **GitHub** in the sidebar. The dashboard shows your open pull requests, requests for your review and issues assigned to you. It reads GitHub data without adding those items to your project boards.
+
+## Connect an account
+
+On [desktop](/docs/getting-started/installation), enter the public client ID of a GitHub OAuth app with Device Flow enabled. Select **Connect GitHub account**, open the authorization link and enter the code on GitHub. Review the requested permissions. The OAuth scopes include repository write access even though the dashboard reads data only.
+
+If you use a hosted web app, choose **Connect with a personal access token**. The [GitHub setup guide](https://github.com/TomAmpiath/tallyfox/blob/main/docs/github-integration.md) covers OAuth registration, permissions and organization approval.
+
+## Review your work
+
+Use **Refresh** to check for changes. Select a title to open the item on GitHub. Windows uses your default HTTPS browser and Linux uses the system URL handler. Hosted web apps open a new tab. If desktop links fail, close the app, install the latest package and reopen it.
+
+If a repository is missing, check the connected username, organization approval and SSO permissions. Use GitHub search to narrow down large result sets.
+
+## Disconnect
+
+The access token is stored unencrypted in this browser profile and excluded from backups. **Disconnect** removes it from the device. To revoke access on GitHub, open [authorized applications](https://github.com/settings/applications) or [personal access tokens](https://github.com/settings/tokens).

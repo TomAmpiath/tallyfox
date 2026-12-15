@@ -3,7 +3,7 @@ title: Self-hosting
 description: Build Tallyfox locally and deploy the static web app or documentation site to any static file host.
 ---
 
-Tallyfox has no backend server or database runtime. Both the web app (`apps/web`) and the public documentation site (`apps/site`) compile into static files that run on any static host.
+The [desktop packages](/docs/getting-started/installation) start a local service for desktop integrations. Hosting the web app and docs is optional and independent of publishing a GitHub release. Both the web app (`apps/web`) and the public documentation site (`apps/site`) compile into static files that run on any static host.
 
 ## Prerequisites
 
@@ -25,9 +25,9 @@ corepack enable
     ### Clone the repository and install dependencies
 
     ```bash
-    git clone https://github.com/ifelx74/tallyfox.git
+    git clone https://github.com/TomAmpiath/tallyfox.git
     cd tallyfox
-    pnpm install
+    pnpm install --frozen-lockfile
     ```
 
   </Step>
@@ -58,10 +58,10 @@ The web app (`apps/web`) requires no environment variables for production builds
 
 The documentation and landing site (`apps/site`) reads two optional build-time environment variables:
 
-| Variable          | Default                     | Purpose                                                                                 |
-| ----------------- | --------------------------- | --------------------------------------------------------------------------------------- |
-| `PUBLIC_SITE_URL` | `https://tallyfox.fyi`     | Sets the Astro `site` origin, canonical URLs, `robots.txt`, and sitemap entries.        |
-| `PUBLIC_APP_URL`  | `https://app.tallyfox.fyi` | Sets the target URL for **Open App** links in the landing page and docs navigation bar. |
+| Variable          | Default                                            | Purpose                                                                           |
+| ----------------- | -------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `PUBLIC_SITE_URL` | `http://localhost:4321`                            | Sets the Astro `site` origin, canonical URLs, `robots.txt`, and sitemap entries.  |
+| `PUBLIC_APP_URL`  | `https://github.com/TomAmpiath/tallyfox/releases` | Changes **Download** links to **Open App** links pointing at your hosted web app. |
 
 Pass these variables when building `apps/site` so links point to your own hosted domains:
 
@@ -102,14 +102,9 @@ Three host behaviors matter when serving `apps/web/dist`:
 
 ## Deploy to a static host
 
-Choose the tab matching your hosting provider.
+Choose a provider and configure deployment yourself. No workflow publishes the site on push.
 
-<Tabs items={["Cloudflare Pages", "Netlify", "GitHub Pages", "Nginx"]}>
-  <Tab value="Cloudflare Pages">
-    1. Connect your repository in Cloudflare Pages and set the Node.js version to `24.20` or higher.
-    2. For the web app, set the build command to `pnpm --filter web build` and the output directory to `apps/web/dist`. For the docs site, use `pnpm --filter site build` and `apps/site/dist` with `PUBLIC_SITE_URL` and `PUBLIC_APP_URL` configured.
-    3. Deploy. Cloudflare Pages serves `/index.html` automatically for unknown paths when no `404.html` file exists in `apps/web/dist`, and applies `apps/web/public/_headers`.
-  </Tab>
+<Tabs items={["Netlify", "GitHub Pages", "Nginx"]}>
   <Tab value="Netlify">
     1. Connect your repository in Netlify and set the Node.js version to `24.20` or higher.
     2. Set the build command to `pnpm --filter web build` and the publish directory to `apps/web/dist`.

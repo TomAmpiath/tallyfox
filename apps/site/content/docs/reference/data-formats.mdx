@@ -3,18 +3,20 @@ title: Data formats
 description: Exact JSON schemas, validation rules, version compatibility, and encryption envelopes for Tallyfox backups and task transfers.
 ---
 
-Tallyfox writes two distinct JSON file formats: **whole-workspace backups** for full database snapshots and **per-project task transfers** for portable task interchange. Both formats support optional passphrase encryption using the same AES-256-GCM envelope.
+Tallyfox writes two distinct JSON file formats: **whole-workspace backups** for workspace snapshots and **per-project task transfers** for portable task interchange. Both formats support optional passphrase encryption using the same AES-256-GCM envelope.
 
 | Format                        | Scope                            | Plain output                            | Encrypted output                        | File name                                |
 | ----------------------------- | -------------------------------- | --------------------------------------- | --------------------------------------- | ---------------------------------------- |
-| **Whole-workspace backup**    | All 12 IndexedDB tables          | `tallyfox-backup` v1 (minified)        | `tallyfox-backup` v2 (minified)        | `tallyfox-backup-YYYY-MM-DDTHH-MM.json` |
+| **Whole-workspace backup**    | All 16 workspace tables          | `tallyfox-backup` v1 (minified)        | `tallyfox-backup` v2 (minified)        | `tallyfox-backup-YYYY-MM-DDTHH-MM.json` |
 | **Per-project task transfer** | Tasks and labels for one project | `{ project, tasks }` (2-space indented) | `tallyfox-task-transfer` v1 (minified) | `<project-slug>-tasks-export.json`       |
 
 Both restore and task import reject files larger than 50 MB.
 
 ## Whole-workspace backup
 
-A whole-workspace backup captures all 12 tables from the `tallyfox` IndexedDB database verbatim so restoring reproduces IDs, task numbers, positions, timestamps, pages, assets, whiteboards, and stickies. See [Backups and encryption](/docs/data-and-privacy/backups-and-encryption) for export and restore steps.
+A whole-workspace backup captures all 16 workspace tables from the `tallyfox` IndexedDB database so restoring reproduces IDs, task numbers, positions, timestamps, pages, assets, whiteboards, and stickies. See [Backups and encryption](/docs/data-and-privacy/backups-and-encryption) for export and restore steps.
+
+The device-local `githubConnections` table is excluded from export and restore. API credentials and response history are included.
 
 ### Plain backup (version 1)
 
@@ -26,7 +28,7 @@ Plain backups serialize as minified JSON (`JSON.stringify`) with five top-level 
 | `version`    | `1`                  | Plain format version. The unencrypted exporter always writes `1`.       |
 | `appVersion` | `string`             | Application version from `apps/web/package.json` inlined at build time. |
 | `exportedAt` | `string`             | ISO-8601 UTC timestamp of export.                                       |
-| `tables`     | `object`             | Map of all 12 table arrays in schema order.                             |
+| `tables`     | `object`             | Map of all 16 workspace table arrays in schema order.                   |
 
 {/* prettier-ignore */}
 ```json
@@ -58,14 +60,18 @@ Plain backups serialize as minified JSON (`JSON.stringify`) with five top-level 
 				"createdAt": 1700000000000,
 				"dataUrl": "data:image/webp;base64,..."
 			}
-		]
+		],
+		"apiCollections": [],
+		"apiRequests": [],
+		"apiEnvironments": [],
+		"apiHistory": []
 	}
 }
 ```
 
 ### Tables and structural validation
 
-The `tables` object lists all 12 tables in schema order:
+The `tables` object lists all 16 workspace tables in schema order:
 
 | Table                | Stored records and required fields                                                                                                                                                            |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -81,6 +87,10 @@ The `tables` object lists all 12 tables in schema order:
 | `pages`              | `id`, `projectId`, `title`, `logo` (`null`, `{ type: "emoji", value }`, or `{ type: "icon", name, color }`), `isFavorite`, `isLocked`, optional `archivedAt`, `createdAt`, `updatedAt`.       |
 | `pageContents`       | `pageId`, `projectId`, `contentJson` (TipTap AST object), `contentText` (plain text string).                                                                                                  |
 | `pageAssets`         | `id`, `pageId`, `projectId`, `name`, `mimeType`, `size`, `dataUrl`, `createdAt`.                                                                                                              |
+| `apiCollections`     | `id`, `projectId`, `name`, `createdAt`, `updatedAt`.                                                                                                                                          |
+| `apiRequests`        | `id`, `projectId`, `collectionId`, `name`, `method`, `url`, `params`, `headers`, `auth`, `bodyType`, `body`, `createdAt`, `updatedAt`.                                                        |
+| `apiEnvironments`    | `id`, `projectId`, `name`, `variables`, `createdAt`, `updatedAt`.                                                                                                                             |
+| `apiHistory`         | `id`, `projectId`, `requestId`, `method`, `url`, `status`, `statusText`, `headers`, `body`, `duration`, `size`, `truncated`, `createdAt`.                                                     |
 
 In IndexedDB, each `pageAssets` row holds a binary `Blob`. During backup export, Tallyfox replaces `blob` with a base64 `data:<mimeType>;base64,...` string in `dataUrl`. During restore, Tallyfox decodes `dataUrl` back into a binary `Blob`.
 

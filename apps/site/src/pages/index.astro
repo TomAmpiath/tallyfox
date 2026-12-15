@@ -12,7 +12,6 @@ import { FAQ_ITEMS } from "@/lib/faq";
 import { siteConfig } from "@/lib/site";
 
 const siteOrigin = new URL("/", siteConfig.siteUrl).toString();
-const appOrigin = new URL("/", siteConfig.appUrl).toString();
 const ogImage = new URL("/og-image.jpg", siteConfig.siteUrl).toString();
 
 const landingJsonLd = [
@@ -28,7 +27,7 @@ const landingJsonLd = [
     "@type": "WebApplication",
     name: siteConfig.name,
     url: siteOrigin,
-    installUrl: appOrigin,
+    installUrl: siteConfig.appUrl,
     image: ogImage,
     description: siteConfig.description,
     applicationCategory: "ProductivityApplication",
@@ -94,7 +93,7 @@ const landingJsonLd = [
           href={siteConfig.appUrl}
           class="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--landing-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
-          <span>Open Tallyfox</span>
+          <span>{siteConfig.appLabel}</span>
           <svg
             viewBox="0 0 16 16"
             fill="none"

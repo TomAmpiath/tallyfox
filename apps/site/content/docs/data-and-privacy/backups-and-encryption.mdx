@@ -3,7 +3,14 @@ title: Backups and encryption
 description: Export whole-workspace JSON snapshots, protect backups with AES-256-GCM passphrase encryption, and restore data safely.
 ---
 
-A whole-workspace backup snapshots all 12 IndexedDB tables into one JSON file. It includes every project, column, task, label, task resource, page, local page image asset, whiteboard, and sticky note. Use whole-workspace backups to keep offline copies or move your data to another browser or device.
+A whole-workspace backup snapshots all 16 workspace tables into one JSON file. It includes every project, column, task, label, task resource, page, local page image asset, whiteboard, and sticky note. Use whole-workspace backups to keep offline copies or move your data to another browser or device.
+
+<Callout type="warn" title="Protect API credentials">
+  Backups include API collections, saved requests, credentials, environment
+  values and response history. Use passphrase protection for sensitive data. The
+  separate GitHub sign-in token stays on the device. Restoring a backup leaves
+  that connection unchanged.
+</Callout>
 
 ## Export a whole-workspace backup
 
@@ -32,7 +39,7 @@ Passphrase encryption requires the browser WebCrypto API (`crypto.subtle`), whic
 
 ## How passphrase encryption works
 
-Plain backups use format `tallyfox-backup` version `1` and store all 12 tables verbatim, with binary `pageAssets` encoded as base64 data URLs. Encrypted backups use format `tallyfox-backup` version `2` and encrypt the exact `tables` payload inside an authenticated JSON envelope.
+Plain backups use format `tallyfox-backup` version `1` and store all 16 workspace tables verbatim, with binary `pageAssets` encoded as base64 data URLs. Encrypted backups use format `tallyfox-backup` version `2` and encrypt the exact `tables` payload inside an authenticated JSON envelope.
 
 | Property                          | Value                                                                                                       |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -52,8 +59,8 @@ Modifying any authenticated header field invalidates the GCM tag and fails decry
 
 ## Restore from a backup
 
-<Callout type="warn" title="Restoring replaces all local data">
-  Restoring a whole-workspace backup clears all 12 IndexedDB tables and replaces
+<Callout type="warn" title="Restoring replaces workspace data">
+  Restoring a whole-workspace backup clears all 16 workspace tables and replaces
   them with the backup's contents. After the restore runs, the previous local
   data cannot be recovered unless you exported it first.
 </Callout>
@@ -92,7 +99,7 @@ Modifying any authenticated header field invalidates the GCM tag and fails decry
   <Step>
     ### Apply the restore
 
-    Select **Restore everything**. Tallyfox validates every row and decodes `pageAssets` back into binary blobs before writing. It clears and repopulates all 12 tables in one atomic Dexie transaction. After the write succeeds, Tallyfox clears cached board filters and whiteboard state, then reloads the app. If any write fails, the transaction rolls back and leaves your current database intact.
+    Select **Restore everything**. Tallyfox validates every row and decodes `pageAssets` back into binary blobs before writing. It clears and repopulates all 16 workspace tables in one atomic Dexie transaction. After the write succeeds, Tallyfox clears cached board filters and whiteboard state, then reloads the app. If any write fails, the transaction rolls back and leaves your current database intact.
 
   </Step>
 </Steps>

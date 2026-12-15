@@ -14,9 +14,9 @@ corepack enable
 ## Getting started
 
 ```bash
-git clone https://github.com/ifelx74/tallyfox.git
+git clone https://github.com/TomAmpiath/tallyfox.git
 cd tallyfox
-pnpm install
+pnpm install --frozen-lockfile
 ```
 
 ## Development
@@ -25,7 +25,7 @@ pnpm install
 pnpm dev
 ```
 
-This starts the Vite dev server at [http://localhost:5173](http://localhost:5173).
+Open the [web app](http://localhost:5173) or the [Astro docs site](http://localhost:4321). For packaged desktop builds, see [Installation](README.md#install).
 
 The app is local-first: data lives in the browser's IndexedDB through Dexie. Fresh databases are seeded with a demo workspace so first-time visitors can explore the app. To wipe and reseed it from the browser console (dev server only), run:
 
@@ -39,27 +39,31 @@ Run these from the repository root:
 
 | Command       | Description                                               |
 | ------------- | --------------------------------------------------------- |
-| `pnpm dev`    | Start the Vite dev server.                                |
-| `pnpm build`  | Typecheck with `tsc`, then build the web app with Vite.   |
+| `pnpm dev`    | Start Vite and Astro.                                     |
+| `pnpm build`  | Check and build the web app and documentation site.       |
 | `pnpm lint`   | Run ESLint across the workspace.                          |
 | `pnpm test`   | Run all Vitest suites.                                    |
 | `pnpm format` | Format TypeScript, TSX, and Markdown files with Prettier. |
 
-There is no separate `typecheck` script; `pnpm build` runs TypeScript first. To run only the web app's tests:
+Run the web tests and the Python desktop browser test separately.
 
 ```bash
 pnpm --filter web test
+python scripts/test_browser.py
 ```
 
 ## Project layout
 
-- `apps/web/` — the only app: React 19, Vite, TanStack Router, Tailwind CSS 4, PWA.
+- `apps/web/` — the local-first app with React 19, Vite, TanStack Router, Tailwind CSS 4, PWA.
   - `src/routes/` — TanStack Router file-based routes. `src/routeTree.gen.ts` is generated; never edit it by hand.
   - `src/lib/db/` — the Dexie data layer. All reads and writes go through here.
   - `src/lib/editor/` — TipTap rich text.
   - `src/lib/backup/` — export/import.
   - `src/components/` — feature components and shadcn/ui primitives.
   - `src/store/` — Zustand stores.
+- `apps/site/content/docs/` holds the MDX guides. Add new pages to the relevant `meta.json` and check them with `pnpm --filter site build`.
+- `scripts/` contains desktop launchers and the local HTTP service.
+- `packaging/` contains Debian and Windows installer sources.
 - `packages/` — shared ESLint and TypeScript config.
 - `docs/agents/` — notes for agent workflows (issue tracker and domain docs).
 
@@ -68,7 +72,7 @@ pnpm --filter web test
 - **Stay local-first.** Do not add network calls or server state. Persistence belongs in `apps/web/src/lib/db/`.
 - **Never edit generated files.** `apps/web/src/routeTree.gen.ts` is produced by the TanStack Router plugin.
 - **Keep type safety strict.** The project enables `noUnusedLocals`, `noUnusedParameters`, and `noImplicitReturns`.
-- **Tests run in Node, not a browser.** `fake-indexeddb` replaces IndexedDB via `apps/web/src/lib/db/test-db.ts`. The Vitest config intentionally does not reuse `vite.config.ts`.
+- **Web tests run in Node.** `fake-indexeddb` replaces IndexedDB via `apps/web/src/lib/db/test-db.ts`. The Vitest config intentionally does not reuse `vite.config.ts`.
 - **Mind the PWA precache.** Chunks over 400 kB — the Excalidraw/whiteboard subtree — are excluded from install-time precache and served through CacheFirst runtime caching. Read the comment in `apps/web/vite.config.ts` before changing Workbox options.
 - **Theme with CSS variables.** Dark mode tokens live in `apps/web/src/index.css`.
 
@@ -93,11 +97,15 @@ Do not commit `.env` files; they are gitignored.
 5. Run `pnpm lint`, `pnpm test`, and `pnpm build` before pushing.
 6. Open the pull request against `main` with a clear description of the problem and solution.
 
-Every push to `main` is built and deployed automatically to Cloudflare Pages. Maintainers handle deployment secrets; contributors do not need any.
+## Releases
+
+Publishing a release or prerelease with a tag such as `v1.2.3` or `v1.2.3-rc.1` runs [Desktop installers](.github/workflows/installers.yml). GitHub Actions builds the web app, checks its bundle budget, tests the desktop browser handler and smoke-tests both packages before attaching the DEB, Windows EXE and SHA-256 checksums to the release. It also publishes the installers to GitHub Packages as versioned OCI artifacts and checks the downloaded files against the same checksums. Before tagging, update the app version in `apps/web/package.json` and the versioned download links in the README.
+
+For a test build, choose **Actions > Desktop installers > Run workflow**. Download the `linux` and `windows` artifacts from the run. Manual builds use version `0.0.0` and leave releases unchanged. Pushing to `main` does not publish the app or docs site.
 
 ## Reporting bugs and requesting features
 
-Open an issue at [issues](https://github.com/ifelx74/tallyfox/issues). Include a clear description, reproduction steps, and any relevant screenshots or console output.
+Open an issue at [issues](https://github.com/TomAmpiath/tallyfox/issues). Include a clear description, reproduction steps, and any relevant screenshots or console output.
 
 ## License
 

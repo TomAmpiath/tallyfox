@@ -6,6 +6,11 @@
   Tallyfox
 </h1>
 
+[![Desktop installers](https://github.com/TomAmpiath/tallyfox/actions/workflows/installers.yml/badge.svg)](https://github.com/TomAmpiath/tallyfox/actions/workflows/installers.yml)
+[![Release builds](https://github.com/TomAmpiath/tallyfox/actions/workflows/installers.yml/badge.svg?event=release)](https://github.com/TomAmpiath/tallyfox/actions/workflows/installers.yml?query=event%3Arelease)
+
+**Download v1.0.0** · [Windows x64 installer (.exe)](https://github.com/TomAmpiath/tallyfox/releases/download/v1.0.0/Tallyfox-1.0.0-windows-x64-setup.exe) · [Debian / Ubuntu (.deb)](https://github.com/TomAmpiath/tallyfox/releases/download/v1.0.0/tallyfox_1.0.0_all.deb) · [SHA-256 checksums](https://github.com/TomAmpiath/tallyfox/releases/download/v1.0.0/SHA256SUMS)
+
 Plan a project on a Kanban board, schedule its tasks, and keep sketches and notes alongside the work. Tallyfox runs locally on your computer. You can start without an account.
 
 ![Website relaunch board with tasks grouped by status](docs/screenshots/board.png)
@@ -26,7 +31,9 @@ Plan a project on a Kanban board, schedule its tasks, and keep sketches and note
 Download an installer from the [GitHub releases](https://github.com/TomAmpiath/tallyfox/releases) page. Close Tallyfox before upgrading.
 
 - **Windows x64** requires Edge or Chrome. Run the unsigned `Tallyfox-…-windows-x64-setup.exe` installer. It includes Python and adds Start menu and desktop shortcuts for your account.
-- **Debian or Ubuntu** requires Python 3.10 or newer and Chrome or Chromium. From the download folder, run `sudo apt install ./tallyfox_1.2.3_all.deb` using the actual filename. APT resolves the dependencies. Open **Tallyfox** from the applications menu or run `tallyfox`.
+- **Debian or Ubuntu** requires Python 3.10 or newer and Chrome or Chromium. From the download folder, run `sudo apt install ./tallyfox_1.0.0_all.deb` using the actual filename. APT resolves the dependencies. Open **Tallyfox** from the applications menu or run `tallyfox`.
+
+For automated downloads, the same files are available as [Linux](https://github.com/TomAmpiath/tallyfox/pkgs/container/tallyfox-linux) and [Windows](https://github.com/TomAmpiath/tallyfox/pkgs/container/tallyfox-windows) OCI packages. After signing in to GitHub Container Registry with package read access, run `oras pull ghcr.io/tomampiath/tallyfox-linux:1.0.0` or `oras pull ghcr.io/tomampiath/tallyfox-windows:1.0.0`.
 
 Both packages start the local service automatically and register the `tallyfox-file:` link handler. Your workspace stays in your browser profile.
 
@@ -109,7 +116,7 @@ Tallyfox stores the token unencrypted in the current browser profile and exclude
 
 ## Backups and updates
 
-Tallyfox saves your workspace in the browser's IndexedDB. Clearing site data or deleting the profile can erase your work. Use **Local data** in the sidebar to export a backup. To move between computers or profiles, open **Settings → Data** in the destination workspace and restore the backup.
+Tallyfox saves your workspace in the browser's IndexedDB. Clearing site data or deleting the profile can erase your work. Backups include API request credentials and history. Keep passphrase protection enabled for sensitive workspaces. Use **Local data** in the sidebar to export a backup. To move between computers or profiles, open **Settings → Data** in the destination workspace and restore the backup.
 
 The default desktop profiles live in `%LOCALAPPDATA%\Tallyfox\profile` on Windows and `~/.local/share/tallyfox/chrome-profile` on Linux.
 
@@ -120,6 +127,14 @@ git pull --ff-only
 pnpm install --frozen-lockfile
 pnpm --filter web build
 ```
+
+## Documentation
+
+- [GitHub sign-in and permissions](docs/github-integration.md)
+- [Link local files in Pages](docs/local-file-links.md)
+- [Contributing and release builds](CONTRIBUTING.md#releases)
+
+Run `pnpm --filter site dev` to read the [full guides locally](http://localhost:4321/docs/). Publishing a desktop release leaves hosting the web app and docs site up to you.
 
 ## Development
 

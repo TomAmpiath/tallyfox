@@ -27,7 +27,7 @@ export function baseOptions(): BaseLayoutProps {
         icon: <SquareBookmark />,
       },
       {
-        text: "Open App",
+        text: siteConfig.appLabel,
         url: siteConfig.appUrl,
         external: true,
         icon: <AppWindow />,
