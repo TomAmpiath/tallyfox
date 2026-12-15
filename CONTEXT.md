@@ -113,8 +113,11 @@ here rather than to invent new language.
   supported.
 
 The API sender is an explicit exception to the no-network rule: only the user
-pressing Send calls an external endpoint, directly from the browser. Browser
-CORS, mixed-content and restricted-header rules apply; cookies are omitted.
+pressing Send calls an external endpoint. Hosted installs send directly from the
+browser, subject to CORS and mixed-content rules. The desktop launcher uses the
+existing loopback service to forward requests, avoiding browser CORS restrictions.
+The bridge accepts only the local app origin, caps bodies, omits cookies, and
+strips credentials on cross-host redirects. No remote proxy is used.
 Saved credentials and variables are local plain data and are included in
 workspace backups. Responses are rendered as text, never HTML.
 
