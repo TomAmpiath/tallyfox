@@ -4,6 +4,11 @@
   Tallyfox
 </h1>
 
+<p align="center">
+  <a href="https://github.com/TomAmpiath/tallyfox/releases/latest/download/Tallyfox-windows-x64-setup.exe"><img src="https://img.shields.io/badge/Download-Windows%20x64%20%28.exe%29-1769C2?style=for-the-badge" alt="Download the latest Tallyfox for Windows x64 (.exe)"></a>
+  <a href="https://github.com/TomAmpiath/tallyfox/releases/latest/download/tallyfox_all.deb"><img src="https://img.shields.io/badge/Download-Debian%20%2F%20Ubuntu%20%28.deb%29-A61E4D?style=for-the-badge" alt="Download the latest Tallyfox for Debian or Ubuntu (.deb)"></a>
+</p>
+
 Plan a project on a Kanban board, schedule its tasks, and keep sketches and notes alongside the work. Tallyfox runs locally on your computer. You can start without an account.
 
 ![Website relaunch board with tasks grouped by status](docs/screenshots/board.png)
@@ -24,7 +29,7 @@ Plan a project on a Kanban board, schedule its tasks, and keep sketches and note
 Close Tallyfox before upgrading.
 
 - **Windows x64** requires Edge or Chrome. Run the self-signed `Tallyfox-…-windows-x64-setup.exe` installer. Windows may show an unknown publisher warning. Verify the release checksums before installation. It includes Python and adds Start menu and desktop shortcuts for your account.
-- **Debian or Ubuntu** requires Python 3.10 or newer and Chrome or Chromium. From the download folder, run `sudo apt install ./tallyfox_1.0.2_all.deb` using the actual filename. APT resolves the dependencies. Open **Tallyfox** from the applications menu or run `tallyfox`.
+- **Debian or Ubuntu** requires Python 3.10 or newer and Chrome or Chromium. From the download folder, run `sudo apt install ./tallyfox_all.deb` using the actual filename. APT resolves the dependencies. Open **Tallyfox** from the applications menu or run `tallyfox`.
 
 For automated downloads, the same files are available as Linux and Windows OCI packages. After signing in to GitHub Container Registry with package read access, run `oras pull ghcr.io/tomampiath/tallyfox-linux:1.0.2` or `oras pull ghcr.io/tomampiath/tallyfox-windows:1.0.2`.
 

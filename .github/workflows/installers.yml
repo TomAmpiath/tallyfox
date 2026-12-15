@@ -108,6 +108,19 @@ jobs:
           fi
           sha256sum *.deb *.exe > SHA256SUMS
           gh release upload "$TAG" *.deb *.exe SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Publish stable filenames for the README download buttons
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=${TAG#v}
+          mkdir downloads
+          cd downloads
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "tallyfox_${version/-/~}_all.deb" -p "Tallyfox-$version-windows-x64-setup.exe" -p SHA256SUMS
+          sha256sum *.deb *.exe | diff - SHA256SUMS
+          cp "tallyfox_${version/-/~}_all.deb" tallyfox_all.deb
+          cp "Tallyfox-$version-windows-x64-setup.exe" Tallyfox-windows-x64-setup.exe
+          gh release upload "$TAG" tallyfox_all.deb Tallyfox-windows-x64-setup.exe -R "$GITHUB_REPOSITORY" --clobber
 
   packages:
     needs: publish
@@ -124,7 +137,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           [[ "$TAG" =~ ^v?[0-9]+([.][0-9]+)*(-[a-zA-Z0-9.]+)?$ ]]
-          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D out -p '*.deb' -p '*.exe' -p SHA256SUMS
+          version=${TAG#v}
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D out -p "tallyfox_${version/-/~}_all.deb" -p "Tallyfox-$version-windows-x64-setup.exe" -p SHA256SUMS
           cd out
           sha256sum *.deb *.exe | diff - SHA256SUMS
           echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
