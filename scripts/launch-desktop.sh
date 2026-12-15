@@ -8,7 +8,46 @@ if [[ ! -x "$nanoboard_wmctrl" ]]; then
     nanoboard_wmctrl="$(command -v wmctrl || true)"
 fi
 
-systemctl --user start nanoboard-window-rules.service || true
+# Prepare initial restored bounds before launch. Chrome size/position flags
+# override the native maximized state, so use its profile placement instead.
+nanoboard_window_bounds=()
+if [[ -n "${DISPLAY:-}" ]] && command -v xrandr >/dev/null; then
+    nanoboard_geometry=""
+    while read -r index flags geometry rest; do
+        if [[ "$geometry" =~ ^[0-9]+/[0-9]+x[0-9]+/[0-9]+[+-] ]]; then
+            if [[ -z "$nanoboard_geometry" || "$flags" == *\** ]]; then
+                nanoboard_geometry="$geometry"
+            fi
+            [[ "$flags" == *\** ]] && break
+        fi
+    done < <(xrandr --listactivemonitors 2>/dev/null || true)
+    if [[ "$nanoboard_geometry" =~ ^([0-9]+)/[0-9]+x([0-9]+)/[0-9]+([+-][0-9]+)([+-][0-9]+)$ ]]; then
+        width="${BASH_REMATCH[1]}" height="${BASH_REMATCH[2]}"
+        left="${BASH_REMATCH[3]}" top="${BASH_REMATCH[4]}"
+        right=$((left + width)) bottom=$((top + height))
+        # Intersect the primary monitor with the desktop's usable work area.
+        if [[ -x "$nanoboard_wmctrl" ]]; then
+            while read -r desktop selected dg dimensions vp viewport wa origin size rest; do
+                if [[ "$selected" == "*" && "$origin" =~ ^([0-9]+),([0-9]+)$ ]]; then
+                    work_left="${BASH_REMATCH[1]}" work_top="${BASH_REMATCH[2]}"
+                    if [[ "$size" =~ ^([0-9]+)x([0-9]+)$ ]]; then
+                        work_right=$((work_left + BASH_REMATCH[1]))
+                        work_bottom=$((work_top + BASH_REMATCH[2]))
+                        ((work_left > left)) && left=$work_left
+                        ((work_top > top)) && top=$work_top
+                        ((work_right < right)) && right=$work_right
+                        ((work_bottom < bottom)) && bottom=$work_bottom
+                    fi
+                    break
+                fi
+            done < <("$nanoboard_wmctrl" -d 2>/dev/null || true)
+        fi
+        if ((right > left && bottom > top)); then
+            nanoboard_window_bounds=("$((left))" "$((top))"
+                "$((right - left))" "$((bottom - top))")
+        fi
+    fi
+fi
 
 launch_browser() {
     "$nanoboard_browser" \
@@ -39,25 +78,43 @@ find_window() {
     done < <("$nanoboard_wmctrl" -lx 2>/dev/null || true)
 }
 
+profile_running() {
+    local owner pid arg
+    owner="$(readlink "$nanoboard_data/chrome-profile/SingletonLock" 2>/dev/null || true)"
+    pid="${owner##*-}"
+    [[ "$pid" =~ ^[0-9]+$ && -r "/proc/$pid/cmdline" ]] || return 1
+    # Ignore stale locks and unrelated processes that have reused the PID.
+    while IFS= read -r -d '' arg; do
+        if [[ "$arg" == "--user-data-dir=$nanoboard_data/chrome-profile" ]]; then
+            return 0
+        fi
+    done < "/proc/$pid/cmdline"
+    return 1
+}
+
 nanoboard_pid=""
 nanoboard_previous=""
-# Chrome can accept a launch request while its last window is shutting down,
-# then exit without opening one. Retry until a stable window actually exists.
+# Wait for the old profile process to finish closing before launching Chrome.
+# Forwarding to it can lose the request or ignore the initial window options.
+# Retry until a stable window actually exists.
 for ((attempt = 0; attempt < 100; attempt++)); do
     nanoboard_window="$(find_window)"
     if [[ -n "$nanoboard_window" && "$nanoboard_window" == "$nanoboard_previous" ]]; then
-        if "$nanoboard_wmctrl" -i -r "$nanoboard_window" \
-                -b add,maximized_vert,maximized_horz &&
-            "$nanoboard_wmctrl" -i -a "$nanoboard_window"; then
+        if "$nanoboard_wmctrl" -i -a "$nanoboard_window"; then
             sleep 0.2
             if [[ "$(find_window)" == "$nanoboard_window" ]]; then
                 exit 0
             fi
         fi
     elif [[ -z "$nanoboard_window" ]] &&
-        { [[ -z "$nanoboard_pid" ]] || ! kill -0 "$nanoboard_pid" 2>/dev/null; }; then
+        { [[ -z "$nanoboard_pid" ]] || ! kill -0 "$nanoboard_pid" 2>/dev/null; } &&
+        ! profile_running; then
         if [[ -n "$nanoboard_pid" ]]; then
             wait "$nanoboard_pid" || true
+        fi
+        if ((${#nanoboard_window_bounds[@]})); then
+            python3 "$(dirname -- "${BASH_SOURCE[0]}")/prepare-desktop-window.py" \
+                "$nanoboard_data/chrome-profile" "${nanoboard_window_bounds[@]}"
         fi
         launch_browser 9>&- >>"$nanoboard_data/launch.log" 2>&1 &
         nanoboard_pid=$!
