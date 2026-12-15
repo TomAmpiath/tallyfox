@@ -41,9 +41,13 @@ manual paths, but the native chooser requires this local desktop service.
 
 ## Desktop window
 
-The personal launcher calls `scripts/launch-desktop.sh`. On X11, this uses
-`wmctrl` to maximize Nanoboard windows after Chrome restores their saved
-bounds, including launches handed to an existing Chrome process. It leaves
-other applications alone. Install `wmctrl` or place its executable at
-`~/.local/share/nanoboard/bin/wmctrl`. The launcher preserves the dedicated
-Chrome profile and local address.
+The personal launcher calls `scripts/launch-desktop.sh`. It prepares Chrome's
+saved app-window bounds while the dedicated profile is closed, then replaces
+itself with Chrome. There is no polling loop or background launcher process.
+Chrome background mode is disabled so closing the last window closes the app.
+An active profile's preference file is never modified.
+
+On X11, `wmctrl` activates and maximizes an already-open Nanoboard window
+instead of opening a duplicate. Install `wmctrl` or place its executable at
+`~/.local/share/nanoboard/bin/wmctrl`. The dedicated Chrome profile and local
+address are preserved.
