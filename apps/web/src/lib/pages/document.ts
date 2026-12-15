@@ -20,6 +20,9 @@ function collectInlineText(nodes: readonly JSONContent[]): string {
   for (const child of nodes) {
     if (child.type === "text") {
       out += child.text ?? "";
+    } else if (child.type === "localFile") {
+      const name = child.attrs?.name ?? child.attrs?.path;
+      if (typeof name === "string") out += name;
     } else if (child.type === "hardBreak") {
       out += "\n";
     } else if (Array.isArray(child.content)) {

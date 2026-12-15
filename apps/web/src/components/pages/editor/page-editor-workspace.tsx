@@ -1,3 +1,8 @@
+import {
+  PageLocalFileExtension,
+  createLocalFileSlashCommand,
+  insertLocalFile,
+} from "./page-local-file-feature";
 import type { JSONContent } from "@tiptap/core";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { PanelRight } from "lucide-react";
@@ -236,6 +241,7 @@ export default function PageEditorWorkspace({
           ...createPageCodeTableExtensions(),
           ...createEmojiCalloutExtensions(),
           imageFeature.extension,
+          PageLocalFileExtension,
         ],
         extraUniqueIdTypes: [
           ...PAGE_CODE_TABLE_UNIQUE_ID_TYPES,
@@ -246,6 +252,7 @@ export default function PageEditorWorkspace({
           createPageTableSlashCommandEntry(),
           ...createEmojiCalloutSlashCommands(),
           imageFeature.slashCommand,
+          createLocalFileSlashCommand(),
         ],
       }),
       content: initialContent.contentJson,
@@ -478,6 +485,7 @@ export default function PageEditorWorkspace({
             isStickyToolbarEnabled={isStickyToolbarEnabled}
             onInsertTable={insertPageTable}
             onInsertImage={imageFeature.insertImage}
+            onInsertLocalFile={insertLocalFile}
             rightSlot={toolbarRightSlot}
           />
 
