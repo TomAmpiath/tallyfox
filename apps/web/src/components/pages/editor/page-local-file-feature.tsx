@@ -4,9 +4,10 @@ import {
   ReactNodeViewRenderer,
   type NodeViewProps,
 } from "@tiptap/react";
-import { FileSymlink, Pencil, X } from "lucide-react";
-import { useState } from "react";
+import { FileSymlink, FolderOpen, Loader2, Pencil, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import {
+  browseLocalFile,
   localFileName,
   localFileOpenUrl,
   normalizeLocalFilePath,
@@ -32,6 +33,50 @@ function LocalFileNodeView({
     typeof node.attrs.name === "string" ? node.attrs.name : "",
   );
   const [error, setError] = useState("");
+  const [picking, setPicking] = useState(false);
+  const pickerRef = useRef<AbortController | null>(null);
+  useEffect(
+    () => () => {
+      pickerRef.current?.abort();
+    },
+    [],
+  );
+  const browse = async () => {
+    if (pickerRef.current || !editor.isEditable) return;
+    const controller = new AbortController();
+    pickerRef.current = controller;
+    setPicking(true);
+    setError("");
+    try {
+      const selectedPath = await browseLocalFile(controller.signal);
+      if (
+        !selectedPath ||
+        controller.signal.aborted ||
+        editor.isDestroyed ||
+        !editor.isEditable
+      )
+        return;
+      updateAttributes({
+        path: selectedPath,
+        name:
+          label.trim() && label.trim() !== localFileName(path ?? "")
+            ? label.trim()
+            : localFileName(selectedPath),
+      });
+      setDraft(selectedPath);
+      setEditing(false);
+    } catch (failure) {
+      if (!controller.signal.aborted)
+        setError(
+          failure instanceof Error
+            ? failure.message
+            : "Couldn’t open the file browser.",
+        );
+    } finally {
+      pickerRef.current = null;
+      if (!controller.signal.aborted) setPicking(false);
+    }
+  };
   const name =
     typeof node.attrs.name === "string" && node.attrs.name.trim()
       ? node.attrs.name
@@ -61,9 +106,14 @@ function LocalFileNodeView({
           className="page-local-file-form"
           onKeyDown={(event) => {
             event.stopPropagation();
-            if (event.key === "Enter") {
+            if (picking) return;
+            if (
+              event.key === "Enter" &&
+              (event.target as HTMLElement).tagName === "INPUT"
+            ) {
               event.preventDefault();
-              save();
+              if (!draft && !path) void browse();
+              else save();
             }
             if (event.key === "Escape") {
               if (path) setEditing(false);
@@ -71,35 +121,64 @@ function LocalFileNodeView({
             }
           }}
         >
-          <strong>Link a local file</strong>
-          <input
-            aria-label="Local file path"
-            placeholder="/home/tom/Documents/report.pdf"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
+          <strong>{path ? "Edit file link" : "Link a local file"}</strong>
+          <button
+            type="button"
+            className="page-local-file-browse"
+            disabled={picking}
+            onClick={() => {
+              void browse();
+            }}
             autoFocus
-          />
+          >
+            {picking ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <FolderOpen className="size-4" aria-hidden="true" />
+            )}
+            {picking
+              ? "Choosing a file…"
+              : path
+                ? "Choose another file"
+                : "Browse files"}
+          </button>
+          <span className="text-xs text-muted-foreground">
+            Choose a file on your computer to link here.
+          </span>
           <input
             aria-label="File link label"
             placeholder="Label (optional)"
             value={label}
+            disabled={picking}
             onChange={(event) => setLabel(event.target.value)}
           />
-          <span className="text-xs text-muted-foreground">
-            Paste the file’s full path or file:// URL. The file stays where it
-            is.
-          </span>
+          <details className="page-local-file-manual">
+            <summary>Enter a path manually</summary>
+            <input
+              aria-label="Local file path"
+              placeholder="/home/tom/Documents/report.pdf"
+              value={draft}
+              disabled={picking}
+              onChange={(event) => setDraft(event.target.value)}
+            />
+            <button type="button" disabled={picking} onClick={save}>
+              Save path
+            </button>
+          </details>
           {error && (
             <span role="alert" className="text-xs text-destructive">
               {error}
             </span>
           )}
           <span className="flex gap-3">
-            <button type="button" onClick={save}>
-              Save link
-            </button>
+            {path && (
+              <button type="button" disabled={picking} onClick={save}>
+                Save label
+              </button>
+            )}
             <button
               type="button"
+              disabled={picking}
               onClick={() => {
                 if (path) setEditing(false);
                 else deleteNode();
