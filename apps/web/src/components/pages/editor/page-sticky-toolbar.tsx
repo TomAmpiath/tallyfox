@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Code,
   Image as ImageIcon,
+  FileSymlink,
   Italic,
   List,
   ListOrdered,
@@ -57,6 +58,7 @@ export interface PageStickyToolbarProps {
   isStickyToolbarEnabled: boolean;
   onInsertTable: (editor: Editor) => void;
   onInsertImage: (editor: Editor) => void;
+  onInsertLocalFile: (editor: Editor) => void;
   /**
    * Right-side slot for the right navigation pane toggle. Renders inline at
    * the right end of the sticky toolbar when visible, and floats at top-right
@@ -131,10 +133,12 @@ function PageStickyToolbarInner({
   editor,
   onInsertTable,
   onInsertImage,
+  onInsertLocalFile,
 }: {
   editor: Editor;
   onInsertTable: (editor: Editor) => void;
   onInsertImage: (editor: Editor) => void;
+  onInsertLocalFile: (editor: Editor) => void;
 }) {
   const { t } = useTranslation("pages");
   const mod = isApplePlatform() ? "⌘" : "Ctrl+";
@@ -383,6 +387,12 @@ function PageStickyToolbarInner({
           >
             <ImageIcon className={iconClass} aria-hidden="true" />
           </ToolbarIconButton>
+          <ToolbarIconButton
+            label="Link local file"
+            onClick={() => onInsertLocalFile(editor)}
+          >
+            <FileSymlink className={iconClass} aria-hidden="true" />
+          </ToolbarIconButton>
         </div>
       </div>
     </TooltipProvider>
@@ -400,6 +410,7 @@ export function PageStickyToolbar({
   isStickyToolbarEnabled,
   onInsertTable,
   onInsertImage,
+  onInsertLocalFile,
   rightSlot,
 }: PageStickyToolbarProps) {
   const shouldHideToolbar = !isStickyToolbarEnabled || !isEditable;
@@ -428,6 +439,7 @@ export function PageStickyToolbar({
                 editor={editor}
                 onInsertTable={onInsertTable}
                 onInsertImage={onInsertImage}
+                onInsertLocalFile={onInsertLocalFile}
               />
             )}
           </div>

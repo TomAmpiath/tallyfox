@@ -537,3 +537,57 @@
     outline: none;
   }
 }
+
+/* Local links retain only paths; removing a chip never removes the file. */
+.page-local-file {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  margin: 0.1rem 0.2rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--muted);
+  font-size: 0.875rem;
+}
+.page-local-file.is-selected {
+  outline: 2px solid var(--ring);
+}
+.page-local-file button {
+  cursor: pointer;
+  color: var(--muted-foreground);
+}
+.page-local-file button:hover {
+  color: var(--foreground);
+}
+.page-local-file button:focus-visible {
+  outline: 2px solid var(--ring);
+}
+.page-local-file-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.page-local-file-open span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.page-local-file-form {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(28rem, 80vw);
+  padding: 0.5rem;
+}
+.page-local-file-form input {
+  width: 100%;
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  background: var(--background);
+  color: var(--foreground);
+}
