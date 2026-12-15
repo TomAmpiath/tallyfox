@@ -87,7 +87,7 @@ function LocalFileNodeView({
     const next = normalizeLocalFilePath(draft);
     if (!next) {
       setError(
-        "Enter an absolute path, such as /home/tom/Documents/report.pdf",
+        "Enter an absolute path, such as C:/Documents/report.pdf or /home/tom/report.pdf",
       );
       return;
     }
@@ -156,7 +156,7 @@ function LocalFileNodeView({
             <summary>Enter a path manually</summary>
             <input
               aria-label="Local file path"
-              placeholder="/home/tom/Documents/report.pdf"
+              placeholder="C:/Documents/report.pdf or /home/tom/report.pdf"
               value={draft}
               disabled={picking}
               onChange={(event) => setDraft(event.target.value)}

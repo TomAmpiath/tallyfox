@@ -16,8 +16,14 @@ PICKER_LOCK = threading.Lock()
 
 
 def pick_file() -> str | None:
+    windows = sys.platform == "win32"
+    executable = Path(sys.executable)
+    if windows:
+        executable = executable.with_name("python.exe")
     result = subprocess.run(
-        [sys.executable, str(Path(__file__).with_name("file-picker.py"))],
+        [executable, Path(__file__).with_name("file-picker.py")],
+        creationflags=subprocess.CREATE_NO_WINDOW if windows else 0,
+        encoding="utf-8" if windows else None,
         capture_output=True, text=True, timeout=300, check=False,
     )
     if result.returncode == 1:

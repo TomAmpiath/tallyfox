@@ -3,6 +3,19 @@
 from pathlib import Path
 import sys
 
+if sys.platform == "win32":
+    from tkinter import Tk, filedialog
+
+    root = Tk()
+    root.withdraw()
+    root.attributes("-topmost", True)
+    selected = filedialog.askopenfilename(parent=root, title="Link a file in Tallyfox")
+    root.destroy()
+    if selected:
+        sys.stdout.reconfigure(encoding="utf-8")
+        print(selected)
+    sys.exit(0 if selected else 1)
+
 import gi
 
 gi.require_version("Gtk", "3.0")

@@ -11,13 +11,15 @@ export function normalizeLocalFilePath(value: string): string | null {
         url.hash
       )
         return null;
-      path = decodeURIComponent(url.pathname);
+      path = decodeURIComponent(url.pathname).replace(/^\/(?=[a-z]:\/)/i, "");
     } catch {
       return null;
     }
   }
+  if (/^[a-z]:[\\/]/i.test(path)) path = path.replaceAll("\\", "/");
   if (
-    !path.startsWith("/") ||
+    (!path.startsWith("/") && !/^[a-z]:\//i.test(path)) ||
+    path.startsWith("//") ||
     Array.from(path).some(
       (char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127,
     )
@@ -39,9 +41,10 @@ export function localFileOpenUrl(path: string): string | null {
 
 export function localFileUri(path: string): string | null {
   const normalized = normalizeLocalFilePath(path);
-  return normalized
-    ? `file://${normalized.split("/").map(encodeURIComponent).join("/")}`
-    : null;
+  if (!normalized) return null;
+  const parts = normalized.split("/");
+  const drive = parts.shift();
+  return `file:///${drive ? drive + "/" : ""}${parts.map(encodeURIComponent).join("/")}`;
 }
 
 /** Ask the local desktop service to show its native file chooser. */
