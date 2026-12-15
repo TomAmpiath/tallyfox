@@ -1,3 +1,4 @@
+import { GitHubLink } from "@/components/github/github-link";
 import { useEffect, useRef, useState } from "react";
 import { ExternalLink, LoaderCircle } from "lucide-react";
 import Github from "@/icons/brand/github";
@@ -102,14 +103,12 @@ export function GitHubConnect() {
                 />
                 <p className="text-xs text-muted-foreground">
                   One-time app setup: register Nanoboard in{" "}
-                  <a
+                  <GitHubLink
                     className="underline"
                     href="https://github.com/settings/developers"
-                    target="_blank"
-                    rel="noreferrer"
                   >
                     GitHub developer settings
-                  </a>
+                  </GitHubLink>
                   , enable Device Flow, and enter its public client ID. Do not
                   enter a client secret.
                 </p>
@@ -126,15 +125,13 @@ export function GitHubConnect() {
                 <p className="select-all font-mono text-2xl font-semibold tracking-widest">
                   {device.user_code}
                 </p>
-                <a
+                <GitHubLink
                   className="inline-flex items-center gap-2 text-sm font-medium underline"
                   href={device.verification_uri}
-                  target="_blank"
-                  rel="noreferrer"
                 >
                   Continue on GitHub{" "}
                   <ExternalLink className="size-3.5" aria-hidden="true" />
-                </a>
+                </GitHubLink>
                 <p className="text-xs text-muted-foreground">
                   Waiting for authorization. This code expires in{" "}
                   {Math.ceil(device.expires_in / 60)} minutes.
@@ -180,14 +177,12 @@ export function GitHubConnect() {
           >
             <p className="text-xs text-muted-foreground">
               Use a{" "}
-              <a
+              <GitHubLink
                 href="https://github.com/settings/tokens"
                 className="underline"
-                target="_blank"
-                rel="noreferrer"
               >
                 classic token
-              </a>{" "}
+              </GitHubLink>{" "}
               with repo and read:org scopes for private repositories and
               organization access. Organization approval or SSO authorization
               may also be required.

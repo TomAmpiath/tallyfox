@@ -59,6 +59,9 @@ class Handler(SimpleHTTPRequestHandler):
         self.serve_spa(head=True)
 
     def do_POST(self):
+        if self.path == "/api/browser/open":
+            self.open_browser()
+            return
         if self.path == "/api/http/send":
             self.send_api_request()
             return
@@ -89,6 +92,38 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json(503, {"error": "Could not open the file browser. Try again or enter a path."})
         finally:
             PICKER_LOCK.release()
+
+    def open_browser(self):
+        address = f"127.0.0.1:{self.server.server_port}"
+        if (self.headers.get("Host") != address
+                or self.headers.get("Origin") != f"http://{address}"
+                or self.headers.get("Content-Type") != "application/json"):
+            self.send_error(403)
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= 4096 or self.headers.get("Transfer-Encoding"):
+                raise ValueError("Invalid request size.")
+            payload = json.loads(self.rfile.read(length))
+            url = payload["url"]
+            if not isinstance(url, str) or any(ord(c) < 32 or ord(c) == 127 for c in url):
+                raise ValueError("Invalid URL.")
+            target = urlsplit(url)
+            if (target.scheme != "https" or target.hostname != "github.com"
+                    or target.username or target.password or target.port not in (None, 443)):
+                raise ValueError("Only GitHub HTTPS links may be opened.")
+        except (ValueError, KeyError, TypeError, AttributeError):
+            self.send_json(400, {"error": "Use a GitHub HTTPS URL."})
+            return
+        try:
+            # No app --user-data-dir: let the OS use the user's normal browser.
+            subprocess.run(
+                ["xdg-open", url], check=True, timeout=15,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            self.send_json(200, {"opened": True})
+        except (OSError, subprocess.SubprocessError):
+            self.send_json(503, {"error": "Could not open the default browser."})
 
     def send_api_request(self):
         # Only the loopback app may use this bridge, never another website.
