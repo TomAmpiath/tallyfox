@@ -43,3 +43,29 @@ export function localFileUri(path: string): string | null {
     ? `file://${normalized.split("/").map(encodeURIComponent).join("/")}`
     : null;
 }
+
+/** Ask the local desktop service to show its native file chooser. */
+export async function browseLocalFile(
+  signal: AbortSignal,
+): Promise<string | null> {
+  const response = await fetch("/api/local-files/pick", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{}",
+    signal,
+  });
+  if (!response.ok)
+    throw new Error(
+      "Couldn’t open the file browser. Try again or enter a path.",
+    );
+  const result: unknown = await response.json();
+  if (typeof result !== "object" || result === null || !("path" in result))
+    throw new Error("Couldn’t read the selected file.");
+  if (result.path === null) return null;
+  const path =
+    typeof result.path === "string"
+      ? normalizeLocalFilePath(result.path)
+      : null;
+  if (!path) throw new Error("Select an existing local file.");
+  return path;
+}
