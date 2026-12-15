@@ -33,7 +33,7 @@ Download an installer from the [GitHub releases](https://github.com/TomAmpiath/t
 - **Windows x64** requires Edge or Chrome. Run the unsigned `Tallyfox-…-windows-x64-setup.exe` installer. It includes Python and adds Start menu and desktop shortcuts for your account.
 - **Debian or Ubuntu** requires Python 3.10 or newer and Chrome or Chromium. From the download folder, run `sudo apt install ./tallyfox_1.0.0_all.deb` using the actual filename. APT resolves the dependencies. Open **Tallyfox** from the applications menu or run `tallyfox`.
 
-For automated downloads, the same files are available as [Linux](https://github.com/TomAmpiath/tallyfox/pkgs/container/tallyfox-linux) and [Windows](https://github.com/TomAmpiath/tallyfox/pkgs/container/tallyfox-windows) OCI packages. After signing in to GitHub Container Registry with package read access, run `oras pull ghcr.io/tomampiath/tallyfox-linux:1.0.0` or `oras pull ghcr.io/tomampiath/tallyfox-windows:1.0.0`.
+For automated downloads, the same files are available as [Linux](https://github.com/users/TomAmpiath/packages/container/package/tallyfox-linux) and [Windows](https://github.com/users/TomAmpiath/packages/container/package/tallyfox-windows) OCI packages. After signing in to GitHub Container Registry with package read access, run `oras pull ghcr.io/tomampiath/tallyfox-linux:1.0.0` or `oras pull ghcr.io/tomampiath/tallyfox-windows:1.0.0`.
 
 Both packages start the local service automatically and register the `tallyfox-file:` link handler. Your workspace stays in your browser profile.
 

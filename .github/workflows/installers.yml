@@ -143,17 +143,26 @@ jobs:
               --annotation "org.opencontainers.image.description=Tallyfox $platform installer. Download the file from GitHub Releases or use oras pull." \
               "$file:$media"
             oras pull "$ref" -o verified
+            oras manifest fetch "$ref" | jq -e --arg source "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              '.annotations["org.opencontainers.image.source"] == $source'
           done
           cd verified
           sha256sum -c ../SHA256SUMS
 
-      - name: Verify both packages are linked to this repository
+      - name: Check package visibility and any repository links reported by GitHub
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          visibility=$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)
           for platform in linux windows; do
             package="${GITHUB_REPOSITORY#*/}-$platform"
             gh api "users/$GITHUB_REPOSITORY_OWNER/packages/container/$package" > "$platform.json"
             jq '{name,visibility,html_url,repository:.repository.full_name}' "$platform.json"
+            # Private GHCR packages may omit the optional repository field.
+            jq -e --arg repo "$GITHUB_REPOSITORY" --arg visibility "$visibility" \
+              '(.repository == null or .repository.full_name == $repo) and
+               ($visibility == "public" or .visibility == "private")' "$platform.json"
+            if ! jq -e '.repository.full_name' "$platform.json" >/dev/null; then
+              echo "::notice::GitHub omitted repository metadata for $package. Check the Packages sidebar in the repository UI."
+            fi
           done
-          jq -e -s --arg repo "$GITHUB_REPOSITORY" 'all(.[]; .repository.full_name == $repo)' linux.json windows.json
