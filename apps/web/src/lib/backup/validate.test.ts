@@ -37,6 +37,15 @@ function buildValidBackupTables(): BackupTables {
   };
 }
 
+it.each([
+  ["dueDate", "invalid"],
+  ["startDate", "2026-02-29"],
+])("rejects corrupt %s before restore", async (field, value) => {
+  const document = await seededDocument();
+  Object.assign(document.tables.tasks[0]!, { [field]: value });
+  expect(() => parseBackupDocument(JSON.stringify(document))).toThrow(field);
+});
+
 async function seededDocument() {
   const db = createTestDb();
   await seedTestDb(db, buildTestContents());

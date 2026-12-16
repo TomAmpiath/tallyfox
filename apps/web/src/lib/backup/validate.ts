@@ -1,3 +1,4 @@
+import { isRealDay } from "../calendar-day";
 import {
   isApiPairs,
   isApiAuth,
@@ -11,6 +12,7 @@ import { BACKUP_MAX_RESTORABLE_VERSION } from "./types";
 
 type Check = (value: unknown, record?: Record<string, unknown>) => boolean;
 
+const isDay: Check = (value) => typeof value === "string" && isRealDay(value);
 const isString: Check = (value) => typeof value === "string";
 const isNumber: Check = (value) =>
   typeof value === "number" && Number.isFinite(value);
@@ -148,8 +150,8 @@ const TABLE_FIELD_SPECS: Record<BackupTableName, FieldSpec[]> = {
     spec("position", isNumber),
     spec("number", isNumber),
     spec("priority", isStringArray(TASK_PRIORITIES)),
-    spec("startDate", isString, true),
-    spec("dueDate", isString, true),
+    spec("startDate", isDay, true),
+    spec("dueDate", isDay, true),
     // Archive stamp (epoch ms): absent on pre-feature backups and active
     // tasks alike, a finite number when present. Wrong type = corruption.
     spec("archivedAt", isNumber, true),

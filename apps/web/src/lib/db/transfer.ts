@@ -76,7 +76,7 @@ async function importPlannedTask(
   database: TallyfoxDB,
   projectId: string,
   task: PlannedImportTask,
-): Promise<void> {
+): Promise<string> {
   const title = assertValidTitle(task.title);
   if (!TASK_PRIORITIES.includes(task.priority)) {
     throw new Error(`Invalid priority "${task.priority}".`);
@@ -84,7 +84,7 @@ async function importPlannedTask(
   assertValidDateRange(task.startDate, task.dueDate);
   const description = await toStoredDescription(task.description);
 
-  await database.transaction(
+  return database.transaction(
     "rw",
     database.tasks,
     database.projects,
@@ -175,6 +175,7 @@ async function importPlannedTask(
       for (const labelId of new Set(labelIds)) {
         await database.taskLabels.put({ taskId: id, labelId });
       }
+      return id;
     },
   );
 }
@@ -184,10 +185,11 @@ export async function importProjectTasks(
   projectId: string,
   tasks: PlannedImportTask[],
 ): Promise<ImportTaskOutcome[]> {
+  const ids = new Map<number, string>();
   const outcomes: ImportTaskOutcome[] = [];
   for (const task of tasks) {
     try {
-      await importPlannedTask(database, projectId, task);
+      ids.set(task.index, await importPlannedTask(database, projectId, task));
       outcomes.push({
         index: task.index,
         title: task.title,
@@ -203,6 +205,37 @@ export async function importProjectTasks(
         error: error instanceof Error ? error.message : "Import failed.",
       });
     }
+  }
+  // Resolve forward references after the per-row writes to preserve board order.
+  const links = tasks.filter(
+    (task) => task.parentIndex !== undefined && ids.has(task.index),
+  );
+  if (links.length) {
+    const byIndex = new Map(
+      outcomes.map((outcome) => [outcome.index, outcome]),
+    );
+    await database.transaction("rw", database.tasks, async () => {
+      for (const task of links) {
+        const id = ids.get(task.index)!;
+        const parentId = ids.get(task.parentIndex!);
+        const parent = parentId
+          ? await database.tasks.get(parentId)
+          : undefined;
+        if (
+          !parent ||
+          parent.projectId !== projectId ||
+          parent.parentId !== undefined
+        ) {
+          const outcome = byIndex.get(task.index)!;
+          outcome.warnings = [
+            ...outcome.warnings,
+            "Parent unavailable; imported as standalone.",
+          ];
+          continue;
+        }
+        await database.tasks.update(id, { parentId });
+      }
+    });
   }
   return outcomes;
 }

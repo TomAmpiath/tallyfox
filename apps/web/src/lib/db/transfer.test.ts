@@ -28,6 +28,53 @@ describe("importProjectTasks archivedAt", () => {
     await db.close();
   });
 
+  it("reconnects an earlier child to its newly imported archived parent", async () => {
+    const source = await readProjectTransferSource(db, "project-1");
+    const doc = await buildTaskTransferDocument({
+      ...source,
+      tasks: [
+        makeTask({
+          id: "parent",
+          title: "New parent",
+          position: 1,
+          archivedAt: ARCHIVED_MS,
+        }),
+        makeTask({
+          id: "child",
+          title: "New child",
+          parentId: "parent",
+          position: 0,
+        }),
+      ],
+    });
+    expect(doc.tasks[0]?.parentIndex).toBe(1);
+    const plan = planTaskImport(doc.tasks, source.columns, []);
+    await importProjectTasks(db, "project-1", plan.tasks);
+    const rows = await db.tasks.toArray();
+    const parent = rows.find((task) => task.title === "New parent")!;
+    expect(parent.archivedAt).toBe(ARCHIVED_MS);
+    expect(rows.find((task) => task.title === "New child")?.parentId).toBe(
+      parent.id,
+    );
+  });
+
+  it("drops cyclic links with warnings", async () => {
+    const columns = await getProjectColumns(db, "project-1");
+    const plan = planTaskImport(
+      [
+        { title: "First", parentIndex: 1 },
+        { title: "Second", parentIndex: 0 },
+      ],
+      columns,
+      [],
+    );
+    expect(plan.tasks.map((task) => task.parentIndex)).toEqual([
+      undefined,
+      undefined,
+    ]);
+    expect(plan.warnings).toBe(2);
+  });
+
   it("writes an archivedAt-carrying task as archived, bypassing the final-column rule", async () => {
     const columns = await getProjectColumns(db, "project-1");
     // in-progress (column-2) is not final: archiveTask would refuse this,

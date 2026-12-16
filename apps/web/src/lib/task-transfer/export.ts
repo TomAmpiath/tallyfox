@@ -30,6 +30,7 @@ export async function buildTaskTransferDocument(input: {
     return left - right || a.position - b.position || a.number - b.number;
   });
 
+  const indexes = new Map(ordered.map((task, index) => [task.id, index]));
   return {
     project: {
       name: input.project.name,
@@ -39,6 +40,9 @@ export async function buildTaskTransferDocument(input: {
     },
     tasks: await Promise.all(
       ordered.map(async (task) => ({
+        ...(task.parentId !== undefined
+          ? { parentIndex: indexes.get(task.parentId) }
+          : {}),
         title: task.title,
         description: await markdownToHtml(task.description),
         status: task.status,

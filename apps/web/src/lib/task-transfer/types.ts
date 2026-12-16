@@ -11,6 +11,8 @@ export interface TaskTransferLabel {
 }
 
 export interface TaskTransferTask {
+  /** Zero-based parent row in the original transfer file. */
+  parentIndex?: number;
   title: string;
   description: string;
   status: string;
@@ -58,6 +60,8 @@ export interface PlannedImportLabel {
 }
 
 export interface PlannedImportTask {
+  /** Zero-based parent row in the original transfer file. */
+  parentIndex?: number;
   index: number;
   title: string;
   description: string;

@@ -1,3 +1,4 @@
+import { isRealDay } from "../calendar-day";
 import {
   TASK_PRIORITIES,
   type DueDateString,
@@ -17,7 +18,6 @@ import type {
 const TITLE_MAX = 256;
 const LABEL_NAME_MAX = 60;
 const UNTITLED_TASK = "Untitled task";
-const DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const ISO_DAY_PATTERN = /^\d{4}-\d{2}-\d{2}(?:$|[Tt ])/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -121,20 +121,6 @@ function planPriority(value: unknown): {
     priority: "no-priority",
     warnings: [`Unknown priority "${trimmed}" mapped to no-priority.`],
   };
-}
-
-function isRealDay(day: string): boolean {
-  const match = DAY_PATTERN.exec(day);
-  if (!match) return false;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const date = Number(match[3]);
-  const probe = new Date(Date.UTC(year, month - 1, date));
-  return (
-    probe.getUTCFullYear() === year &&
-    probe.getUTCMonth() === month - 1 &&
-    probe.getUTCDate() === date
-  );
 }
 
 function planDay(
@@ -398,7 +384,18 @@ export function planTaskImport(
         labelsToCreate.set(label.name.toLowerCase(), label.name);
     }
 
+    const parent = item.parentIndex;
+    const parentRow = typeof parent === "number" ? items[parent] : undefined;
+    const validParent =
+      typeof parent === "number" &&
+      Number.isInteger(parent) &&
+      parent !== index &&
+      isRecord(parentRow) &&
+      parentRow.parentIndex == null;
+    if (parent != null && !validParent)
+      warnings.push("Invalid parent reference; imported as standalone.");
     tasks.push({
+      ...(validParent ? { parentIndex: parent } : {}),
       index,
       title,
       description: descriptionPlan.description,
