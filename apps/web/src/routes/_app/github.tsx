@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import Github from "@/icons/brand/github";
 import { db } from "@/lib/db/db";
 import { disconnectGitHub } from "@/lib/db/github";
+import { installationUrl, isDesktopGitHub } from "@/lib/github/client";
 import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/_app/github")({
@@ -22,10 +23,11 @@ export const Route = createFileRoute("/_app/github")({
 });
 
 function GitHubPage() {
-  const login = useLiveQuery(
-    async () => (await db.githubConnections.get("account"))?.login ?? null,
-    [],
-  );
+  const login = useLiveQuery(async () => {
+    if (!isDesktopGitHub()) return null;
+    const account = await db.githubConnections.get("account");
+    return account?.provider === "github-app" ? account.login : null;
+  }, []);
   const [disconnecting, setDisconnecting] = useState(false);
   const [error, setError] = useState("");
   async function disconnect() {
@@ -73,6 +75,12 @@ function GitHubPage() {
                     </GitHubLink>
                   </p>
                   <div className="flex flex-wrap items-center gap-3">
+                    <GitHubLink
+                      href={installationUrl}
+                      className="text-xs text-muted-foreground underline"
+                    >
+                      Install or request access
+                    </GitHubLink>
                     <GitHubLink
                       className="text-xs text-muted-foreground underline"
                       href="https://github.com/settings/applications"

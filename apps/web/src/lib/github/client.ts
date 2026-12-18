@@ -178,10 +178,46 @@ type OAuthResult = {
   error?: string;
 };
 
+export const installationUrl =
+  "https://github.com/apps/tallyfox-desktop/installations/new";
+
+// Resolve only the public registration. A renamed or reassigned slug must
+// never turn into a sign-in prompt for a different developer or broader grant.
+export async function getAppClientId(signal: AbortSignal) {
+  const app = await githubRequest<{
+    id?: number;
+    owner?: { id: number };
+    client_id?: string;
+    permissions?: Record<string, string>;
+  }>(
+    "https://api.github.com/apps/tallyfox-desktop",
+    {
+      headers: { Accept: "application/vnd.github+json" },
+    },
+    signal,
+  );
+  const allowed = ["metadata", "issues", "pull_requests"];
+  const permissions = app.permissions;
+  if (
+    app.id !== 6286036 ||
+    app.owner?.id !== 74437170 ||
+    !app.client_id ||
+    !permissions ||
+    allowed.some((key) => permissions[key] !== "read") ||
+    Object.keys(permissions).some((key) => !allowed.includes(key))
+  ) {
+    throw new Error(
+      "Tallyfox could not verify its read-only GitHub App. Update Tallyfox or contact the maintainer.",
+    );
+  }
+  return app.client_id;
+}
+
 function credentials(clientId: string, result: OAuthResult): GitHubCredentials {
   if (!result.access_token) throw new GitHubAuthorizationError();
-  if (!result.refresh_token) return { token: result.access_token };
+  if (!result.refresh_token) throw new GitHubAuthorizationError();
   return {
+    provider: "github-app",
     token: result.access_token,
     oauth: {
       clientId,
@@ -200,7 +236,7 @@ async function oauth<T>(
 ) {
   if (!isDesktopGitHub())
     throw new Error(
-      "GitHub sign-in requires the Tallyfox desktop launcher. In a hosted browser, connect using a token instead.",
+      "Open Tallyfox with the desktop launcher to sign in to GitHub.",
     );
   return githubRequest<T>(
     `https://github.com/login/${path}`,
@@ -221,7 +257,7 @@ export async function startGitHubLogin(clientId: string, signal: AbortSignal) {
     "device/code",
     {
       client_id: clientId,
-      scope: "repo read:org offline_access",
+      scope: "offline_access",
     },
     signal,
   );
@@ -236,7 +272,7 @@ export async function startGitHubLogin(clientId: string, signal: AbortSignal) {
     result.verification_uri !== "https://github.com/login/device"
   )
     throw new Error(
-      "GitHub sign-in could not start. Check the OAuth client ID and enable Device Flow in its GitHub settings.",
+      "GitHub sign-in could not start. Check that Device Flow is enabled for the Tallyfox GitHub App.",
     );
   return result;
 }
@@ -287,7 +323,7 @@ export async function finishGitHubLogin(
       );
     if (result.error === "expired_token") break;
     throw new Error(
-      "GitHub authorization failed. Check the OAuth app settings and try again.",
+      "GitHub authorization failed. Check the GitHub App settings and try again.",
     );
   }
   throw new Error(

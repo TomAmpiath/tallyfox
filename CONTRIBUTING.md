@@ -105,11 +105,11 @@ For a test build, choose **Actions > Desktop installers > Run workflow** and lea
 
 ## Release signing
 
-For a signed release, push a version tag, then run `gh workflow run installers.yml --ref v1.1.0` with the intended tag. Download the tested `windows` and `linux` artifacts for that run. Sign the EXE locally using your code-signing certificate. Keep its private key on the signing machine.
+For a signed release, push a version tag, then run `gh workflow run installers.yml --ref v1.2.0` with the intended tag. Download the tested `windows` and `linux` artifacts for that run. Sign the EXE locally using your code-signing certificate. Keep its private key on the signing machine.
 
 Verify the signature and generate `SHA256SUMS` from the final DEB and signed EXE, in that order, using `sha256sum *.deb *.exe > SHA256SUMS` in the download directory. Attach both installers and the checksum file to the draft before publishing. The release workflow preserves staged files when the checksum manifest exists, checks both hashes and mirrors those exact files to GitHub Packages. Without staged files, it builds and uploads unsigned installers.
 
-Tallyfox 1.1.0 uses the self-signed Tallyfox Private Builds certificate with SHA-256 fingerprint `EC56976ABB2F302EE46E8CAF8796AE6CD93BFB60D1AC2E7DB00AB0D60E451C1D`. Windows does not trust this certificate by default.
+Tallyfox 1.2.0 uses the self-signed Tallyfox Private Builds certificate with SHA-256 fingerprint `EC56976ABB2F302EE46E8CAF8796AE6CD93BFB60D1AC2E7DB00AB0D60E451C1D`. Windows does not trust this certificate by default.
 
 ## Reporting bugs and requesting features
 

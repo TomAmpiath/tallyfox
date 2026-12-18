@@ -184,5 +184,5 @@ workspace backups. Responses are rendered as text, never HTML.
   stay in memory, with explicit pagination and refresh. No task sync.
 
 GitHub is an explicit exception to the no-network / no-account rules above
-(ADR-0007). Desktop sign-in uses OAuth Device Flow through the local bridge;
-hosted browsers can connect with a personal access token.
+(ADR-0007). Desktop sign-in uses the shared read-only Tallyfox Desktop GitHub App
+with device flow through the local bridge. Hosted sign-in is unavailable.

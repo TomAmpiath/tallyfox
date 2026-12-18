@@ -31,7 +31,7 @@ Close Tallyfox before upgrading.
 - **Windows x64** requires Edge or Chrome. Run the self-signed `Tallyfox-…-windows-x64-setup.exe` installer. Windows may show an unknown publisher warning. Verify the release checksums before installation. It includes Python and adds Start menu and desktop shortcuts for your account.
 - **Debian or Ubuntu** requires Python 3.10 or newer and Chrome or Chromium. From the download folder, run `sudo apt install ./tallyfox_all.deb` using the actual filename. APT resolves the dependencies. Open **Tallyfox** from the applications menu or run `tallyfox`.
 
-For automated downloads, the same files are available as Linux and Windows OCI packages. After signing in to GitHub Container Registry with package read access, run `oras pull ghcr.io/tomampiath/tallyfox-linux:1.1.0` or `oras pull ghcr.io/tomampiath/tallyfox-windows:1.1.0`.
+For automated downloads, the same files are available as Linux and Windows OCI packages. After signing in to GitHub Container Registry with package read access, run `oras pull ghcr.io/tomampiath/tallyfox-linux:1.2.0` or `oras pull ghcr.io/tomampiath/tallyfox-windows:1.2.0`.
 
 Both packages start the local service automatically and register the `tallyfox-file:` link handler. Your workspace stays in your browser profile.
 
@@ -108,7 +108,7 @@ Open **Pages** for a project brief or **Whiteboard** for a sketch. Return to **H
 
 ### Connect GitHub
 
-Open **GitHub** in the sidebar. On desktop, enter a GitHub OAuth app client ID with device flow enabled and follow the authorization prompt. You can also connect with a personal access token. Review the requested permissions before connecting.
+[Install Tallyfox Desktop](https://github.com/apps/tallyfox-desktop/installations/new) once per organization for the selected repositories. Each teammate opens **GitHub** on desktop and selects **Connect GitHub account** to authorize read-only access to issues, pull requests and repository metadata.
 
 Tallyfox stores the token unencrypted in the current browser profile and excludes it from workspace backups. Only connect on a trusted device. GitHub and external API requests require network access.
 

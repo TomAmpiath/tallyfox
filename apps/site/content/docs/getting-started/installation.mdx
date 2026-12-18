@@ -7,10 +7,10 @@ Get the installer and matching `SHA256SUMS` file from your distributor. You can 
 
 ## Windows x64
 
-Install Edge or Chrome. Run `Tallyfox-1.1.0-windows-x64-setup.exe` after checking its hash. The 1.1.0 installer is signed with the self-signed Tallyfox Private Builds certificate. Windows may warn about an unknown publisher. Verify the download against the release's `SHA256SUMS` file with PowerShell.
+Install Edge or Chrome. Run `Tallyfox-1.2.0-windows-x64-setup.exe` after checking its hash. The 1.2.0 installer is signed with the self-signed Tallyfox Private Builds certificate. Windows may warn about an unknown publisher. Verify the download against the release's `SHA256SUMS` file with PowerShell.
 
 ```powershell
-Get-FileHash .\Tallyfox-1.1.0-windows-x64-setup.exe -Algorithm SHA256
+Get-FileHash .\Tallyfox-1.2.0-windows-x64-setup.exe -Algorithm SHA256
 ```
 
 Open **Tallyfox** from Start or the desktop. The installer includes Python and registers the file link handler for your account. The browser profile lives in `%LOCALAPPDATA%\Tallyfox\profile`.
@@ -20,8 +20,8 @@ Open **Tallyfox** from Start or the desktop. The installer includes Python and r
 Use a distribution with Python 3.10 or newer and Chrome or Chromium. Open a terminal in the download folder. Substitute the actual filename for other versions.
 
 ```sh
-sha256sum tallyfox_1.1.0_all.deb
-sudo apt install ./tallyfox_1.1.0_all.deb
+sha256sum tallyfox_1.2.0_all.deb
+sudo apt install ./tallyfox_1.2.0_all.deb
 ```
 
 Compare the hash with the release's `SHA256SUMS` before installing. Start **Tallyfox** from the applications menu or run `tallyfox`. The default profile is `~/.local/share/tallyfox/chrome-profile`.

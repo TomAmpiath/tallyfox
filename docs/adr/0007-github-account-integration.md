@@ -10,10 +10,12 @@ Connecting permits requests to GitHub for identity, authored open PRs, requested
 reviews, and assigned open issues. The dashboard is read-only and requires a
 connection; it does not create or synchronize Tallyfox tasks.
 
-Desktop authorization uses GitHub OAuth Device Flow through the existing
-origin-checked loopback HTTP bridge. A registered OAuth app with Device Flow
-enabled supplies its public client ID; no client secret is required. Hosted
-installs have no OAuth bridge and offer a personal access token connection.
+Desktop authorization uses the public Tallyfox Desktop GitHub App and device
+flow through the origin-checked loopback HTTP bridge. The client verifies
+the app and owner IDs and the read-only Issues, Pull requests and Metadata
+permissions before sign-in. Each organization selects repositories once.
+Each user authorizes separately. Hosted sign-in is unavailable.
+Schema 12 clears legacy connections to retire broader permissions locally.
 
 Desktop sign-in requests `offline_access` to enable renewal. When GitHub returns
 a refresh token, the connection stores it with the access token, public client
@@ -24,9 +26,7 @@ Credentials are stored as plain device-local IndexedDB data in `githubConnection
 accessed through the data layer and deliberately excluded from workspace backups.
 Disconnect removes local credentials. Revoking access is a separate GitHub action.
 Dashboard responses are held in memory, fetched only while visiting GitHub, and
-never written to response history or service-worker caches. OAuth requests ask
-for `repo read:org` to include private repositories and organization review access;
-these OAuth scopes confer broader permissions than the dashboard uses.
+never written to response history or service-worker caches.
 
 GitHub visibility is limited by the authorized account's repository permissions,
 organization policies and SSO grants. Results are paginated, with GitHub's search

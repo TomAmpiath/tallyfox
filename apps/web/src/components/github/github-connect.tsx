@@ -3,22 +3,20 @@ import { useEffect, useRef, useState } from "react";
 import { ExternalLink, LoaderCircle } from "lucide-react";
 import Github from "@/icons/brand/github";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+
 import { db } from "@/lib/db/db";
-import { saveGitHubConnection, type GitHubCredentials } from "@/lib/db/github";
+import { saveGitHubConnection } from "@/lib/db/github";
 import {
   finishGitHubLogin,
   getGitHubUser,
+  getAppClientId,
+  installationUrl,
   isDesktopGitHub,
   startGitHubLogin,
   type DeviceCode,
 } from "@/lib/github/client";
 
 export function GitHubConnect() {
-  const configuredClientId =
-    (import.meta.env.VITE_GITHUB_CLIENT_ID as string | undefined)?.trim() ?? "";
-  const [clientId, setClientId] = useState(configuredClientId);
-  const [token, setToken] = useState("");
   const [device, setDevice] = useState<DeviceCode | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -32,24 +30,22 @@ export function GitHubConnect() {
     setDevice(null);
   }
 
-  async function connect(method: "oauth" | "token") {
+  async function connect() {
     operation.current?.abort();
     const controller = new AbortController();
     operation.current = controller;
     setError("");
     setBusy(true);
     try {
-      let credentials: GitHubCredentials = { token: token.trim() };
-      if (method === "oauth") {
-        const code = await startGitHubLogin(clientId.trim(), controller.signal);
-        if (controller.signal.aborted) return;
-        setDevice(code);
-        credentials = await finishGitHubLogin(
-          clientId.trim(),
-          code,
-          controller.signal,
-        );
-      }
+      const clientId = await getAppClientId(controller.signal);
+      const code = await startGitHubLogin(clientId, controller.signal);
+      controller.signal.throwIfAborted();
+      setDevice(code);
+      const credentials = await finishGitHubLogin(
+        clientId,
+        code,
+        controller.signal,
+      );
       const user = await getGitHubUser(credentials.token, controller.signal);
       controller.signal.throwIfAborted();
       await saveGitHubConnection(
@@ -58,7 +54,6 @@ export function GitHubConnect() {
         user.login,
         controller.signal,
       );
-      setToken("");
     } catch (cause) {
       if (!controller.signal.aborted)
         setError(
@@ -85,35 +80,17 @@ export function GitHubConnect() {
       <div className="mt-6 space-y-4">
         {isDesktopGitHub() ? (
           <>
-            {!configuredClientId && (
-              <div className="space-y-2">
-                <label
-                  className="text-sm font-medium"
-                  htmlFor="github-client-id"
-                >
-                  GitHub OAuth client ID
-                </label>
-                <Input
-                  id="github-client-id"
-                  value={clientId}
-                  onChange={(event) => setClientId(event.target.value)}
-                  disabled={busy}
-                  placeholder="OAuth app client ID"
-                  autoComplete="off"
-                />
-                <p className="text-xs text-muted-foreground">
-                  One-time app setup: register Tallyfox in{" "}
-                  <GitHubLink
-                    className="underline"
-                    href="https://github.com/settings/developers"
-                  >
-                    GitHub developer settings
-                  </GitHubLink>
-                  , enable Device Flow, and enter its public client ID. Do not
-                  enter a client secret.
-                </p>
-              </div>
-            )}
+            <p className="text-sm">
+              Sign in with your own GitHub account. Tallyfox requests read-only
+              access to issues, pull requests and repository metadata.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              For private repositories, your organization must include them in
+              its Tallyfox installation.{" "}
+              <GitHubLink href={installationUrl} className="underline">
+                Install or request access
+              </GitHubLink>
+            </p>
             {device ? (
               <div
                 className="space-y-3 rounded-lg border bg-muted/30 p-4"
@@ -138,10 +115,7 @@ export function GitHubConnect() {
                 </p>
               </div>
             ) : (
-              <Button
-                onClick={() => void connect("oauth")}
-                disabled={busy || !clientId.trim()}
-              >
+              <Button onClick={() => void connect()} disabled={busy}>
                 {busy ? (
                   <LoaderCircle className="animate-spin" aria-hidden="true" />
                 ) : (
@@ -150,64 +124,13 @@ export function GitHubConnect() {
                 Connect GitHub account
               </Button>
             )}
-            <p className="text-xs text-muted-foreground">
-              GitHub’s OAuth permissions include repository write access for
-              private repositories. This dashboard only reads data.
-            </p>
           </>
         ) : (
           <p className="text-sm text-muted-foreground">
-            Open Tallyfox with the desktop launcher for GitHub sign-in. In this
-            browser, you can connect using a personal access token below.
+            Open Tallyfox with the desktop launcher to sign in to the GitHub
+            App.
           </p>
         )}
-        <details
-          className="rounded-lg border p-3"
-          open={isDesktopGitHub() ? undefined : true}
-        >
-          <summary className="cursor-pointer text-sm font-medium">
-            Connect with a personal access token
-          </summary>
-          <form
-            className="mt-3 space-y-3"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void connect("token");
-            }}
-          >
-            <p className="text-xs text-muted-foreground">
-              Use a{" "}
-              <GitHubLink
-                href="https://github.com/settings/tokens"
-                className="underline"
-              >
-                classic token
-              </GitHubLink>{" "}
-              with repo and read:org scopes for private repositories and
-              organization access. Organization approval or SSO authorization
-              may also be required.
-            </p>
-            <label className="sr-only" htmlFor="github-token">
-              GitHub personal access token
-            </label>
-            <Input
-              id="github-token"
-              type="password"
-              autoComplete="off"
-              value={token}
-              onChange={(event) => setToken(event.target.value)}
-              disabled={busy}
-              placeholder="GitHub personal access token"
-            />
-            <Button
-              type="submit"
-              variant="outline"
-              disabled={busy || !token.trim()}
-            >
-              Connect with token
-            </Button>
-          </form>
-        </details>
         {busy && (
           <Button variant="ghost" onClick={cancel}>
             Cancel connection

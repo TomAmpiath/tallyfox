@@ -185,6 +185,12 @@ export class TallyfoxDB extends Dexie {
     });
     // Device-local GitHub authorization is intentionally outside backup tables.
     this.version(11).stores({ githubConnections: "&id" });
+    // Discard earlier OAuth and personal tokens that may have write access.
+    this.version(12)
+      .stores({ githubConnections: "&id" })
+      .upgrade(async (tx) => {
+        await tx.table("githubConnections").clear();
+      });
     // Fresh databases are seeded with the demo workspace so first-time
     // visitors can interact with the app right away (see seed.ts). Gating
     // on MODE keeps the hook unregistered under vitest (MODE is "test"),

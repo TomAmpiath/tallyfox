@@ -7,11 +7,13 @@ Choose **GitHub** in the sidebar. The dashboard shows your open pull requests, r
 
 ## Connect an account
 
-On [desktop](/docs/getting-started/installation), enter the public client ID of a GitHub OAuth app with Device Flow enabled. Select **Connect GitHub account**, open the authorization link and enter the code on GitHub. Review the requested permissions. The OAuth scopes include repository write access even though the dashboard reads data only.
+1. An organization owner or authorized installer can [install Tallyfox Desktop](https://github.com/apps/tallyfox-desktop/installations/new) once for the organization and select repositories. Members can request installation where allowed. Repeat for each organization or personal account with private repositories.
+2. Each teammate opens **GitHub** in Tallyfox desktop, selects **Connect GitHub account**, follows **Continue on GitHub** and enters the displayed code. Authorize Tallyfox Desktop with your own account. Complete organization SSO if required.
+3. Select **Refresh**. Private results require both your existing access and an installation covering the repository. Use **Install or request access** if a repository is missing.
 
-Desktop sign-in requests a refresh token so Tallyfox can renew access automatically when you use the dashboard. If an older version keeps asking you to reconnect, update Tallyfox, disconnect and sign in again once.
+The shared GitHub.com app can only read issues, pull requests and repository metadata. No teammate needs a developer registration or personal token. Sign-in requires the desktop launcher and does not support GitHub Enterprise Server or the hosted web app.
 
-If you use a hosted web app, choose **Connect with a personal access token**. Replace personal access tokens manually when they expire.
+Version 1.2.0 clears previous GitHub connections on first launch. Sign in again once. To retire old credentials, revoke the previous grant in [OAuth settings](https://github.com/settings/applications) or delete the [personal token](https://github.com/settings/tokens) if no other tool needs it.
 
 ## Review your work
 
@@ -19,10 +21,10 @@ Each pull request shows its current approval count. Look for **0 approvals** in 
 
 **Ready to Merge** shows your open, non-draft pull requests that GitHub reports as mergeable. Each branch can have different review requirements. **Checks not passing** means GitHub allows a merge while some checks are pending or failing. Your other pull requests stay in **My open PRs**.
 
-Use **Refresh** to check for changes. Select a title to open the item on GitHub. Windows uses your default HTTPS browser and Linux uses the system URL handler. Hosted web apps open a new tab. If desktop links fail, close the app, install the latest package and reopen it.
+Use **Refresh** to check for changes. Select a title to open the item on GitHub. Windows uses your default HTTPS browser and Linux uses the system URL handler. If desktop links fail, close the app, install the latest package and reopen it.
 
 If a repository is missing, check the connected username, organization approval and SSO permissions. Use GitHub search to narrow down large result sets.
 
 ## Disconnect
 
-Tallyfox stores access and refresh tokens unencrypted in this browser profile and excludes them from workspace backups. **Disconnect** removes them from the device. To revoke access on GitHub, open [authorized applications](https://github.com/settings/applications) or [personal access tokens](https://github.com/settings/tokens).
+Tallyfox stores access and refresh tokens unencrypted in this browser profile and excludes them from workspace backups. **Disconnect** removes them from this device. To revoke your authorization, open [Authorized GitHub Apps](https://github.com/settings/apps/authorizations). Organization owners manage installations separately.

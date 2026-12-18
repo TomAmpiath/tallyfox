@@ -155,6 +155,24 @@ describe("TallyfoxDB on fake-indexeddb", () => {
     await db.close();
   });
 
+  it("drops legacy credentials while keeping project tasks on upgrade", async () => {
+    const name = "github-upgrade-" + crypto.randomUUID();
+    const legacy = new Dexie(name);
+    legacy.version(11).stores({ githubConnections: "&id", tasks: "&id" });
+    await legacy
+      .table("githubConnections")
+      .put({ id: "account", login: "legacy", token: "old" });
+    await legacy.table("tasks").put(makeTask({ id: "keep" }));
+    legacy.close();
+    const upgraded = new TallyfoxDB(name);
+    try {
+      expect(await upgraded.githubConnections.count()).toBe(0);
+      expect(await upgraded.tasks.get("keep")).toBeDefined();
+    } finally {
+      await upgraded.delete();
+    }
+  });
+
   it("upgrades v8 databases with indexed parentId and preserves existing rows without parentId", async () => {
     const dbName = "tallyfox-v8-upgrade-test";
     const legacyDb = new Dexie(dbName);
@@ -179,7 +197,7 @@ describe("TallyfoxDB on fake-indexeddb", () => {
 
     const upgradedDb = new TallyfoxDB(dbName);
     await upgradedDb.open();
-    expect(upgradedDb.verno).toBe(11);
+    expect(upgradedDb.verno).toBe(12);
     const parent = await upgradedDb.tasks.get("legacy-parent");
     expect(parent?.parentId).toBeUndefined();
     expect("parentId" in parent!).toBe(false);

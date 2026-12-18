@@ -2,8 +2,9 @@ import type { TallyfoxDB } from "./db";
 
 /** Device-local secret; deliberately excluded from whole-workspace backups. */
 export type GitHubCredentials = {
+  provider: "github-app";
   token: string;
-  oauth?: {
+  oauth: {
     clientId: string;
     refreshToken: string;
     expiresAt?: number;
@@ -17,7 +18,7 @@ export type GitHubConnection = GitHubCredentials & {
 
 export async function getGitHubConnection(db: TallyfoxDB, login: string) {
   const current = await db.githubConnections.get("account");
-  if (current?.login !== login)
+  if (current?.provider !== "github-app" || current.login !== login)
     throw new Error("GitHub account changed. Reload the dashboard.");
   return current;
 }
