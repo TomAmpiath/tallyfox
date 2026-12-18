@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import {
   CircleDot,
   ExternalLink,
+  GitMerge,
   GitPullRequest,
   GitPullRequestArrow,
   LoaderCircle,
@@ -11,33 +12,35 @@ import {
 import { Button } from "@/components/ui/button";
 import { searchConnectedGitHub } from "@/lib/github/session";
 import {
-  categories,
+  categories as searches,
+  GitHubQueryError,
   githubItemUrl,
   PAGE_SIZE,
   type GitHubCategory,
   type GitHubResults,
 } from "@/lib/github/client";
 
+const categories = {
+  ...searches,
+  ready: { title: "Ready to Merge", query: searches.authored.query },
+};
 const icons = {
+  ready: GitMerge,
   authored: GitPullRequest,
   reviews: GitPullRequestArrow,
   assigned: CircleDot,
 };
 
-function GitHubSection({
-  login,
-  category,
-  revision,
-}: {
-  login: string;
-  category: GitHubCategory;
-  revision: number;
-}) {
-  const [page, setPage] = useState(1);
+function useGitHubSearch(
+  login: string,
+  category: GitHubCategory | "approvals",
+  page: number,
+) {
   const [retry, setRetry] = useState(0);
   const [state, setState] = useState<{
     result?: GitHubResults;
     error?: string;
+    useSearchFallback?: boolean;
     loading: boolean;
     updatedAt?: Date;
   }>({ loading: true });
@@ -53,6 +56,7 @@ function GitHubSection({
         if (!controller.signal.aborted)
           setState({
             loading: false,
+            useSearchFallback: cause instanceof GitHubQueryError,
             error:
               cause instanceof Error
                 ? cause.message
@@ -60,24 +64,132 @@ function GitHubSection({
           });
       });
     return () => controller.abort();
-  }, [login, category, page, revision, retry]);
+  }, [login, category, page, retry]);
+  return { ...state, retry: () => setRetry((value) => value + 1) };
+}
+
+function RemoteSection({
+  login,
+  category,
+}: {
+  login: string;
+  category: GitHubCategory;
+}) {
+  const [page, setPage] = useState(1);
+  const state = useGitHubSearch(login, category, page);
+  return (
+    <GitHubSection
+      login={login}
+      category={category}
+      page={page}
+      setPage={setPage}
+      state={state}
+    />
+  );
+}
+
+function AuthoredSections({ login }: { login: string }) {
+  const state = useGitHubSearch(login, "approvals", 1);
+  const [readyPage, setReadyPage] = useState(1);
+  const [openPage, setOpenPage] = useState(1);
+  const ready = [];
+  const open = [];
+  for (const item of state.result?.items ?? []) {
+    if (!item.draft && (item.approvals ?? 0) >= 2) ready.push(item);
+    else open.push(item);
+  }
+
+  function section(
+    category: "ready" | "authored",
+    page: number,
+    setPage: (page: number) => void,
+    items: GitHubResults["items"],
+  ) {
+    const size = category === "ready" ? 5 : PAGE_SIZE;
+    const result = state.result && {
+      items: items.slice((page - 1) * size, page * size),
+      total_count: items.length,
+      incomplete_results: state.result.incomplete_results,
+    };
+    return (
+      <GitHubSection
+        login={login}
+        category={category}
+        page={page}
+        setPage={setPage}
+        pageSize={size}
+        state={{ ...state, result }}
+      />
+    );
+  }
+
+  return (
+    <>
+      {section("ready", readyPage, setReadyPage, ready)}
+      {state.useSearchFallback ? (
+        <RemoteSection login={login} category="authored" />
+      ) : (
+        section("authored", openPage, setOpenPage, open)
+      )}
+      {(state.result?.total_count ?? 0) > 1000 && (
+        <p className="order-first text-xs text-muted-foreground xl:col-span-3">
+          Only the first 1,000 open PRs are grouped by approval count.{" "}
+          <GitHubLink
+            className="underline"
+            href={`https://github.com/issues?q=${encodeURIComponent(searches.authored.query + login)}`}
+          >
+            Refine the search on GitHub
+          </GitHubLink>
+          .
+        </p>
+      )}
+    </>
+  );
+}
+
+function GitHubSection({
+  login,
+  category,
+  page,
+  setPage,
+  pageSize = PAGE_SIZE,
+  state,
+}: {
+  login: string;
+  category: keyof typeof categories;
+  page: number;
+  setPage: (page: number) => void;
+  pageSize?: number;
+  state: ReturnType<typeof useGitHubSearch>;
+}) {
+  const ready = category === "ready";
 
   const Icon = icons[category];
   const { result, loading, error } = state;
   const totalPages = Math.max(
     1,
-    Math.ceil(Math.min(result?.total_count ?? 0, 1000) / PAGE_SIZE),
+    Math.ceil(Math.min(result?.total_count ?? 0, 1000) / pageSize),
   );
   const query = `${categories[category].query}${login}`;
   return (
     <section
-      className="min-w-0 self-start overflow-hidden rounded-xl border bg-card"
+      className={`min-w-0 self-start overflow-hidden rounded-xl border bg-card ${ready ? "xl:col-span-3" : ""}`}
       aria-label={categories[category].title}
       aria-busy={loading}
     >
-      <div className="flex items-center gap-2 border-b p-4">
-        <Icon className="size-4 text-primary" aria-hidden="true" />
+      <div
+        className={`flex flex-wrap items-center gap-2 border-b p-4 ${ready ? "bg-success/5" : ""}`}
+      >
+        <Icon
+          className={`size-4 ${ready ? "text-success-foreground" : "text-primary"}`}
+          aria-hidden="true"
+        />
         <h2 className="text-sm font-semibold">{categories[category].title}</h2>
+        {ready && (
+          <span className="order-last w-full text-xs text-muted-foreground md:order-none md:w-auto">
+            2+ approvals · Check merge requirements on GitHub
+          </span>
+        )}
         <span className="ml-auto rounded-md bg-muted px-2 py-0.5 text-xs tabular-nums">
           {result?.total_count ?? "—"}
         </span>
@@ -95,11 +207,7 @@ function GitHubSection({
           <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setRetry((value) => value + 1)}
-          >
+          <Button variant="outline" size="sm" onClick={state.retry}>
             Retry
           </Button>
         </div>
@@ -117,7 +225,9 @@ function GitHubSection({
             {result.items.length === 0 ? (
               <p className="p-8 text-center text-sm text-muted-foreground">
                 {result.total_count === 0
-                  ? "You’re all caught up here."
+                  ? ready
+                    ? "No PRs are ready yet."
+                    : "You’re all caught up here."
                   : "No items on this page. Try the previous page or refresh."}
               </p>
             ) : (
@@ -129,7 +239,7 @@ function GitHubSection({
                     <li key={item.id}>
                       <GitHubLink
                         href={href}
-                        className="group block space-y-1.5 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2"
+                        className={`group block space-y-1.5 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2 ${ready ? "md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,30%)_auto] md:items-center md:gap-4 md:space-y-0" : ""}`}
                       >
                         <div className="flex items-start gap-2">
                           <span className="min-w-0 break-words text-sm font-medium group-hover:text-primary">
@@ -145,12 +255,19 @@ function GitHubSection({
                           {item.number}
                           {item.draft ? " · Draft" : ""}
                         </p>
-                        <p className="text-xs text-muted-foreground">
-                          {item.user?.login ?? "Deleted account"} · Updated{" "}
-                          <time dateTime={item.updated_at}>
-                            {new Date(item.updated_at).toLocaleDateString()}
-                          </time>
-                        </p>
+                        {ready ? (
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium tabular-nums text-success-foreground">
+                            <GitMerge className="size-3.5" aria-hidden="true" />
+                            {item.approvals} approvals
+                          </span>
+                        ) : (
+                          <p className="text-xs text-muted-foreground">
+                            {item.user?.login ?? "Deleted account"} · Updated{" "}
+                            <time dateTime={item.updated_at}>
+                              {new Date(item.updated_at).toLocaleDateString()}
+                            </time>
+                          </p>
+                        )}
                       </GitHubLink>
                     </li>
                   );
@@ -172,37 +289,39 @@ function GitHubSection({
           </>
         )
       )}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3">
-        <span className="text-xs text-muted-foreground">
-          Page {page}
-          {result ? ` of ${totalPages}` : ""}
-        </span>
-        <div className="flex gap-1">
-          <Button
-            size="xs"
-            variant="outline"
-            disabled={loading || page === 1}
-            onClick={() => setPage((value) => value - 1)}
-            aria-label={`Previous page: ${categories[category].title}`}
-          >
-            Previous
-          </Button>
-          <Button
-            size="xs"
-            variant="outline"
-            disabled={loading || !result || page >= totalPages}
-            onClick={() => setPage((value) => value + 1)}
-            aria-label={`Next page: ${categories[category].title}`}
-          >
-            Next
-          </Button>
+      {(!ready || totalPages > 1) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3">
+          <span className="text-xs text-muted-foreground">
+            Page {page}
+            {result ? ` of ${totalPages}` : ""}
+          </span>
+          <div className="flex gap-1">
+            <Button
+              size="xs"
+              variant="outline"
+              disabled={loading || page === 1}
+              onClick={() => setPage(page - 1)}
+              aria-label={`Previous page: ${categories[category].title}`}
+            >
+              Previous
+            </Button>
+            <Button
+              size="xs"
+              variant="outline"
+              disabled={loading || !result || page >= totalPages}
+              onClick={() => setPage(page + 1)}
+              aria-label={`Next page: ${categories[category].title}`}
+            >
+              Next
+            </Button>
+          </div>
+          {state.updatedAt && (
+            <p className="w-full text-xs text-muted-foreground">
+              Fetched at {state.updatedAt.toLocaleTimeString()}
+            </p>
+          )}
         </div>
-        {state.updatedAt && (
-          <p className="w-full text-xs text-muted-foreground">
-            Fetched at {state.updatedAt.toLocaleTimeString()}
-          </p>
-        )}
-      </div>
+      )}
     </section>
   );
 }
@@ -226,15 +345,10 @@ export function GitHubDashboard({ login }: { login: string }) {
           <RefreshCw aria-hidden="true" /> Refresh
         </Button>
       </div>
-      <div className="grid items-start gap-4 xl:grid-cols-3">
-        {(Object.keys(categories) as GitHubCategory[]).map((category) => (
-          <GitHubSection
-            key={`${category}-${revision}`}
-            login={login}
-            category={category}
-            revision={revision}
-          />
-        ))}
+      <div key={revision} className="grid items-start gap-4 xl:grid-cols-3">
+        <AuthoredSections login={login} />
+        <RemoteSection login={login} category="reviews" />
+        <RemoteSection login={login} category="assigned" />
       </div>
     </div>
   );

@@ -7,7 +7,8 @@ export const isDesktopGitHub = () =>
 
 export type GitHubUser = { login: string; html_url: string };
 export type GitHubItem = {
-  id: number;
+  id: number | string;
+  approvals?: number;
   number: number;
   title: string;
   html_url: string;
@@ -108,6 +109,33 @@ function api<T>(path: string, token: string, signal: AbortSignal): Promise<T> {
     },
     signal,
   );
+}
+
+export class GitHubQueryError extends Error {}
+
+export async function githubQuery<T>(
+  token: string,
+  query: string,
+  variables: Record<string, string | null>,
+  signal: AbortSignal,
+) {
+  const response = await githubRequest<{ data?: T; errors?: unknown[] }>(
+    "https://api.github.com/graphql",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ query, variables }),
+    },
+    signal,
+  );
+  if (response.errors?.length || !response.data)
+    throw new GitHubQueryError(
+      "Could not load approvals. Check GitHub access and retry.",
+    );
+  return response.data;
 }
 
 export function getGitHubUser(token: string, signal: AbortSignal) {

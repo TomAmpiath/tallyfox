@@ -1,3 +1,4 @@
+import { searchAuthoredPulls } from "./pulls";
 import { db } from "@/lib/db/db";
 import {
   getGitHubConnection,
@@ -34,14 +35,16 @@ function renew(connection: GitHubConnection) {
 
 export async function searchConnectedGitHub(
   login: string,
-  category: GitHubCategory,
+  category: GitHubCategory | "approvals",
   page: number,
   signal: AbortSignal,
 ) {
   const connection = await getGitHubConnection(db, login);
   signal.throwIfAborted();
   const search = (token: string) =>
-    searchGitHub(token, login, category, page, signal);
+    category === "approvals"
+      ? searchAuthoredPulls(token, login, signal)
+      : searchGitHub(token, login, category, page, signal);
   const expiresAt = connection.oauth?.expiresAt;
   if (!expiresAt || expiresAt > Date.now() + 60_000) {
     try {
