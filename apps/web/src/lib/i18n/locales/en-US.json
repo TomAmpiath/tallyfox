@@ -1,6 +1,6 @@
 {
   "common": {
-    "logo": "tallyfox logo",
+    "logo": "Tallyfox logo",
     "breadcrumb": "Breadcrumb",
     "close": "Close",
     "closeToast": "Close toast",
@@ -1225,7 +1225,7 @@
         "cancel": "Cancel",
         "changeFile": "Change file",
         "chooseJsonError": "Choose a JSON file.",
-        "fileTooLarge": "This file is too large (over 50 MB) — tallyfox backups don't get that big.",
+        "fileTooLarge": "This file is too large (over 50 MB) — Tallyfox backups don't get that big.",
         "descriptionPick": "Replace everything in the app with a whole-workspace backup file.",
         "descriptionSummary": "Restoring replaces everything currently in the app with the backup's contents.",
         "downloadCurrent": "Download current data first",
@@ -1234,7 +1234,7 @@
         "downloadedEncrypted": "Current data downloaded as an encrypted backup.",
         "downloadFailed": "Could not export the current data.",
         "downloaded": "Current data downloaded as a backup.",
-        "dragHint": "A file exported by tallyfox's \"Export backup\".",
+        "dragHint": "A file exported by Tallyfox's \"Export backup\".",
         "dragTitle": "Drag and drop a backup JSON file",
         "encryptedNote": "Encrypted backups are detected automatically — you'll be asked for the passphrase.",
         "readFailed": "Could not read this file.",
@@ -1307,6 +1307,11 @@
       "preferences": "Preferences"
     },
     "theme": {
+      "fox": "Fox",
+      "ocean": "Ocean",
+      "forest": "Forest",
+      "iris": "Iris",
+      "rose": "Rose",
       "dark": "Dark",
       "description": "Select or customize your interface color scheme.",
       "light": "Light",

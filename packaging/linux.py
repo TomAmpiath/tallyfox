@@ -22,6 +22,9 @@ if not browser:
     sys.exit("Install Chrome or Chromium to run Tallyfox.")
 
 data = Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share") / "tallyfox"
+legacy = data.with_name("nanoboard")
+if not (data / "chrome-profile").exists() and (legacy / "chrome-profile").is_dir():
+    data = legacy
 data.mkdir(parents=True, exist_ok=True)
 profile = data / "chrome-profile"
 command = [browser, f"--user-data-dir={profile}", "--class=tallyfox",

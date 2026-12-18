@@ -55,7 +55,8 @@ export function isBackupEnvelope(text: string): boolean {
     }
     const record = value as Record<string, unknown>;
     return (
-      record.format === BACKUP_ENVELOPE_FORMAT &&
+      (record.format === BACKUP_ENVELOPE_FORMAT ||
+        record.format === "nanoboard-backup") &&
       typeof record.encryption === "object" &&
       record.encryption !== null &&
       !Array.isArray(record.encryption)
@@ -74,7 +75,10 @@ export function isBackupEnvelope(text: string): boolean {
  */
 export function readBackupEnvelope(text: string): BackupEnvelope {
   const envelope = parseEnvelope(text);
-  if (envelope.format !== BACKUP_ENVELOPE_FORMAT) {
+  if (
+    envelope.format !== BACKUP_ENVELOPE_FORMAT &&
+    envelope.format !== "nanoboard-backup"
+  ) {
     throw new Error(
       "This doesn't look like an encrypted backup — the format identifier is wrong.",
     );

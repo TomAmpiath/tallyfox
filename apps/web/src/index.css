@@ -14,15 +14,15 @@
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     "Courier New", monospace;
-  --color-brand-900: #174ecf;
-  --color-brand-800: #3e77fd;
-  --color-brand-700: #6691f5;
-  --color-brand-600: #85a6f4;
-  --color-brand-500: #9fb8f4;
-  --color-brand-400: #b8caf4;
-  --color-brand-300: #ccd8f5;
-  --color-brand-200: #dee6f7;
-  --color-brand-100: #eff2fb;
+  --color-brand-900: #9c3016;
+  --color-brand-800: #c03e19;
+  --color-brand-700: #de5621;
+  --color-brand-600: #f5783a;
+  --color-brand-500: #ff975a;
+  --color-brand-400: #ffb780;
+  --color-brand-300: #ffd2ad;
+  --color-brand-200: #ffe5d0;
+  --color-brand-100: #fff4eb;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -303,4 +303,87 @@
 
 ::view-transition-new(root) {
   z-index: 2;
+}
+
+/* Theme previews and the workspace share palette colors. */
+
+:root[data-palette="fox"], [data-swatch="fox"] {
+  --paper: #ffffff;
+  --night: #141414;
+  --ink: #c03e19;
+  --glow: #ff995f;
+}
+
+:root[data-palette="ocean"], [data-swatch="ocean"] {
+  --paper: #f4f8ff;
+  --night: #101c30;
+  --ink: #215dc4;
+  --glow: #84baff;
+}
+
+:root[data-palette="forest"], [data-swatch="forest"] {
+  --paper: #f4faf6;
+  --night: #10231f;
+  --ink: #087356;
+  --glow: #6ddcb3;
+}
+
+:root[data-palette="iris"], [data-swatch="iris"] {
+  --paper: #f8f6ff;
+  --night: #211b32;
+  --ink: #6542c5;
+  --glow: #bea4ff;
+}
+
+:root[data-palette="rose"], [data-swatch="rose"] {
+  --paper: #fff6f7;
+  --night: #2b1922;
+  --ink: #b42b59;
+  --glow: #ff96b6;
+}
+
+.theme-swatch {
+  display: inline-block;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: linear-gradient(120deg, var(--paper) 50%, var(--ink) 50%);
+}
+.theme-swatch[data-mode="dark"] {
+  background: linear-gradient(120deg, var(--night) 50%, var(--glow) 50%);
+}
+
+:root[data-palette]:not([data-palette="fox"]) {
+  --background: var(--paper);
+  --foreground: var(--night);
+  --card: white;
+  --popover: white;
+  --primary: var(--ink);
+  --primary-foreground: white;
+  --color-brand-800: var(--ink);
+  --color-brand-900: color-mix(in srgb, var(--ink) 80%, black);
+  --sidebar: color-mix(in srgb, var(--primary) 6%, var(--background));
+  --sidebar-foreground: color-mix(in srgb, var(--foreground) 80%, var(--sidebar));
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --accent: color-mix(in srgb, var(--primary) 11%, var(--background));
+  --sidebar-accent: color-mix(in srgb, var(--primary) 16%, var(--background));
+  --sidebar-accent-foreground: var(--foreground);
+  --muted: color-mix(in srgb, var(--primary) 6%, var(--background));
+  --muted-foreground: color-mix(in srgb, var(--foreground) 72%, var(--background));
+  --border: color-mix(in srgb, var(--primary) 17%, var(--background));
+  --sidebar-border: var(--border);
+  --ring: var(--primary);
+  --sidebar-ring: var(--primary);
+  --editor-link: var(--primary);
+  --editor-link-hover: var(--foreground);
+}
+:root.dark[data-palette]:not([data-palette="fox"]) {
+  --background: var(--night);
+  --foreground: var(--paper);
+  --card: color-mix(in srgb, var(--night) 94%, var(--glow));
+  --popover: var(--card);
+  --primary: var(--glow);
+  --primary-foreground: var(--night);
 }

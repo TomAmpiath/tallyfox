@@ -12,15 +12,15 @@
   --font-mono:
     "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco,
     Consolas, "Liberation Mono", "Courier New", monospace;
-  --color-brand-900: #174ecf;
-  --color-brand-800: #3e77fd;
-  --color-brand-700: #6691f5;
-  --color-brand-600: #85a6f4;
-  --color-brand-500: #9fb8f4;
-  --color-brand-400: #b8caf4;
-  --color-brand-300: #ccd8f5;
-  --color-brand-200: #dee6f7;
-  --color-brand-100: #eff2fb;
+  --color-brand-900: #9c3016;
+  --color-brand-800: #c03e19;
+  --color-brand-700: #de5621;
+  --color-brand-600: #f5783a;
+  --color-brand-500: #ff975a;
+  --color-brand-400: #ffb780;
+  --color-brand-300: #ffd2ad;
+  --color-brand-200: #ffe5d0;
+  --color-brand-100: #fff4eb;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

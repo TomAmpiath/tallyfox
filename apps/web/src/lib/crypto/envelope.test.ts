@@ -162,3 +162,13 @@ describe("parseEnvelope", () => {
     expect(() => parseEnvelope(JSON.stringify([1, 2, 3]))).toThrow();
   });
 });
+
+// Created with the 1.0.4 release. The original format is authenticated.
+describe("legacy workspace files", () => {
+  it.each([
+    '{"format":"nanoboard-backup","version":2,"encryption":{"algorithm":"AES-256-GCM","kdf":{"name":"PBKDF2","hash":"SHA-256","iterations":600000,"salt":"aoEHH1m8HcrcBKAWO2grlQ=="},"iv":"bDHyEHcsp6fftTpP"},"payload":"sl0pJ9rKW1Z65CwOpv8clG0KqamE0RAEboP5"}',
+    '{"format":"nanoboard-task-transfer","version":1,"encryption":{"algorithm":"AES-256-GCM","kdf":{"name":"PBKDF2","hash":"SHA-256","iterations":600000,"salt":"ivfCmg4QLn3t87e/KqIhmA=="},"iv":"zCtSUOSEnF8nCiBI"},"payload":"JanLRqQ2uh3mklditUiHxMYFzCqPGgD9ZTo4"}',
+  ])("decrypts release file %# with its original header", async (text) => {
+    await expect(openEnvelope(text, "test")).resolves.toEqual({ data: 42 });
+  });
+});

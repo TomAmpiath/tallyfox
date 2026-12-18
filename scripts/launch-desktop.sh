@@ -2,6 +2,9 @@
 set -euo pipefail
 
 tallyfox_data="${XDG_DATA_HOME:-$HOME/.local/share}/tallyfox"
+if [[ ! -e "$tallyfox_data/chrome-profile" && -d "${tallyfox_data%/*}/nanoboard/chrome-profile" ]]; then
+    tallyfox_data="${tallyfox_data%/*}/nanoboard"
+fi
 tallyfox_browser="${TALLYFOX_BROWSER:-/usr/bin/google-chrome}"
 tallyfox_wmctrl="${TALLYFOX_WMCTRL:-$tallyfox_data/bin/wmctrl}"
 if [[ ! -x "$tallyfox_wmctrl" ]]; then

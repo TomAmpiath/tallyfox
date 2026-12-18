@@ -39,7 +39,8 @@ export class TallyfoxDB extends Dexie {
   pageContents!: Table<PageContent, string>;
   pageAssets!: Table<PageAsset, string>;
 
-  constructor(name = "tallyfox") {
+  // Keep the original IndexedDB name so upgrades open the existing workspace.
+  constructor(name = "nanoboard") {
     super(name);
     // v2: per-project task numbers are store-enforced unique and column
     // contents carry an ordered compound index, so position allocation and

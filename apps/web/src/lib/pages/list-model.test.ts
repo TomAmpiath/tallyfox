@@ -445,8 +445,8 @@ describe("filterAndSortPages — title and body search", () => {
         updatedAt: TEST_NOW + 2_000,
       }),
       makePage({
-        id: "p-tallyfox",
-        title: "Tallyfox",
+        id: "p-storyboard",
+        title: "Storyboard",
         isFavorite: true,
         updatedAt: TEST_NOW + 3_000,
       }),
@@ -458,7 +458,7 @@ describe("filterAndSortPages — title and body search", () => {
 
     // Neither "Board Meeting" (archived) nor "Board Notes" (non-favorite) is in
     // the active+favorite candidate set, so searching "board" must fall back to
-    // infix matching and find "Tallyfox".
+    // infix matching and find "Storyboard".
     const activeFavMatches = filterAndSortPages(pages, {
       tab: "all",
       searchQuery: "board",
@@ -467,7 +467,7 @@ describe("filterAndSortPages — title and body search", () => {
       filters: { favoritesOnly: true, createdDateRange: null },
       now: TEST_NOW + 10_000,
     });
-    expect(activeFavMatches.map((p) => p.id)).toEqual(["p-tallyfox"]);
+    expect(activeFavMatches.map((p) => p.id)).toEqual(["p-storyboard"]);
   });
 
   it("handles mixed symbol+typo queries and symbol-heavy tokens like #42 and v2.1", () => {
@@ -1706,9 +1706,9 @@ describe("buildPagesDirectoryTree", () => {
     ];
     const pages = [
       makePage({
-        id: "p-tallyfox",
+        id: "p-storyboard",
         projectId: "proj-a",
-        title: "Tallyfox",
+        title: "Storyboard",
         updatedAt: TEST_NOW + 1_000,
       }),
       makePage({
@@ -1724,7 +1724,7 @@ describe("buildPagesDirectoryTree", () => {
     });
     expect(fallbackTree.folders.map((f) => f.project.id)).toEqual(["proj-a"]);
     expect(fallbackTree.folders[0]?.pages.map((p) => p.id)).toEqual([
-      "p-tallyfox",
+      "p-storyboard",
     ]);
 
     // Archived pages must not skew IDF between active pages when searchIndex is omitted.

@@ -33,8 +33,9 @@ export function isTaskTransferEnvelope(text: string): boolean {
       typeof value === "object" &&
       value !== null &&
       !Array.isArray(value) &&
-      (value as Record<string, unknown>).format ===
-        TASK_TRANSFER_ENVELOPE_FORMAT
+      ((value as Record<string, unknown>).format ===
+        TASK_TRANSFER_ENVELOPE_FORMAT ||
+        (value as Record<string, unknown>).format === "nanoboard-task-transfer")
     );
   } catch {
     return false;
@@ -50,7 +51,10 @@ export function isTaskTransferEnvelope(text: string): boolean {
  */
 export function readTaskTransferEnvelope(text: string): TaskTransferEnvelope {
   const envelope = parseEnvelope(text);
-  if (envelope.format !== TASK_TRANSFER_ENVELOPE_FORMAT) {
+  if (
+    envelope.format !== TASK_TRANSFER_ENVELOPE_FORMAT &&
+    envelope.format !== "nanoboard-task-transfer"
+  ) {
     throw new Error(
       "This doesn't look like an encrypted task transfer — the format identifier is wrong.",
     );

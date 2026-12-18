@@ -34,7 +34,8 @@ export async function importApiCollection(
   const doc = JSON.parse(text) as Record<string, unknown>;
   if (
     !doc ||
-    doc.format !== "tallyfox-api-collection" ||
+    (doc.format !== "tallyfox-api-collection" &&
+      doc.format !== "nanoboard-api-collection") ||
     doc.version !== 1 ||
     !Array.isArray(doc.folders) ||
     !Array.isArray(doc.requests)

@@ -57,6 +57,15 @@
     <!-- closed to light on missing, corrupt, or foreign values.         -->
     <script>
       try {
+        // Move preferences once, before the theme and stores initialize.
+        Object.keys(localStorage).forEach(function (key) {
+          if (!/^nanoboard[-:]/.test(key)) return;
+          var target = key.replace(/^nanoboard/, "tallyfox");
+          if (localStorage.getItem(target) === null) {
+            localStorage.setItem(target, localStorage.getItem(key));
+          }
+          localStorage.removeItem(key);
+        });
         var storedTheme = (function () {
           try {
             var raw = window.localStorage.getItem("tallyfox-theme");
@@ -64,6 +73,9 @@
             var parsed = JSON.parse(raw);
             var state =
               parsed && typeof parsed === "object" ? parsed.state : null;
+            if (state && ["fox", "ocean", "forest", "iris", "rose"].includes(state.palette)) {
+              document.documentElement.dataset.palette = state.palette;
+            }
             var value = state && typeof state === "object" ? state.theme : null;
             return value === "dark" || value === "light" ? value : "light";
           } catch (e) {

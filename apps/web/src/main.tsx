@@ -31,7 +31,8 @@ if (location.origin !== "http://127.0.0.1:47831") {
 
 // The inline pre-paint script in index.html applies the persisted theme before
 // first paint; keep the root class in sync for hydration and runtime flips.
-useThemeStore.subscribe((state) => applyThemeClass(state.theme));
+applyThemeClass(useThemeStore.getState());
+useThemeStore.subscribe(applyThemeClass);
 
 // Same for the locale: keep the resolved language and document.lang in sync
 // with the persisted preference for the app's whole lifetime.

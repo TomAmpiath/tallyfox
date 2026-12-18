@@ -6,8 +6,14 @@
  * before the bundle loads and cannot import from it.
  */
 
-/** The only two theme values the app offers. Fresh users get light. */
-export type Theme = "light" | "dark" | "system";
+export const palettes = ["fox", "ocean", "forest", "iris", "rose"] as const;
+export type Palette = (typeof palettes)[number];
+
+export function parsePalette(value: unknown): Palette {
+  return palettes.find((palette) => palette === value) ?? "fox";
+}
+
+export type Theme = "light" | "dark";
 
 /** zustand persist storage key for the theme store envelope. */
 export const THEME_STORAGE_KEY = "tallyfox-theme";

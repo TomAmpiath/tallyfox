@@ -1,5 +1,6 @@
 [Setup]
-AppId=TomAmpiath.Tallyfox
+; Preserve the installation identity for in-place upgrades.
+AppId=TomAmpiath.Nanoboard
 AppName=Tallyfox
 AppVersion={#Version}
 DefaultDirName={localappdata}\Programs\Tallyfox
@@ -27,6 +28,11 @@ Source: "{#GetEnv("pythonLocation")}\LICENSE.txt"; DestDir: "{app}\runtime"
 Source: "{#GetEnv("pythonLocation")}\DLLs\*"; DestDir: "{app}\runtime\DLLs"; Flags: recursesubdirs
 Source: "{#GetEnv("pythonLocation")}\tcl\*"; DestDir: "{app}\runtime\tcl"; Flags: recursesubdirs
 Source: "{#GetEnv("pythonLocation")}\Lib\*"; Excludes: "site-packages\*,test\*,__pycache__\*,*.pyc"; DestDir: "{app}\runtime\Lib"; Flags: recursesubdirs
+
+[InstallDelete]
+Type: files; Name: "{userprograms}\Nanoboard.lnk"
+Type: files; Name: "{userdesktop}\Nanoboard.lnk"
+Type: files; Name: "{app}\Nanoboard.ico"
 
 [Icons]
 Name: "{userprograms}\Tallyfox"; Filename: "{app}\runtime\pythonw.exe"; Parameters: "-I ""{app}\scripts\launch-windows.py"""; IconFilename: "{app}\Tallyfox.ico"

@@ -1,6 +1,6 @@
 {
   "common": {
-    "logo": "logo tallyfox",
+    "logo": "logo Tallyfox",
     "breadcrumb": "Fil d'Ariane",
     "close": "Fermer",
     "closeToast": "Fermer la notification",
@@ -1225,7 +1225,7 @@
         "cancel": "Annuler",
         "changeFile": "Changer de fichier",
         "chooseJsonError": "Choisissez un fichier JSON.",
-        "fileTooLarge": "Ce fichier est trop volumineux (plus de 50 Mo) — une sauvegarde tallyfox n'est jamais aussi grande.",
+        "fileTooLarge": "Ce fichier est trop volumineux (plus de 50 Mo) — une sauvegarde Tallyfox n'est jamais aussi grande.",
         "descriptionPick": "Remplacez tout dans l'application par un fichier de sauvegarde complet.",
         "descriptionSummary": "La restauration remplace tout le contenu actuel de l'application par celui de la sauvegarde.",
         "downloadCurrent": "Télécharger d'abord les données actuelles",
@@ -1234,7 +1234,7 @@
         "downloadedEncrypted": "Données actuelles téléchargées en sauvegarde chiffrée.",
         "downloadFailed": "Impossible d'exporter les données actuelles.",
         "downloaded": "Données actuelles téléchargées en sauvegarde.",
-        "dragHint": "Un fichier exporté par « Exporter la sauvegarde » de tallyfox.",
+        "dragHint": "Un fichier exporté par « Exporter la sauvegarde » de Tallyfox.",
         "dragTitle": "Glissez-déposez un fichier JSON de sauvegarde",
         "encryptedNote": "Les sauvegardes chiffrées sont détectées automatiquement — la phrase secrète vous sera demandée.",
         "readFailed": "Impossible de lire ce fichier.",
@@ -1307,6 +1307,11 @@
       "preferences": "Préférences"
     },
     "theme": {
+      "fox": "Renard",
+      "ocean": "Océan",
+      "forest": "Forêt",
+      "iris": "Iris",
+      "rose": "Rose",
       "dark": "Sombre",
       "description": "Sélectionnez ou personnalisez le thème de couleurs de votre interface.",
       "light": "Clair",

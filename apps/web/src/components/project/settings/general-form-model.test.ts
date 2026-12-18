@@ -10,7 +10,7 @@ import {
 const sampleProject = {
   id: "proj-1",
   name: "Tallyfox",
-  slug: "NANO",
+  slug: "DEMO",
   icon: "Layout",
   description: "Local-first space",
 };
@@ -20,7 +20,7 @@ describe("general settings form model", () => {
     const draft = draftFromProject(sampleProject);
     expect(draft).toEqual({
       name: "Tallyfox",
-      slug: "NANO",
+      slug: "DEMO",
       icon: "Layout",
       description: "Local-first space",
     });
@@ -40,7 +40,7 @@ describe("general settings form model", () => {
   it("ignores surrounding whitespace and lowercase slug differences that normalize identically", () => {
     const draft = {
       name: "  Tallyfox  ",
-      slug: " nano ",
+      slug: " demo ",
       icon: "Layout",
       description: "  Local-first space  ",
     };

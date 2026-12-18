@@ -56,7 +56,10 @@ export function parseBackupDocument(text: string): BackupDocument {
     typeof value === "object" && value !== null
       ? (value as Record<string, unknown>)
       : null;
-  if (!record || record.format !== BACKUP_FORMAT) {
+  if (
+    !record ||
+    (record.format !== BACKUP_FORMAT && record.format !== "nanoboard-backup")
+  ) {
     throw new Error(
       "This doesn't look like a tallyfox backup — the format identifier is missing or wrong.",
     );

@@ -49,7 +49,7 @@ export interface EncryptionBlock {
  * is present and omit what is not.
  */
 export interface BackupEnvelope {
-  format: typeof BACKUP_ENVELOPE_FORMAT;
+  format: typeof BACKUP_ENVELOPE_FORMAT | "nanoboard-backup";
   version: number;
   appVersion?: string;
   exportedAt?: string;
@@ -58,7 +58,7 @@ export interface BackupEnvelope {
 }
 
 export interface TaskTransferEnvelope {
-  format: typeof TASK_TRANSFER_ENVELOPE_FORMAT;
+  format: typeof TASK_TRANSFER_ENVELOPE_FORMAT | "nanoboard-task-transfer";
   version: number;
   encryption: EncryptionBlock;
   payload: string;
@@ -96,7 +96,10 @@ function backupHeaderFields(
 }
 
 function envelopeAdditionalData(envelope: Envelope): Uint8Array {
-  if (envelope.format === BACKUP_ENVELOPE_FORMAT) {
+  if (
+    envelope.format === BACKUP_ENVELOPE_FORMAT ||
+    envelope.format === "nanoboard-backup"
+  ) {
     return headerAdditionalData(
       backupHeaderFields(
         envelope.format,
@@ -217,7 +220,9 @@ function parseEnvelopeParts(text: string): Envelope {
   const format = record.format;
   if (
     format !== BACKUP_ENVELOPE_FORMAT &&
-    format !== TASK_TRANSFER_ENVELOPE_FORMAT
+    format !== "nanoboard-backup" &&
+    format !== TASK_TRANSFER_ENVELOPE_FORMAT &&
+    format !== "nanoboard-task-transfer"
   ) {
     throw new Error(
       "This doesn't look like an encrypted tallyfox file — the format identifier is missing or wrong.",
@@ -244,7 +249,7 @@ function parseEnvelopeParts(text: string): Envelope {
     );
   }
 
-  if (format === BACKUP_ENVELOPE_FORMAT) {
+  if (format === BACKUP_ENVELOPE_FORMAT || format === "nanoboard-backup") {
     const envelope: BackupEnvelope = { format, version, encryption, payload };
     if (typeof record.appVersion === "string") {
       envelope.appVersion = record.appVersion;

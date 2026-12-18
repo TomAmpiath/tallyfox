@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 
 def resolve_file(uri: str) -> Path:
     url = urlsplit(uri)
-    if (url.scheme != "tallyfox-file" or url.netloc != "open"
+    if (url.scheme not in ("tallyfox-file", "nanoboard-file") or url.netloc != "open"
             or url.path or url.fragment):
         raise ValueError("Invalid Tallyfox file link.")
     query = parse_qs(url.query, strict_parsing=True)

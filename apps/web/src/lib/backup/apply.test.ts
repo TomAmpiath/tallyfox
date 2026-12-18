@@ -150,6 +150,8 @@ describe("parseBackupDocument", () => {
     const parsed = parseBackupDocument(serializeBackupDocument(document));
 
     expect(parsed).toEqual(document);
+    const legacy = JSON.stringify({ ...document, format: "nanoboard-backup" });
+    expect(parseBackupDocument(legacy)).toEqual(document);
     await db.close();
   });
 

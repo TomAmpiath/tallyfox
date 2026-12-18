@@ -14,6 +14,10 @@ import time
 import traceback
 
 DATA = Path(os.environ["LOCALAPPDATA"]) / "Tallyfox"
+# Reuse the existing browser profile, including its origin-bound IndexedDB.
+legacy = DATA.with_name("Nanoboard")
+if not (DATA / "profile").exists() and (legacy / "profile").is_dir():
+    DATA = legacy
 WEB = Path(__file__).resolve().parents[1] / "apps/web/dist"
 user = ctypes.windll.user32
 callback = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
