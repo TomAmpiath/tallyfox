@@ -9,12 +9,11 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { GitHubConnection } from "@/lib/db/github";
+import { searchConnectedGitHub } from "@/lib/github/session";
 import {
   categories,
   githubItemUrl,
   PAGE_SIZE,
-  searchGitHub,
   type GitHubCategory,
   type GitHubResults,
 } from "@/lib/github/client";
@@ -26,11 +25,11 @@ const icons = {
 };
 
 function GitHubSection({
-  connection,
+  login,
   category,
   revision,
 }: {
-  connection: GitHubConnection;
+  login: string;
   category: GitHubCategory;
   revision: number;
 }) {
@@ -45,13 +44,7 @@ function GitHubSection({
   useEffect(() => {
     const controller = new AbortController();
     setState({ loading: true });
-    void searchGitHub(
-      connection.token,
-      connection.login,
-      category,
-      page,
-      controller.signal,
-    )
+    void searchConnectedGitHub(login, category, page, controller.signal)
       .then((result) => {
         if (!controller.signal.aborted)
           setState({ result, loading: false, updatedAt: new Date() });
@@ -67,7 +60,7 @@ function GitHubSection({
           });
       });
     return () => controller.abort();
-  }, [connection.token, connection.login, category, page, revision, retry]);
+  }, [login, category, page, revision, retry]);
 
   const Icon = icons[category];
   const { result, loading, error } = state;
@@ -75,7 +68,7 @@ function GitHubSection({
     1,
     Math.ceil(Math.min(result?.total_count ?? 0, 1000) / PAGE_SIZE),
   );
-  const query = `${categories[category].query}${connection.login}`;
+  const query = `${categories[category].query}${login}`;
   return (
     <section
       className="min-w-0 self-start overflow-hidden rounded-xl border bg-card"
@@ -214,11 +207,7 @@ function GitHubSection({
   );
 }
 
-export function GitHubDashboard({
-  connection,
-}: {
-  connection: GitHubConnection;
-}) {
+export function GitHubDashboard({ login }: { login: string }) {
   const [revision, setRevision] = useState(0);
   return (
     <div className="space-y-5">
@@ -241,7 +230,7 @@ export function GitHubDashboard({
         {(Object.keys(categories) as GitHubCategory[]).map((category) => (
           <GitHubSection
             key={`${category}-${revision}`}
-            connection={connection}
+            login={login}
             category={category}
             revision={revision}
           />

@@ -22,8 +22,8 @@ export const Route = createFileRoute("/_app/github")({
 });
 
 function GitHubPage() {
-  const connection = useLiveQuery(
-    async () => (await db.githubConnections.get("account")) ?? null,
+  const login = useLiveQuery(
+    async () => (await db.githubConnections.get("account"))?.login ?? null,
     [],
   );
   const [disconnecting, setDisconnecting] = useState(false);
@@ -56,20 +56,20 @@ function GitHubPage() {
                 {error}
               </p>
             )}
-            {connection === undefined ? (
+            {login === undefined ? (
               <p role="status" className="text-sm text-muted-foreground">
                 Loading GitHub connection…
               </p>
-            ) : connection ? (
+            ) : login ? (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3">
                   <p className="text-sm">
                     Connected as{" "}
                     <GitHubLink
                       className="font-semibold hover:underline"
-                      href={`https://github.com/${encodeURIComponent(connection.login)}`}
+                      href={`https://github.com/${encodeURIComponent(login)}`}
                     >
-                      @{connection.login}
+                      @{login}
                     </GitHubLink>
                   </p>
                   <div className="flex flex-wrap items-center gap-3">
@@ -89,14 +89,11 @@ function GitHubPage() {
                     </Button>
                   </div>
                 </div>
-                <GitHubDashboard
-                  key={connection.login}
-                  connection={connection}
-                />
+                <GitHubDashboard key={login} login={login} />
                 <p className="text-xs text-muted-foreground">
-                  Disconnect removes the saved token from this device. To revoke
-                  authorization, use GitHub settings. Organization policies and
-                  SSO may limit which repositories appear.
+                  Disconnect removes the saved credentials from this device. To
+                  revoke authorization, use GitHub settings. Organization
+                  policies and SSO may limit which repositories appear.
                 </p>
               </>
             ) : (

@@ -1,3 +1,5 @@
+import type { GitHubCredentials } from "@/lib/db/github";
+
 /** GitHub traffic is opt-in; credentials never enter task data or response caches. */
 export const isDesktopGitHub = () =>
   typeof location !== "undefined" &&
@@ -29,6 +31,14 @@ export const categories = {
 } as const;
 export type GitHubCategory = keyof typeof categories;
 export const PAGE_SIZE = 25;
+
+export class GitHubAuthorizationError extends Error {
+  constructor() {
+    super(
+      "GitHub rejected the saved credentials. Disconnect and connect again.",
+    );
+  }
+}
 
 async function githubRequest<T>(
   url: string,
@@ -76,10 +86,7 @@ async function githubRequest<T>(
     status = response.status;
     body = await response.text();
   }
-  if (status === 401)
-    throw new Error(
-      "GitHub authorization expired or was revoked. Disconnect and connect again.",
-    );
+  if (status === 401) throw new GitHubAuthorizationError();
   if (status === 403 || status === 429)
     throw new Error(
       "GitHub denied access or its rate limit was reached. Check repository / organization access, or wait before refreshing.",
@@ -136,8 +143,25 @@ export type DeviceCode = {
 
 type OAuthResult = {
   access_token?: string;
+  refresh_token?: string;
+  expires_in?: number;
   error?: string;
 };
+
+function credentials(clientId: string, result: OAuthResult): GitHubCredentials {
+  if (!result.access_token) throw new GitHubAuthorizationError();
+  if (!result.refresh_token) return { token: result.access_token };
+  return {
+    token: result.access_token,
+    oauth: {
+      clientId,
+      refreshToken: result.refresh_token,
+      expiresAt: result.expires_in
+        ? Date.now() + result.expires_in * 1000
+        : undefined,
+    },
+  };
+}
 
 async function oauth<T>(
   path: string,
@@ -167,7 +191,7 @@ export async function startGitHubLogin(clientId: string, signal: AbortSignal) {
     "device/code",
     {
       client_id: clientId,
-      scope: "repo read:org",
+      scope: "repo read:org offline_access",
     },
     signal,
   );
@@ -221,7 +245,7 @@ export async function finishGitHubLogin(
       },
       signal,
     );
-    if (result.access_token) return result.access_token;
+    if (result.access_token) return credentials(clientId, result);
     if (result.error === "slow_down") {
       interval += 5000;
       continue;
@@ -239,6 +263,27 @@ export async function finishGitHubLogin(
   throw new Error(
     "The GitHub sign-in code expired. Connect again to get a new code.",
   );
+}
+
+export async function refreshGitHubLogin({
+  clientId,
+  refreshToken,
+}: NonNullable<GitHubCredentials["oauth"]>) {
+  // Rotation consumes the refresh token. Let it finish even if a panel unmounts.
+  const result = await oauth<OAuthResult>(
+    "oauth/access_token",
+    {
+      client_id: clientId,
+      grant_type: "refresh_token",
+      refresh_token: refreshToken,
+    },
+    AbortSignal.timeout(30_000),
+  );
+  if (result.error === "bad_refresh_token")
+    throw new GitHubAuthorizationError();
+  if (!result.access_token || !result.refresh_token)
+    throw new Error("GitHub could not renew the connection. Try again later.");
+  return credentials(clientId, result);
 }
 
 export function githubItemUrl(value: string): string | undefined {

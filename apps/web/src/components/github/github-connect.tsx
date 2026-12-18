@@ -5,7 +5,7 @@ import Github from "@/icons/brand/github";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { db } from "@/lib/db/db";
-import { saveGitHubConnection } from "@/lib/db/github";
+import { saveGitHubConnection, type GitHubCredentials } from "@/lib/db/github";
 import {
   finishGitHubLogin,
   getGitHubUser,
@@ -39,22 +39,22 @@ export function GitHubConnect() {
     setError("");
     setBusy(true);
     try {
-      let accessToken = token.trim();
+      let credentials: GitHubCredentials = { token: token.trim() };
       if (method === "oauth") {
         const code = await startGitHubLogin(clientId.trim(), controller.signal);
         if (controller.signal.aborted) return;
         setDevice(code);
-        accessToken = await finishGitHubLogin(
+        credentials = await finishGitHubLogin(
           clientId.trim(),
           code,
           controller.signal,
         );
       }
-      const user = await getGitHubUser(accessToken, controller.signal);
+      const user = await getGitHubUser(credentials.token, controller.signal);
       controller.signal.throwIfAborted();
       await saveGitHubConnection(
         db,
-        accessToken,
+        credentials,
         user.login,
         controller.signal,
       );
@@ -219,9 +219,9 @@ export function GitHubConnect() {
           </p>
         )}
         <p className="text-xs leading-relaxed text-muted-foreground">
-          Your access token is saved unencrypted in this browser’s local
-          database and excluded from workspace backups. You can disconnect at
-          any time. Only repositories allowed by your GitHub permissions will
+          Access and refresh tokens are saved unencrypted in this browser’s
+          local database and excluded from workspace backups. You can disconnect
+          at any time. Only repositories allowed by your GitHub permissions will
           appear.
         </p>
       </div>
