@@ -27,6 +27,14 @@ declare module "@tanstack/react-router" {
 // The desktop launcher already serves the installed files offline.
 if (location.origin !== "http://127.0.0.1:47831") {
   registerSW({ immediate: true });
+} else {
+  // Chromium uses the favicon for the native app window. Give the desktop
+  // icon its own URL so existing profiles discard the old cached artwork.
+  const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  if (icon) {
+    icon.type = "image/png";
+    icon.href = "/pwa-192x192.png?tallyfox";
+  }
 }
 
 // The inline pre-paint script in index.html applies the persisted theme before

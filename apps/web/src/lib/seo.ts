@@ -22,7 +22,16 @@ function displayPageTitle(title: string | undefined): string | undefined {
 
 export function pageMeta(title: string, description: string) {
   return {
-    meta: [{ title }, { name: "description", content: description }],
+    meta: [
+      {
+        title:
+          typeof location !== "undefined" &&
+          location.origin === "http://127.0.0.1:47831"
+            ? "Tallyfox"
+            : title,
+      },
+      { name: "description", content: description },
+    ],
   };
 }
 
