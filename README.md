@@ -28,10 +28,10 @@ Plan a project on a Kanban board, schedule its tasks, and keep sketches and note
 
 Close Tallyfox before upgrading.
 
-- **Windows x64** requires Edge or Chrome. Run the self-signed `Tallyfox-…-windows-x64-setup.exe` installer. Windows may show an unknown publisher warning. Verify the release checksums before installation. It includes Python and adds Start menu and desktop shortcuts for your account.
+- **Windows x64** requires Edge or Chrome. Run the unsigned `Tallyfox-…-windows-x64-setup.exe` installer. Windows may show an unknown publisher warning. Verify the release checksums before installation. It includes Python and adds Start menu and desktop shortcuts for your account.
 - **Debian or Ubuntu** requires Python 3.10 or newer and Chrome or Chromium. From the download folder, run `sudo apt install ./tallyfox_all.deb` using the actual filename. APT resolves the dependencies. Open **Tallyfox** from the applications menu or run `tallyfox`.
 
-For automated downloads, the same files are available as Linux and Windows OCI packages. After signing in to GitHub Container Registry with package read access, run `oras pull ghcr.io/tomampiath/tallyfox-linux:1.0.3` or `oras pull ghcr.io/tomampiath/tallyfox-windows:1.0.3`.
+For automated downloads, the same files are available as Linux and Windows OCI packages. After signing in to GitHub Container Registry with package read access, run `oras pull ghcr.io/tomampiath/tallyfox-linux:1.0.4` or `oras pull ghcr.io/tomampiath/tallyfox-windows:1.0.4`.
 
 Both packages start the local service automatically and register the `tallyfox-file:` link handler. Your workspace stays in your browser profile.
 
