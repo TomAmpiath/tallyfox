@@ -12,6 +12,7 @@ import sys
 import threading
 import time
 import traceback
+import uuid
 
 DATA = Path(os.environ["LOCALAPPDATA"]) / "Tallyfox"
 # Reuse the existing browser profile, including its origin-bound IndexedDB.
@@ -21,6 +22,58 @@ if not (DATA / "profile").exists() and (legacy / "profile").is_dir():
 WEB = Path(__file__).resolve().parents[1] / "apps/web/dist"
 user = ctypes.windll.user32
 callback = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+
+APP_ID = "Tallyfox.Desktop"
+SHELL = ctypes.oledll.shell32
+IID_PROPERTY_STORE = uuid.UUID("886d8eeb-8cf2-4446-8d02-cdba1dbdcf99").bytes_le
+# PKEY_AppUserModel_ID
+APP_KEY = uuid.UUID("9f4c2855-9f79-4b39-a8d0-e1d42de1d5f3").bytes_le + (5).to_bytes(4, "little")
+
+
+class PropVariant(ctypes.Structure):
+    # VT_LPWSTR uses the first pointer of the PROPVARIANT union.
+    _fields_ = [("vt", wintypes.WORD), ("reserved", wintypes.WORD * 3),
+                ("text", ctypes.c_wchar_p), ("padding", ctypes.c_void_p)]
+
+
+def set_app_id(*, hwnd=None, shortcut=None):
+    """Group this profile's Chromium window with the Python launcher shortcut."""
+    ptr = ctypes.c_void_p
+    store = ptr()
+    if shortcut is not None:
+        SHELL.SHGetPropertyStoreFromParsingName(str(shortcut), None, 2,  # GPS_READWRITE
+                                               IID_PROPERTY_STORE, ctypes.byref(store))
+    else:
+        SHELL.SHGetPropertyStoreForWindow(wintypes.HWND(hwnd), IID_PROPERTY_STORE,
+                                          ctypes.byref(store))
+    # IPropertyStore follows IUnknown, GetCount and GetAt in the COM vtable.
+    methods = ctypes.cast(store, ctypes.POINTER(ctypes.POINTER(ptr))).contents
+    access = ctypes.WINFUNCTYPE(ctypes.HRESULT, ptr, ptr, ptr)
+    value = PropVariant()
+    try:
+        access(methods[5])(store, APP_KEY, ctypes.byref(value))  # GetValue
+        if value.vt == 31 and value.text == APP_ID:
+            return False
+        updated = PropVariant(vt=31, text=APP_ID)
+        access(methods[6])(store, APP_KEY, ctypes.byref(updated))  # SetValue
+        if shortcut is not None:
+            ctypes.WINFUNCTYPE(ctypes.HRESULT, ptr)(methods[7])(store)  # Commit
+        return True
+    finally:
+        ctypes.windll.ole32.PropVariantClear(ctypes.byref(value))
+        ctypes.WINFUNCTYPE(wintypes.ULONG, ptr)(methods[2])(store)  # Release
+
+
+def group_window(pid, hwnd):
+    owner = wintypes.DWORD()
+    user.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+    if owner.value == pid:
+        try:
+            set_app_id(hwnd=hwnd)
+        except OSError:
+            # The browser can replace its window while it starts or closes.
+            pass
 
 
 def browser_path():
@@ -130,10 +183,14 @@ def launch(lock):
         pid, hwnd = open_window()
         lock.write(str(pid).encode())
         lock.flush()
+        group_window(pid, hwnd)
         user.ShowWindow(hwnd, 3)
         while True:
             time.sleep(0.5)
-            if find_window(pid):
+            current = find_window(pid)
+            if current:
+                # Chromium can reset the ID after navigation or profile handoff.
+                group_window(pid, current)
                 continue
             owner = profile_window()
             if not owner:
@@ -146,8 +203,13 @@ def launch(lock):
 
 
 if __name__ == "__main__":
+    ctypes.oledll.ole32.CoInitialize(None)
+    if len(sys.argv) == 3 and sys.argv[1] == "--identify-shortcut":
+        set_app_id(shortcut=sys.argv[2])
+        sys.exit(0)
     DATA.mkdir(exist_ok=True)
     try:
+        SHELL.SetCurrentProcessExplicitAppUserModelID(APP_ID)
         with (DATA / "launch.lock").open("a+b", buffering=0) as lock:
             # pythonw has no stderr for the HTTP request logger.
             sys.stderr = open(os.devnull, "w")

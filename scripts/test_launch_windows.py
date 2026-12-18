@@ -15,6 +15,27 @@ class WindowOwnerTest(unittest.TestCase):
         browser.start()
         self.addCleanup(browser.stop)
 
+    def test_window_id_matches_installer_and_is_stable(self):
+        import ctypes
+        import os
+        import tkinter
+
+        launcher = self.open_window.__globals__
+        installer = Path(__file__).resolve().parents[1] / "packaging/windows.iss"
+        self.assertEqual(installer.read_text().count(
+            f'AppUserModelID: "{launcher["APP_ID"]}"'), 2)
+        ctypes.oledll.ole32.CoInitialize(None)
+        self.addCleanup(ctypes.windll.ole32.CoUninitialize)
+        window = tkinter.Tk()
+        window.withdraw()
+        self.addCleanup(window.destroy)
+        hwnd = window.winfo_id()
+        with patch.dict(launcher, set_app_id=Mock()):
+            launcher["group_window"](os.getpid() + 1, hwnd)
+            launcher["set_app_id"].assert_not_called()
+        launcher["group_window"](os.getpid(), hwnd)
+        self.assertFalse(launcher["set_app_id"](hwnd=hwnd))
+
     def test_handoff_after_initial_process_exits(self):
         process = Mock(pid=10)
         process.poll.return_value = 0

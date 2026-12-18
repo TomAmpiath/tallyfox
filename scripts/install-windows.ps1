@@ -21,6 +21,8 @@ foreach ($folder in "Desktop", "Programs") {
     $shortcut.WorkingDirectory = $root
     $shortcut.IconLocation = "$icon,0"
     $shortcut.Save()
+    & $python -I "$PSScriptRoot\launch-windows.py" --identify-shortcut $shortcut.FullName
+    if ($LASTEXITCODE) { throw "Could not set the Tallyfox taskbar identity." }
 }
 
 $key = "HKCU\Software\Classes\tallyfox-file\"

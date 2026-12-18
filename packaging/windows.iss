@@ -35,8 +35,8 @@ Type: files; Name: "{userdesktop}\Nanoboard.lnk"
 Type: files; Name: "{app}\Nanoboard.ico"
 
 [Icons]
-Name: "{userprograms}\Tallyfox"; Filename: "{app}\runtime\pythonw.exe"; Parameters: "-I ""{app}\scripts\launch-windows.py"""; IconFilename: "{app}\Tallyfox.ico"
-Name: "{userdesktop}\Tallyfox"; Filename: "{app}\runtime\pythonw.exe"; Parameters: "-I ""{app}\scripts\launch-windows.py"""; IconFilename: "{app}\Tallyfox.ico"
+Name: "{userprograms}\Tallyfox"; Filename: "{app}\runtime\pythonw.exe"; Parameters: "-I ""{app}\scripts\launch-windows.py"""; IconFilename: "{app}\Tallyfox.ico"; AppUserModelID: "Tallyfox.Desktop"
+Name: "{userdesktop}\Tallyfox"; Filename: "{app}\runtime\pythonw.exe"; Parameters: "-I ""{app}\scripts\launch-windows.py"""; IconFilename: "{app}\Tallyfox.ico"; AppUserModelID: "Tallyfox.Desktop"
 
 [Registry]
 Root: HKCU; Subkey: "Software\Classes\tallyfox-file"; ValueType: string; ValueData: "URL:Tallyfox file"; Flags: uninsdeletekey
