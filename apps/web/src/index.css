@@ -342,18 +342,6 @@
   --glow: #ff96b6;
 }
 
-.theme-swatch {
-  display: inline-block;
-  width: 1.125rem;
-  height: 1.125rem;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: linear-gradient(120deg, var(--paper) 50%, var(--ink) 50%);
-}
-.theme-swatch[data-mode="dark"] {
-  background: linear-gradient(120deg, var(--night) 50%, var(--glow) 50%);
-}
-
 :root[data-palette]:not([data-palette="fox"]) {
   --background: var(--paper);
   --foreground: var(--night);

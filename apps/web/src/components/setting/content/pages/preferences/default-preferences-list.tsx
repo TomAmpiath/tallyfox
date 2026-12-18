@@ -61,11 +61,31 @@ export default function DefaultSettingPreferencesList() {
 
 function Swatch({ palette, theme }: (typeof THEME_OPTIONS)[number]) {
   return (
-    <span
+    <svg
       aria-hidden="true"
       data-swatch={palette}
-      data-mode={theme}
-      className="theme-swatch"
-    />
+      className="size-[18px] shrink-0"
+      viewBox="0 0 18 18"
+    >
+      <circle
+        cx="9"
+        cy="9"
+        r="8.5"
+        fill={theme === "dark" ? "var(--night)" : "var(--paper)"}
+      />
+      <path
+        d="M9 .5a8.5 8.5 0 0 1 0 17Z"
+        transform="rotate(40 9 9)"
+        fill={theme === "dark" ? "var(--glow)" : "var(--ink)"}
+      />
+      <circle
+        cx="9"
+        cy="9"
+        r="8.5"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity=".2"
+      />
+    </svg>
   );
 }
