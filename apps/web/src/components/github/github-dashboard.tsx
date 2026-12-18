@@ -12,7 +12,10 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { isReadyToMerge } from "@/lib/github/pulls";
-import { searchConnectedGitHub } from "@/lib/github/session";
+import {
+  getConnectedApprovalCounts,
+  searchConnectedGitHub,
+} from "@/lib/github/session";
 import {
   categories as searches,
   GitHubQueryError,
@@ -157,6 +160,54 @@ function AuthoredSections({ login }: { login: string }) {
   );
 }
 
+function useApprovalCounts(login: string, items?: GitHubResults["items"]) {
+  // Authored sections slice a new array on render. Fetch only when the
+  // visible node IDs change, independently of the other section's page.
+  const ids = items
+    ?.map((item) => item.node_id)
+    .filter(Boolean)
+    .join(",");
+  const [counts, setCounts] = useState<Map<string, number>>();
+  useEffect(() => {
+    if (!ids) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    setCounts(undefined);
+    void getConnectedApprovalCounts(login, ids.split(","), signal)
+      .then((result) => {
+        if (!signal.aborted) setCounts(result);
+      })
+      .catch(() => {
+        if (!signal.aborted) setCounts(new Map());
+      });
+    return () => controller.abort();
+  }, [login, ids]);
+  return counts;
+}
+
+function ApprovalCount({
+  count,
+  loading,
+}: {
+  count?: number;
+  loading: boolean;
+}) {
+  if (count === undefined)
+    return (
+      <span className="whitespace-nowrap text-muted-foreground">
+        {loading ? "Loading approvals…" : "Approvals unavailable"}
+      </span>
+    );
+  return (
+    <span
+      className={`whitespace-nowrap rounded-md px-1.5 py-0.5 font-medium tabular-nums ${count === 0 ? "bg-warning/10 text-warning-foreground" : "bg-success/10 text-success-foreground"}`}
+      title="Current approvals from reviewers with write access"
+    >
+      {count} {count === 1 ? "approval" : "approvals"}
+    </span>
+  );
+}
+
 function GitHubSection({
   login,
   category,
@@ -176,6 +227,11 @@ function GitHubSection({
 
   const Icon = icons[category];
   const { result, loading, error } = state;
+  const isPull = category !== "assigned";
+  const approvals = useApprovalCounts(
+    login,
+    isPull ? result?.items : undefined,
+  );
   const totalPages = Math.max(
     1,
     Math.ceil(Math.min(result?.total_count ?? 0, 1000) / pageSize),
@@ -263,10 +319,18 @@ function GitHubSection({
                             aria-hidden="true"
                           />
                         </div>
-                        <p className="break-words text-xs text-muted-foreground">
-                          {item.repository_url.split("/repos/")[1]} #
-                          {item.number}
-                          {status ? ` · ${status}` : ""}
+                        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                          <span className="min-w-0 break-words">
+                            {item.repository_url.split("/repos/")[1]} #
+                            {item.number}
+                            {status ? ` · ${status}` : ""}
+                          </span>
+                          {isPull && (
+                            <ApprovalCount
+                              count={approvals?.get(item.node_id)}
+                              loading={!!item.node_id && !approvals}
+                            />
+                          )}
                         </p>
                         {ready ? (
                           item.mergeStateStatus === "UNSTABLE" ? (

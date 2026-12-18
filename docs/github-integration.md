@@ -14,6 +14,11 @@ blocked, behind or in conflict stay in **My open PRs**. Use **Refresh** to
 check again. If the merge status query returns a GraphQL error, the dashboard
 shows all your open PRs together until you retry.
 
+Each PR shows how many reviewers with write access currently approve it.
+Each reviewer counts once. A later comment leaves an approval in place.
+A dismissal or request for changes removes it. **Approvals unavailable**
+means GitHub did not return a complete count. Use **Refresh** to try again.
+
 ## Configure desktop sign-in once
 
 The [desktop installers](../README.md#install) start the local service automatically.

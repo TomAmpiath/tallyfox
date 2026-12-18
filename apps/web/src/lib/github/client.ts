@@ -8,6 +8,7 @@ export const isDesktopGitHub = () =>
 export type GitHubUser = { login: string; html_url: string };
 export type GitHubItem = {
   id: number | string;
+  node_id: string;
   mergeStateStatus?: string;
   number: number;
   title: string;
@@ -118,6 +119,7 @@ export async function githubQuery<T>(
   query: string,
   variables: Record<string, string | string[] | null>,
   signal: AbortSignal,
+  { allowPartial = false } = {},
 ) {
   const response = await githubRequest<{ data?: T; errors?: unknown[] }>(
     "https://api.github.com/graphql",
@@ -131,7 +133,7 @@ export async function githubQuery<T>(
     },
     signal,
   );
-  if (response.errors?.length || !response.data)
+  if (!response.data || (!allowPartial && response.errors?.length))
     throw new GitHubQueryError(
       "Could not load merge status. Check GitHub access and retry.",
     );

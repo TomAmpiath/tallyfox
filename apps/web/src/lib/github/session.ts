@@ -1,4 +1,4 @@
-import { searchAuthoredPulls } from "./pulls";
+import { getApprovalCounts, searchAuthoredPulls } from "./pulls";
 import { db } from "@/lib/db/db";
 import {
   getGitHubConnection,
@@ -33,18 +33,36 @@ function renew(connection: GitHubConnection) {
   return rotation;
 }
 
-export async function searchConnectedGitHub(
+export function searchConnectedGitHub(
   login: string,
   category: GitHubCategory | "mergeStatus",
   page: number,
   signal: AbortSignal,
 ) {
-  const connection = await getGitHubConnection(db, login);
-  signal.throwIfAborted();
-  const search = (token: string) =>
+  return withGitHubToken(login, signal, (token) =>
     category === "mergeStatus"
       ? searchAuthoredPulls(token, login, signal)
-      : searchGitHub(token, login, category, page, signal);
+      : searchGitHub(token, login, category, page, signal),
+  );
+}
+
+export function getConnectedApprovalCounts(
+  login: string,
+  ids: string[],
+  signal: AbortSignal,
+) {
+  return withGitHubToken(login, signal, (token) =>
+    getApprovalCounts(token, ids, signal),
+  );
+}
+
+async function withGitHubToken<T>(
+  login: string,
+  signal: AbortSignal,
+  search: (token: string) => Promise<T>,
+) {
+  const connection = await getGitHubConnection(db, login);
+  signal.throwIfAborted();
   const expiresAt = connection.oauth?.expiresAt;
   if (!expiresAt || expiresAt > Date.now() + 60_000) {
     try {

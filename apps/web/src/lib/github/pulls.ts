@@ -7,6 +7,68 @@ import {
 } from "./client";
 
 type PageInfo = { hasNextPage: boolean; endCursor: string | null };
+type ReviewPage = {
+  nodes: { state: string; author: GitHubItem["user"] }[];
+  pageInfo: PageInfo;
+};
+type ReviewedPull = { latestOpinionatedReviews: ReviewPage | null };
+
+// GitHub selects the last decision per reviewer, so a comment alone doesn't
+// replace an approval. Only count reviewers with write access.
+const approvalsQuery = `query PullApprovals($ids: [ID!]!, $after: String) {
+  nodes(ids: $ids) {
+    ... on PullRequest {
+      latestOpinionatedReviews(first: 100, after: $after, writersOnly: true) {
+        nodes { state author { login } }
+        pageInfo { hasNextPage endCursor }
+      }
+    }
+  }
+}`;
+
+export async function getApprovalCounts(
+  token: string,
+  ids: string[],
+  signal: AbortSignal,
+) {
+  const counts = new Map<string, number>();
+  async function fetchReviews(ids: string[], after: string | null) {
+    const data = await githubQuery<{ nodes: (ReviewedPull | null)[] }>(
+      token,
+      approvalsQuery,
+      { ids, after },
+      signal,
+      { allowPartial: true },
+    );
+    return data.nodes;
+  }
+
+  // Batch the visible PRs. Only a PR with more than 100 reviewers needs
+  // its own cursor. Missing or incomplete reviews must not look like zero.
+  const pulls = await fetchReviews(ids, null);
+  for (const [index, pull] of pulls.entries()) {
+    if (!pull) continue;
+    const id = ids[index];
+    const reviewers = new Set<string>();
+    let reviews = pull.latestOpinionatedReviews;
+    while (reviews) {
+      for (const { state, author } of reviews.nodes) {
+        if (state === "APPROVED" && author)
+          reviewers.add(author.login.toLowerCase());
+      }
+      const { hasNextPage, endCursor } = reviews.pageInfo;
+      if (!hasNextPage) {
+        counts.set(id, reviewers.size);
+        break;
+      }
+      if (!endCursor) break;
+      const [next] = await fetchReviews([id], endCursor);
+      reviews = next?.latestOpinionatedReviews ?? null;
+    }
+  }
+  return counts;
+}
+
 type PullSearch = { issueCount: number; pageInfo: PageInfo; nodes: Pull[] };
 type Pull = {
   id: string;
@@ -101,6 +163,7 @@ export async function searchAuthoredPulls(
   return {
     items: [...pulls.values()].map((pull) => ({
       id: pull.id,
+      node_id: pull.id,
       number: pull.number,
       title: pull.title,
       html_url: pull.url,
