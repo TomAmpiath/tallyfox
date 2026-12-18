@@ -15,9 +15,14 @@ origin-checked loopback HTTP bridge. A registered OAuth app with Device Flow
 enabled supplies its public client ID; no client secret is required. Hosted
 installs have no OAuth bridge and offer a personal access token connection.
 
-The token is stored as plain device-local IndexedDB data in `githubConnections`,
+Desktop sign-in requests `offline_access` to enable renewal. When GitHub returns
+a refresh token, the connection stores it with the access token, public client
+ID and access token expiry. Dashboard requests share a Web Lock across tabs
+because each refresh token can be spent only once. Both tokens rotate together.
+
+Credentials are stored as plain device-local IndexedDB data in `githubConnections`,
 accessed through the data layer and deliberately excluded from workspace backups.
-Disconnect removes that local token; revoking access is a separate GitHub action.
+Disconnect removes local credentials. Revoking access is a separate GitHub action.
 Dashboard responses are held in memory, fetched only while visiting GitHub, and
 never written to response history or service-worker caches. OAuth requests ask
 for `repo read:org` to include private repositories and organization review access;

@@ -38,6 +38,13 @@ and SSO authorization. Code expiry, declined authorization, cancellation,
 revoked tokens, offline errors, rate limits, and partial results are surfaced
 in the UI.
 
+Desktop sign-in also requests `offline_access` so GitHub can issue a refresh
+token. When the dashboard needs data, Tallyfox renews the token pair shortly
+before expiry or retries once after a 401. If you connected with an older
+version that saved only the access token, disconnect and sign in again once.
+You will also need to reconnect if GitHub revokes access or the refresh token
+expires. See [GitHub's token renewal guide](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps#refreshing-an-access-token-with-a-refresh-token).
+
 ## Hosted browser installs
 
 GitHub's OAuth endpoints require an authentication bridge for browser sign-in.
@@ -49,12 +56,12 @@ with fewer permissions, with correspondingly limited results.
 
 ## Storage and disconnect
 
-The access token is saved unencrypted in the device's IndexedDB, separately from
-normal task data. It is excluded from workspace backups. GitHub responses stay
+The access token and any refresh token are saved unencrypted in the device's
+IndexedDB, separately from task data and excluded from backups. Dashboard results stay
 in memory and are not stored in API history or service-worker caches. Requests
 occur while visiting the dashboard, paginating, retrying, or refreshing.
 
-**Disconnect** deletes the local token and clears the dashboard. To revoke the
+**Disconnect** deletes the local credentials and clears the dashboard. To revoke the
 OAuth grant, use https://github.com/settings/applications; revoke personal
 access tokens at https://github.com/settings/tokens. Workspace restore does not
 replace or disconnect the device's GitHub connection.

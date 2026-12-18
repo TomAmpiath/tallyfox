@@ -9,7 +9,9 @@ Choose **GitHub** in the sidebar. The dashboard shows your open pull requests, r
 
 On [desktop](/docs/getting-started/installation), enter the public client ID of a GitHub OAuth app with Device Flow enabled. Select **Connect GitHub account**, open the authorization link and enter the code on GitHub. Review the requested permissions. The OAuth scopes include repository write access even though the dashboard reads data only.
 
-If you use a hosted web app, choose **Connect with a personal access token**.
+Desktop sign-in requests a refresh token so Tallyfox can renew access automatically when you use the dashboard. If an older version keeps asking you to reconnect, update Tallyfox, disconnect and sign in again once.
+
+If you use a hosted web app, choose **Connect with a personal access token**. Replace personal access tokens manually when they expire.
 
 ## Review your work
 
@@ -19,4 +21,4 @@ If a repository is missing, check the connected username, organization approval 
 
 ## Disconnect
 
-The access token is stored unencrypted in this browser profile and excluded from backups. **Disconnect** removes it from the device. To revoke access on GitHub, open [authorized applications](https://github.com/settings/applications) or [personal access tokens](https://github.com/settings/tokens).
+Tallyfox stores access and refresh tokens unencrypted in this browser profile and excludes them from workspace backups. **Disconnect** removes them from the device. To revoke access on GitHub, open [authorized applications](https://github.com/settings/applications) or [personal access tokens](https://github.com/settings/tokens).
