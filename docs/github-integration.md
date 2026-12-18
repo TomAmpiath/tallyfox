@@ -6,6 +6,12 @@ repositories visible to the connected account. Each list has pagination and a
 Refresh action. GitHub search exposes at most 1,000 matches per query; the UI
 identifies partial / capped results and links to GitHub to refine searches.
 
+**Ready to Merge** lists your open, non-draft PRs with approvals from at least
+two distinct reviewers. Each reviewer's latest decision counts once. Your
+remaining PRs stay in **My open PRs**. Check GitHub for required checks, branch
+rules and merge conflicts before merging. If GitHub returns a review query
+error, the dashboard shows all your open PRs together until you retry.
+
 ## Configure desktop sign-in once
 
 The [desktop installers](../README.md#install) start the local service automatically.
