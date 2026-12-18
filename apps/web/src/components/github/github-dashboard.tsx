@@ -2,6 +2,7 @@ import { GitHubLink } from "@/components/github/github-link";
 import { useEffect, useState } from "react";
 import {
   CircleDot,
+  TriangleAlert,
   ExternalLink,
   GitMerge,
   GitPullRequest,
@@ -10,6 +11,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { isReadyToMerge } from "@/lib/github/pulls";
 import { searchConnectedGitHub } from "@/lib/github/session";
 import {
   categories as searches,
@@ -24,6 +26,14 @@ const categories = {
   ...searches,
   ready: { title: "Ready to Merge", query: searches.authored.query },
 };
+const pendingStatus: Record<string, string> = {
+  BLOCKED: "Merge blocked",
+  BEHIND: "Branch behind",
+  DIRTY: "Merge conflicts",
+  UNKNOWN: "Merge status pending",
+  DRAFT: "Draft",
+};
+
 const icons = {
   ready: GitMerge,
   authored: GitPullRequest,
@@ -33,7 +43,7 @@ const icons = {
 
 function useGitHubSearch(
   login: string,
-  category: GitHubCategory | "approvals",
+  category: GitHubCategory | "mergeStatus",
   page: number,
 ) {
   const [retry, setRetry] = useState(0);
@@ -89,13 +99,13 @@ function RemoteSection({
 }
 
 function AuthoredSections({ login }: { login: string }) {
-  const state = useGitHubSearch(login, "approvals", 1);
+  const state = useGitHubSearch(login, "mergeStatus", 1);
   const [readyPage, setReadyPage] = useState(1);
   const [openPage, setOpenPage] = useState(1);
   const ready = [];
   const open = [];
   for (const item of state.result?.items ?? []) {
-    if (!item.draft && (item.approvals ?? 0) >= 2) ready.push(item);
+    if (isReadyToMerge(item)) ready.push(item);
     else open.push(item);
   }
 
@@ -133,7 +143,7 @@ function AuthoredSections({ login }: { login: string }) {
       )}
       {(state.result?.total_count ?? 0) > 1000 && (
         <p className="order-first text-xs text-muted-foreground xl:col-span-3">
-          Only the first 1,000 open PRs are grouped by approval count.{" "}
+          Only the first 1,000 open PRs are grouped by merge status.{" "}
           <GitHubLink
             className="underline"
             href={`https://github.com/issues?q=${encodeURIComponent(searches.authored.query + login)}`}
@@ -187,7 +197,7 @@ function GitHubSection({
         <h2 className="text-sm font-semibold">{categories[category].title}</h2>
         {ready && (
           <span className="order-last w-full text-xs text-muted-foreground md:order-none md:w-auto">
-            2+ approvals · Check merge requirements on GitHub
+            Based on GitHub’s merge status
           </span>
         )}
         <span className="ml-auto rounded-md bg-muted px-2 py-0.5 text-xs tabular-nums">
@@ -234,6 +244,9 @@ function GitHubSection({
               <ul className="divide-y">
                 {result.items.map((item) => {
                   const href = githubItemUrl(item.html_url);
+                  const status = item.draft
+                    ? "Draft"
+                    : pendingStatus[item.mergeStateStatus ?? ""];
                   if (!href) return null;
                   return (
                     <li key={item.id}>
@@ -253,13 +266,28 @@ function GitHubSection({
                         <p className="break-words text-xs text-muted-foreground">
                           {item.repository_url.split("/repos/")[1]} #
                           {item.number}
-                          {item.draft ? " · Draft" : ""}
+                          {status ? ` · ${status}` : ""}
                         </p>
                         {ready ? (
-                          <span className="inline-flex items-center gap-1.5 text-xs font-medium tabular-nums text-success-foreground">
-                            <GitMerge className="size-3.5" aria-hidden="true" />
-                            {item.approvals} approvals
-                          </span>
+                          item.mergeStateStatus === "UNSTABLE" ? (
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-warning-foreground">
+                              <TriangleAlert
+                                className="size-3.5"
+                                aria-hidden="true"
+                              />
+                              Checks not passing
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success-foreground">
+                              <GitMerge
+                                className="size-3.5"
+                                aria-hidden="true"
+                              />
+                              {item.mergeStateStatus === "HAS_HOOKS"
+                                ? "Mergeable with hooks"
+                                : "Mergeable"}
+                            </span>
+                          )
                         ) : (
                           <p className="text-xs text-muted-foreground">
                             {item.user?.login ?? "Deleted account"} · Updated{" "}

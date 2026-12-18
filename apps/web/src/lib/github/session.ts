@@ -35,14 +35,14 @@ function renew(connection: GitHubConnection) {
 
 export async function searchConnectedGitHub(
   login: string,
-  category: GitHubCategory | "approvals",
+  category: GitHubCategory | "mergeStatus",
   page: number,
   signal: AbortSignal,
 ) {
   const connection = await getGitHubConnection(db, login);
   signal.throwIfAborted();
   const search = (token: string) =>
-    category === "approvals"
+    category === "mergeStatus"
       ? searchAuthoredPulls(token, login, signal)
       : searchGitHub(token, login, category, page, signal);
   const expiresAt = connection.oauth?.expiresAt;

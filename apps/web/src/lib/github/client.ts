@@ -8,7 +8,7 @@ export const isDesktopGitHub = () =>
 export type GitHubUser = { login: string; html_url: string };
 export type GitHubItem = {
   id: number | string;
-  approvals?: number;
+  mergeStateStatus?: string;
   number: number;
   title: string;
   html_url: string;
@@ -116,7 +116,7 @@ export class GitHubQueryError extends Error {}
 export async function githubQuery<T>(
   token: string,
   query: string,
-  variables: Record<string, string | null>,
+  variables: Record<string, string | string[] | null>,
   signal: AbortSignal,
 ) {
   const response = await githubRequest<{ data?: T; errors?: unknown[] }>(
@@ -133,7 +133,7 @@ export async function githubQuery<T>(
   );
   if (response.errors?.length || !response.data)
     throw new GitHubQueryError(
-      "Could not load approvals. Check GitHub access and retry.",
+      "Could not load merge status. Check GitHub access and retry.",
     );
   return response.data;
 }
@@ -239,7 +239,7 @@ export async function startGitHubLogin(clientId: string, signal: AbortSignal) {
   return result;
 }
 
-function delay(ms: number, signal: AbortSignal): Promise<void> {
+export function delay(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted();
     const abort = () => {
