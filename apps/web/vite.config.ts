@@ -5,6 +5,7 @@ import react from "@vitejs/plugin-react";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import pkg from "./package.json";
+import { illustratedPalettes } from "./src/lib/theme-preference";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, "");
@@ -37,8 +38,7 @@ export default defineConfig(({ mode }) => {
         includeAssets: [
           "favicon.svg",
           "apple-touch-icon.png",
-          "alpine.svg",
-          "dune.svg",
+          ...illustratedPalettes.map((palette) => `${palette}.svg`),
         ],
         workbox: {
           globPatterns: ["**/*.{js,css,html,woff,woff2}"],

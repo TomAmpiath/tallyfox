@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 520">
+  <defs>
+    <linearGradient id="haze" x2="0" y2="1">
+      <stop stop-color="#ffbacb" stop-opacity="0"/>
+      <stop offset=".66" stop-color="#ffbfca" stop-opacity=".74"/>
+      <stop offset="1" stop-color="#ffc7a2"/>
+    </linearGradient>
+    <g id="flower">
+      <path fill="#ffb3cd" d="M0-5C-15-27 15-27 0-5 18-25 29 6 5 1 30 10 6 29 2 5-4 31-29 10-5 1-29 6-18-25 0-5"/>
+      <circle r="5" fill="#fff2cc"/>
+    </g>
+    <g id="spray">
+      <use href="#flower"/><use href="#flower" x="40" y="-8"/>
+      <use href="#flower" x="17" y="-29"/><use href="#flower" transform="translate(26 18) scale(.7)"/>
+    </g>
+    <g id="tier">
+      <path fill="#593452" d="M-42 0v39h84V0zM0-37Q-37-4-90-9l12 9h156l12-9Q37-4 0-37"/>
+      <path fill="#ffbf9d" d="M-27 7h9v13h-9zm22 0H5v13H-5zm22 0h9v13h-9z"/>
+    </g>
+  </defs>
+  <path fill="url(#haze)" d="M0 0h1600v520H0z"/>
+  <circle cx="975" cy="305" r="102" fill="#fff1d7"/>
+  <path fill="#fff1e5" opacity=".7" d="M550 304h394l-153-9zm476-38h332l-144-7zm-241 66h445l-291-6z"/>
+  <path fill="#c58aa5" d="M0 375l300-110 198 81 156-99 94 89 176 52 205-80 166 16 305-80v276H0z"/>
+  <path fill="#99648b" d="M0 308q236-19 455 71t510 44q386-125 635-75v172H0z"/>
+  <g transform="translate(1152 370)">
+    <path fill="#593452" d="M-4-157 0-235l4 78z"/>
+    <use href="#tier" transform="translate(0 -140) scale(.6)"/>
+    <use href="#tier" transform="translate(0 -109) scale(.72)"/>
+    <use href="#tier" transform="translate(0 -75) scale(.82)"/>
+    <use href="#tier" transform="translate(0 -37) scale(.91)"/>
+    <use href="#tier" y="4"/>
+  </g>
+  <path fill="#623e68" d="M0 375q240-38 560 91l312 54H0zm684 145q377-212 916-119v119z"/>
+  <path fill="#3e294e" d="M0 520V138q26 53 59 67 158 56 135-25 87-67-73 78 152-9-167 26-112 21 112 88 88 24-111-9Q135 264 59 242q18 187 175 278zM1600 520h-415q153-68 254-65l161-146z"/>
+  <use href="#spray" transform="translate(8 168) scale(1.4)"/>
+  <use href="#spray" x="80" y="203"/><use href="#spray" x="184" y="246"/>
+  <use href="#spray" x="337" y="229"/><use href="#spray" x="407" y="174"/>
+  <use href="#spray" x="479" y="243"/><use href="#spray" x="322" y="369"/>
+  <use href="#spray" x="412" y="398"/><use href="#spray" x="1450" y="428"/>
+  <use href="#spray" transform="translate(1550 373) scale(1.7)"/>
+  <path fill="#ffacc9" d="M591 203q30 5 4 19zm-90 143q32-6 8 18zm179 44q23-19 15 7zm-45-85q-19 19 8 13zm145 121q10-22 19-11z"/>
+</svg>

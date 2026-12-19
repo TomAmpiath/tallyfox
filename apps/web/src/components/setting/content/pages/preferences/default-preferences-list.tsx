@@ -23,6 +23,10 @@ export default function DefaultSettingPreferencesList() {
     slate: t("theme.slate"),
     alpine: t("theme.alpine"),
     dune: t("theme.dune"),
+    harbor: t("theme.harbor"),
+    blossom: t("theme.blossom"),
+    aurora: t("theme.aurora"),
+    meadow: t("theme.meadow"),
     light: t("theme.light"),
     dark: t("theme.dark"),
   };
