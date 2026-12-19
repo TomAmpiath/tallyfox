@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 520">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#7ed1ce" stop-opacity="0"/>
+      <stop offset=".6" stop-color="#8fcec4" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#fff4ba"/>
+    </linearGradient>
+    <linearGradient id="hill" x2=".25" y2="1">
+      <stop stop-color="#c3d970"/><stop offset="1" stop-color="#659954"/>
+    </linearGradient>
+    <g id="blade">
+      <path fill="#663f35" d="M-3 0v-103h6V0z"/>
+      <path fill="#fff4d5" d="M3-101h17l6 71H3z"/>
+    </g>
+    <g id="tree">
+      <path stroke="#473d32" stroke-width="7" d="M0 0v-80"/>
+      <path fill="#2f644e" d="M0-16Q-37-19 0-127 39-18 0-16"/>
+    </g>
+    <g id="poppies">
+      <path fill="none" stroke="#8caf50" stroke-width="3" d="M0 0l-12-35M6 0l14-55M24 0l19-22"/>
+      <path fill="#ff925d" d="M-24-40q14-8 22 2-12 22-22-2zm34-21q10-10 23 2-18 25-23-2z"/>
+      <circle cx="43" cy="-22" r="7" fill="#ffdc81"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v455H0z"/>
+  <circle cx="1135" cy="265" r="80" fill="#fff0ae"/>
+  <path fill="#fffbea" opacity=".88" d="M775 270q28-22 72-17 53-83 129-16 55-6 80 33zm409-45q28-32 58-21 28-59 101-12 41-4 72 33zM41 295q51-33 92-23 53-64 124 0 42-3 84 23z"/>
+  <path fill="#73a67b" d="M0 336q216-41 539 59 270-127 671-23 222-70 390-59v207H0z"/>
+  <path fill="#ffda72" d="M0 438q371 25 961-73 258-40 639-1v156H0z"/>
+  <use href="#tree" x="304" y="384"/><use href="#tree" transform="translate(338 373) scale(.7)"/>
+  <g transform="translate(480 272)">
+    <path fill="#fff3d1" d="M-57 101l24-106h66l24 106z"/>
+    <path fill="#b94a35" d="M-48-2l48-47L48-2z"/>
+    <path fill="#553b31" d="M-9 101V72a9 9 0 0 1 18 0v29zm2-78H7v16H-7z"/>
+    <g transform="rotate(32)">
+      <use href="#blade"/><use href="#blade" transform="rotate(90)"/>
+      <use href="#blade" transform="rotate(180)"/><use href="#blade" transform="rotate(270)"/>
+      <circle r="10" fill="#663f35"/>
+    </g>
+  </g>
+  <path fill="url(#hill)" d="M0 406q402-117 952 26l648 88H0z"/>
+  <path fill="#437d50" d="M534 520q522-176 1066-136v136z"/>
+  <use href="#tree" x="1315" y="396"/><use href="#tree" x="1360" y="397"/>
+  <path fill="#255646" d="M0 423q160 2 501 97H0zm1008 97q326-98 592-90v90z"/>
+  <use href="#poppies" x="68" y="468"/><use href="#poppies" x="156" y="513"/>
+  <use href="#poppies" transform="translate(320 515) scale(.6)"/>
+  <use href="#poppies" x="1300" y="502"/><use href="#poppies" x="1455" y="477"/>
+  <use href="#poppies" transform="translate(1510 514) scale(1.3)"/>
+</svg>

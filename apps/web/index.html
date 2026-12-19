@@ -73,7 +73,7 @@
             var parsed = JSON.parse(raw);
             var state =
               parsed && typeof parsed === "object" ? parsed.state : null;
-            if (state && ["fox", "ocean", "forest", "iris", "rose", "slate", "alpine", "dune"].includes(state.palette)) {
+            if (state && ["fox", "ocean", "forest", "iris", "rose", "slate", "alpine", "dune", "harbor", "blossom", "aurora", "meadow"].includes(state.palette)) {
               document.documentElement.dataset.palette = state.palette;
             }
             var value = state && typeof state === "object" ? state.theme : null;

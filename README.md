@@ -31,7 +31,7 @@ Close Tallyfox before upgrading.
 - **Windows x64** requires Edge or Chrome. Run the self-signed `Tallyfox-…-windows-x64-setup.exe` installer. Windows may show an unknown publisher warning. Verify the release checksums before installation. It includes Python and adds Start menu and desktop shortcuts for your account.
 - **Debian or Ubuntu** requires Python 3.10 or newer and Chrome or Chromium. From the download folder, run `sudo apt install ./tallyfox_all.deb` using the actual filename. APT resolves the dependencies. Open **Tallyfox** from the applications menu or run `tallyfox`.
 
-For automated downloads, the same files are available as Linux and Windows OCI packages. After signing in to GitHub Container Registry with package read access, run `oras pull ghcr.io/tomampiath/tallyfox-linux:1.3.0` or `oras pull ghcr.io/tomampiath/tallyfox-windows:1.3.0`.
+For automated downloads, the same files are available as Linux and Windows OCI packages. After signing in to GitHub Container Registry with package read access, run `oras pull ghcr.io/tomampiath/tallyfox-linux:1.4.0` or `oras pull ghcr.io/tomampiath/tallyfox-windows:1.4.0`.
 
 Both packages start the local service automatically and register the `tallyfox-file:` link handler. Your workspace stays in your browser profile.
 
@@ -108,9 +108,20 @@ Open **Pages** for a project brief or **Whiteboard** for a sketch. Return to **H
 
 ### Choose a theme
 
-Open **Settings → Preferences → Theme** to choose from eight palettes. Try **Slate** for a neutral workspace, **Alpine** for a mountain lake, or **Dune** for a desert sunset. The illustrations appear only on Kanban boards and work offline. Use the sun and moon switch in the sidebar to change between light and dark while keeping your palette.
+Open **Settings → Preferences → Theme** to choose from twelve palettes. Try **Slate** for a neutral workspace, **Alpine** for a mountain lake, or **Dune** for a desert sunset. The illustrations appear only on Kanban boards and work offline. Use the sun and moon switch in the sidebar to change between light and dark while keeping your palette.
 
 ![Website relaunch board with the Dune sunset in light mode](docs/screenshots/dune.png)
+
+<details>
+<summary>Preview four more illustrated themes</summary>
+
+| Harbor · Dark                                                        | Blossom · Light                                                    |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| ![Harbor lighthouse and sailboats](docs/screenshots/harbor.png)      | ![Blossom cherry flowers and pagoda](docs/screenshots/blossom.png) |
+| **Aurora · Dark**                                                    | **Meadow · Light**                                                 |
+| ![Aurora northern lights above a cabin](docs/screenshots/aurora.png) | ![Meadow windmill on rolling hills](docs/screenshots/meadow.png)   |
+
+</details>
 
 ### Connect GitHub
 

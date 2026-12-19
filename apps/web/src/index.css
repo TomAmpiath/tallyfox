@@ -354,6 +354,7 @@
   --night: #0d2031;
   --ink: #076777;
   --glow: #7ce3df;
+  --landscape: url("/alpine.svg");
 }
 
 :root[data-palette="dune"], [data-swatch="dune"] {
@@ -361,24 +362,61 @@
   --night: #291e25;
   --ink: #974419;
   --glow: #ffc184;
+  --landscape: url("/dune.svg");
 }
 
-:root[data-palette="alpine"] .board-canvas {
-  background-image: url("/alpine.svg");
+:root[data-palette="harbor"], [data-swatch="harbor"] {
+  --paper: #f2f9ff;
+  --night: #10233c;
+  --ink: #1c5a96;
+  --glow: #88cfff;
+  --landscape: url("/harbor.svg");
+  --landscape-position: 77%;
 }
 
-:root[data-palette="dune"] .board-canvas {
-  background-image: url("/dune.svg");
+:root[data-palette="blossom"], [data-swatch="blossom"] {
+  --paper: #fff6fb;
+  --night: #2a182b;
+  --ink: #923561;
+  --glow: #ffabc9;
+  --landscape: url("/blossom.svg");
+  --landscape-position: 64%;
+}
+
+:root[data-palette="aurora"], [data-swatch="aurora"] {
+  --paper: #f5f6ff;
+  --night: #141631;
+  --ink: #5240a5;
+  --glow: #b1abff;
+  --landscape: url("/aurora.svg");
+  --landscape-position: 34%;
+}
+
+:root[data-palette="meadow"], [data-swatch="meadow"] {
+  --paper: #f8faef;
+  --night: #19261d;
+  --ink: #496520;
+  --glow: #c1df83;
+  --landscape: url("/meadow.svg");
+  --landscape-position: 29%;
 }
 
 .board-canvas {
+  background-image: var(--landscape, none);
   background-repeat: no-repeat;
-  background-position: center bottom;
+  background-position: var(--landscape-position, center) bottom;
   background-size: max(100%, 780px) auto;
 }
 
 /* Fade the column tint into the landscape below the cards. */
-:root:is([data-palette="alpine"], [data-palette="dune"]) .board-column {
+:root:is(
+  [data-palette="alpine"],
+  [data-palette="dune"],
+  [data-palette="harbor"],
+  [data-palette="blossom"],
+  [data-palette="aurora"],
+  [data-palette="meadow"]
+) .board-column {
   --finished-opacity: 95%;
   background: linear-gradient(
     color-mix(in srgb, var(--muted) 50%, transparent) 35%,
