@@ -6,7 +6,16 @@
  * before the bundle loads and cannot import from it.
  */
 
-export const palettes = ["fox", "ocean", "forest", "iris", "rose"] as const;
+export const palettes = [
+  "fox",
+  "ocean",
+  "forest",
+  "iris",
+  "rose",
+  "slate",
+  "alpine",
+  "dune",
+] as const;
 export type Palette = (typeof palettes)[number];
 
 export function parsePalette(value: unknown): Palette {

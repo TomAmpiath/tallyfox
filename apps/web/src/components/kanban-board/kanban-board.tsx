@@ -381,7 +381,7 @@ export default function KanbanBoard({
           onClearSearch={() => view.setSearch("")}
           onClearAll={view.clearFilters}
         />
-        <div className="min-h-0 flex-1 overflow-x-auto">
+        <div className="board-canvas min-h-0 flex-1 overflow-x-auto">
           <div className="flex h-full min-w-max gap-4 px-4 py-4 md:px-5">
             {columns.map((column) => (
               <div

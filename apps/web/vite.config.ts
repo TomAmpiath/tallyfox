@@ -34,7 +34,12 @@ export default defineConfig(({ mode }) => {
           // Enable with `VITE_APP_ENABLE_PWA=true` to test install/offline in dev.
           enabled: env.VITE_APP_ENABLE_PWA === "true",
         },
-        includeAssets: ["favicon.svg", "apple-touch-icon.png"],
+        includeAssets: [
+          "favicon.svg",
+          "apple-touch-icon.png",
+          "alpine.svg",
+          "dune.svg",
+        ],
         workbox: {
           globPatterns: ["**/*.{js,css,html,woff,woff2}"],
           // Heavy lazily-loaded chunks — the whiteboard/Excalidraw subtree

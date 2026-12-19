@@ -88,7 +88,9 @@ export const TaskCardView = memo(function TaskCardView({
       className={cn(
         "group relative rounded-lg border p-3 transition-[background-color,border-color,box-shadow] duration-150 ease-out select-none",
         // Finished work steps back so open cards draw the eye.
-        isFinal ? "bg-background/60" : "bg-card shadow-sm/5",
+        isFinal
+          ? "bg-background/[var(--finished-opacity,60%)]"
+          : "bg-card shadow-sm/5",
         dimmed && "border-ring/40 bg-card shadow-lg",
         !dimmed &&
           (isOverdue
@@ -343,7 +345,7 @@ const BoardColumn = memo(function BoardColumn({
         setNodeRef(element);
         registerLaneRef(column.id, element);
       }}
-      className={`flex h-full min-h-0 w-full flex-col gap-2 rounded-xl bg-muted/50 p-2 ${isOver ? "ring-2 ring-ring/40" : ""}`}
+      className={`board-column flex h-full min-h-0 w-full flex-col gap-2 rounded-xl bg-muted/50 p-2 ${isOver ? "ring-2 ring-ring/40" : ""}`}
     >
       <header className="flex items-center justify-between gap-2 px-1.5 py-1">
         <div className="flex min-w-0 items-center gap-2">

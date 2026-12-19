@@ -342,6 +342,50 @@
   --glow: #ff96b6;
 }
 
+:root[data-palette="slate"], [data-swatch="slate"] {
+  --paper: #f7f8fa;
+  --night: #191d24;
+  --ink: #445775;
+  --glow: #b5c8e4;
+}
+
+:root[data-palette="alpine"], [data-swatch="alpine"] {
+  --paper: #f1fafb;
+  --night: #0d2031;
+  --ink: #076777;
+  --glow: #7ce3df;
+}
+
+:root[data-palette="dune"], [data-swatch="dune"] {
+  --paper: #fff9ef;
+  --night: #291e25;
+  --ink: #974419;
+  --glow: #ffc184;
+}
+
+:root[data-palette="alpine"] .board-canvas {
+  background-image: url("/alpine.svg");
+}
+
+:root[data-palette="dune"] .board-canvas {
+  background-image: url("/dune.svg");
+}
+
+.board-canvas {
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: max(100%, 780px) auto;
+}
+
+/* Fade the column tint into the landscape below the cards. */
+:root:is([data-palette="alpine"], [data-palette="dune"]) .board-column {
+  --finished-opacity: 95%;
+  background: linear-gradient(
+    color-mix(in srgb, var(--muted) 50%, transparent) 35%,
+    color-mix(in srgb, var(--muted) 10%, transparent)
+  );
+}
+
 :root[data-palette]:not([data-palette="fox"]) {
   --background: var(--paper);
   --foreground: var(--night);

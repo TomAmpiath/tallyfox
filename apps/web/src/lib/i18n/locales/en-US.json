@@ -1312,10 +1312,12 @@
       "forest": "Forest",
       "iris": "Iris",
       "rose": "Rose",
+      "slate": "Slate",
+      "alpine": "Alpine",
+      "dune": "Dune",
       "dark": "Dark",
       "description": "Select or customize your interface color scheme.",
       "light": "Light",
-      "systemPreference": "System preference",
       "title": "Theme"
     }
   },

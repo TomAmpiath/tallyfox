@@ -8,8 +8,8 @@ describe("workspace themes", () => {
     expect(parsePalette("unknown")).toBe("fox");
     expect(parseTheme("dark")).toBe("dark");
   });
-  it("offers ten distinct choices with a matching opposite mode", () => {
-    expect(new Set(THEME_OPTIONS.map((item) => item.value)).size).toBe(10);
+  it("offers sixteen distinct choices with a matching opposite mode", () => {
+    expect(new Set(THEME_OPTIONS.map((item) => item.value)).size).toBe(16);
     for (const { palette, theme } of THEME_OPTIONS) {
       expect(parsePalette(palette)).toBe(palette);
       expect(THEME_OPTIONS).toContainEqual({

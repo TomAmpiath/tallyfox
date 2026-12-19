@@ -14,9 +14,21 @@ import { useThemeStore } from "@/store/theme";
 export default function DefaultSettingPreferencesList() {
   const { theme, palette, setTheme } = useThemeStore();
   const { t } = useTranslation("settings");
+  const labels = {
+    fox: t("theme.fox"),
+    ocean: t("theme.ocean"),
+    forest: t("theme.forest"),
+    iris: t("theme.iris"),
+    rose: t("theme.rose"),
+    slate: t("theme.slate"),
+    alpine: t("theme.alpine"),
+    dune: t("theme.dune"),
+    light: t("theme.light"),
+    dark: t("theme.dark"),
+  };
   const items = THEME_OPTIONS.map((option) => ({
     ...option,
-    label: t(`theme.${option.palette}`) + " · " + t(`theme.${option.theme}`),
+    label: labels[option.palette] + " · " + labels[option.theme],
   }));
   const selected = items.find(
     (item) => item.theme === theme && item.palette === palette,

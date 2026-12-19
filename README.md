@@ -11,7 +11,7 @@
 
 Plan a project on a Kanban board, schedule its tasks, and keep sketches and notes alongside the work. Tallyfox runs locally on your computer. You can start without an account.
 
-![Website relaunch board with tasks grouped by status](docs/screenshots/board.png)
+![Website relaunch tasks grouped by status above a mountain lake in Alpine dark mode](docs/screenshots/board.png)
 
 [Installation](#install) · [First project](#your-first-project) · [Backups](#backups-and-updates) · [Development](#development)
 
@@ -31,7 +31,7 @@ Close Tallyfox before upgrading.
 - **Windows x64** requires Edge or Chrome. Run the self-signed `Tallyfox-…-windows-x64-setup.exe` installer. Windows may show an unknown publisher warning. Verify the release checksums before installation. It includes Python and adds Start menu and desktop shortcuts for your account.
 - **Debian or Ubuntu** requires Python 3.10 or newer and Chrome or Chromium. From the download folder, run `sudo apt install ./tallyfox_all.deb` using the actual filename. APT resolves the dependencies. Open **Tallyfox** from the applications menu or run `tallyfox`.
 
-For automated downloads, the same files are available as Linux and Windows OCI packages. After signing in to GitHub Container Registry with package read access, run `oras pull ghcr.io/tomampiath/tallyfox-linux:1.2.0` or `oras pull ghcr.io/tomampiath/tallyfox-windows:1.2.0`.
+For automated downloads, the same files are available as Linux and Windows OCI packages. After signing in to GitHub Container Registry with package read access, run `oras pull ghcr.io/tomampiath/tallyfox-linux:1.3.0` or `oras pull ghcr.io/tomampiath/tallyfox-windows:1.3.0`.
 
 Both packages start the local service automatically and register the `tallyfox-file:` link handler. Your workspace stays in your browser profile.
 
@@ -105,6 +105,12 @@ Use the view icons at the top right of **Backlog** to switch to **Calendar**. Ta
 Open **Pages** for a project brief or **Whiteboard** for a sketch. Return to **Home** to see what is due across all projects.
 
 ![Home showing the current week and progress for two projects](docs/screenshots/home.png)
+
+### Choose a theme
+
+Open **Settings → Preferences → Theme** to choose from eight palettes. Try **Slate** for a neutral workspace, **Alpine** for a mountain lake, or **Dune** for a desert sunset. The illustrations appear only on Kanban boards and work offline. Use the sun and moon switch in the sidebar to change between light and dark while keeping your palette.
+
+![Website relaunch board with the Dune sunset in light mode](docs/screenshots/dune.png)
 
 ### Connect GitHub
 
