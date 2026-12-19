@@ -58,7 +58,8 @@ class BrowserTest(unittest.TestCase):
                 start.assert_called_once_with(url)
                 run.assert_not_called()
             else:
-                self.assertEqual(run.call_args.args[0], ["xdg-open", url])
+                opener = "/usr/bin/open" if sys.platform == "darwin" else "xdg-open"
+                self.assertEqual(run.call_args.args[0], [opener, url])
 
 
 if __name__ == "__main__":

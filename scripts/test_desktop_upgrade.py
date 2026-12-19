@@ -12,6 +12,7 @@ import unittest
 
 Handler = runpy.run_path(str(Path(__file__).with_name("serve-local.py")))["Handler"]
 browser = next((shutil.which(name) for name in (
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "google-chrome", "chromium", "msedge",
     str(Path(os.environ.get("ProgramFiles(x86)", "")) / "Microsoft/Edge/Application/msedge.exe"),
     str(Path(os.environ.get("ProgramFiles", "")) / "Google/Chrome/Application/chrome.exe"),
