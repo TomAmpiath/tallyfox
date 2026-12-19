@@ -84,7 +84,11 @@ TALLYFOX_BROWSER="$(command -v chromium)" bash scripts/launch-desktop.sh
 
 On subsequent launches, start the server and run the browser command again. Stop the server with Ctrl+C when finished.
 
-### Browser only, including macOS
+### macOS
+
+Use the browser build below and install the [PWA](apps/site/content/docs/data-and-privacy/offline-pwa.mdx) for a standalone window. A signed Mac download is not yet available. The [macOS desktop build](CONTRIBUTING.md#macos-desktop) is for development and testing.
+
+### Browser only
 
 After building, run `pnpm --filter web preview` and open the local URL printed by Vite.
 

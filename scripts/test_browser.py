@@ -4,6 +4,7 @@ from http.client import HTTPConnection
 import json
 from pathlib import Path
 import runpy
+import subprocess
 import sys
 import threading
 import unittest
@@ -46,6 +47,22 @@ class BrowserTest(unittest.TestCase):
         connection.request("POST", "/api/browser/open", json.dumps({"url": url}),
                            {"Origin": f"http://{self.address}", "Content-Type": "application/json"})
         return connection.getresponse().status
+
+    def test_macos_file_picker(self):
+        pick = runpy.run_path(str(Path(__file__).with_name("serve-local.py")))["pick_file"]
+        selected = str(Path(__file__).resolve())
+        with patch.object(sys, "platform", "darwin"), patch("subprocess.run") as run:
+            run.return_value = subprocess.CompletedProcess([], 0, selected + "\n")
+            self.assertEqual(pick(), selected)
+            self.assertEqual(run.call_args.args[0][:2], ["/usr/bin/osascript", "-e"])
+            run.return_value = subprocess.CompletedProcess([], 0, "\n")
+            self.assertIsNone(pick())
+            run.return_value = subprocess.CompletedProcess([], 1, "")
+            with self.assertRaises(RuntimeError):
+                pick()
+            run.return_value = subprocess.CompletedProcess([], 0, "relative.txt\n")
+            with self.assertRaises(RuntimeError):
+                pick()
 
     def test_default_browser(self):
         url = "https://github.com/example/project/pull/42"
