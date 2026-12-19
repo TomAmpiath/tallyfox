@@ -21,13 +21,25 @@ def pick_file() -> str | None:
     executable = Path(sys.executable)
     if windows:
         executable = executable.with_name("python.exe")
+    command = [executable, Path(__file__).with_name("file-picker.py")]
+    if sys.platform == "darwin":
+        command = ["/usr/bin/osascript", "-e", """
+            try
+                return POSIX path of (choose file with prompt "Link a file in Tallyfox")
+            on error number -128
+                return ""
+            end try
+        """]
     result = subprocess.run(
-        [executable, Path(__file__).with_name("file-picker.py")],
+        command,
         creationflags=subprocess.CREATE_NO_WINDOW if windows else 0,
-        encoding="utf-8" if windows else None,
+        encoding="utf-8" if windows or sys.platform == "darwin" else None,
         capture_output=True, text=True, timeout=300, check=False,
     )
-    if result.returncode == 1:
+    if sys.platform == "darwin":
+        if result.returncode == 0 and result.stdout == "\n":
+            return None
+    elif result.returncode == 1:
         return None
     if result.returncode != 0:
         raise RuntimeError("Could not open the file browser.")
@@ -122,7 +134,8 @@ class Handler(SimpleHTTPRequestHandler):
                 os.startfile(url)
             else:
                 subprocess.run(
-                    ["xdg-open", url], check=True, timeout=15,
+                    ["/usr/bin/open" if sys.platform == "darwin" else "xdg-open", url],
+                    check=True, timeout=15,
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 )
             self.send_json(200, {"opened": True})
