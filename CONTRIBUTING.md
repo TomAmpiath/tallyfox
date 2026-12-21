@@ -111,6 +111,34 @@ Verify the signature and generate `SHA256SUMS` from the final DEB and signed EXE
 
 Tallyfox 1.4.0 uses the self-signed Tallyfox Private Builds certificate with SHA-256 fingerprint `EC56976ABB2F302EE46E8CAF8796AE6CD93BFB60D1AC2E7DB00AB0D60E451C1D`. Windows does not trust this certificate by default.
 
+## macOS desktop
+
+The macOS launcher uses Chrome, Edge or Chromium in a dedicated profile under `~/Library/Application Support/Tallyfox/profile`. The app includes its own Python runtime and uses the same loopback address as the Windows and Linux packages. Quit the dedicated browser to stop the service. File links require confirmation.
+
+On a Mac with Xcode and Python 3.12, build the web app and use an isolated Python environment from the repo root.
+
+```sh
+pnpm --filter web build
+python3.12 -m venv .scratch/mac-build
+source .scratch/mac-build/bin/activate
+python3 -m pip install -r packaging/macos-requirements.txt
+bash packaging/macos.sh --test
+```
+
+The test mounts a temporary DMG, checks the packaged app and discards the image. Manual runs of **Desktop installers** repeat this on Apple silicon and Intel. No test DMG is uploaded.
+
+### Signing a Mac release
+
+Use a Mac with a **Developer ID Application** identity and private key in Keychain. Configure a Keychain profile using `xcrun notarytool store-credentials tallyfox`. Keep credentials out of the checkout. Follow [Apple's notarization guide](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution).
+
+```sh
+export MACOS_SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)"
+export MACOS_NOTARY_PROFILE=tallyfox
+bash packaging/macos.sh --release
+```
+
+Build once on each target architecture. Only release mode writes a DMG to `out/`. It requires successful signing, notarization, ticket stapling and Gatekeeper assessment of both the app and disk image. Verify the downloaded image on a clean Mac before distributing it. Mac downloads are separate from the Windows and Linux release workflow.
+
 ## Reporting bugs and requesting features
 
 Include a clear description, reproduction steps, and any relevant screenshots or console output.
