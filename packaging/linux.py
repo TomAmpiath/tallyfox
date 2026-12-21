@@ -11,6 +11,21 @@ import sys
 import threading
 
 ROOT = Path("/usr/lib/tallyfox")
+
+
+def retire_legacy_service():
+    """The old source install starts a server at login on the workspace port."""
+    if not shutil.which("systemctl"):
+        return
+    unit = "nanoboard.service"
+    ctl = ["systemctl", "--user"]
+    service = subprocess.run(
+        [*ctl, "show", "--property=ExecStart", "--value", unit],
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    if service.returncode == 0 and "/nanoboard/scripts/serve-local.py " in service.stdout:
+        subprocess.run([*ctl, "disable", "--now", unit], check=True)
+
+
 if len(sys.argv) > 1:
     runpy.run_path(str(ROOT / "scripts/open-local-file.py"), run_name="__main__")
     sys.exit(0)
@@ -38,6 +53,8 @@ with (data / "desktop.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         sys.exit(subprocess.call(command))
+    if (legacy / "chrome-profile").is_dir():
+        retire_legacy_service()
     handler = runpy.run_path(str(ROOT / "scripts/serve-local.py"))["Handler"]
     with ThreadingHTTPServer(("127.0.0.1", 47831),
                              partial(handler, directory=str(ROOT / "apps/web/dist"))) as server:

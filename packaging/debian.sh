@@ -10,6 +10,8 @@ cat > "$stage/DEBIAN/control" <<EOF
 Package: tallyfox
 Version: $version
 Architecture: all
+Conflicts: nanoboard
+Replaces: nanoboard
 Maintainer: Tom George Ampiath <tgampiath@gmail.com>
 Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-3.0, xdg-utils, google-chrome-stable | chromium | chromium-browser
 Description: Local-first task boards, calendars, notes and whiteboards
